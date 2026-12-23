@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akuja | GCSE Revision Platform</title>
-    <meta name="description" content="In-depth GCSE revision platform with specification sub-topics, topic whitelisting, non-repeating quiz banks, flashcards, single-question exam & extended writing with model answers & self-marking, and personalised accounts.">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
@@ -40,6 +38,7 @@
         }
         .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
 
+        /* Accent palettes */
         html[data-accent="violet"] .accent-bg { background-color: #7c3aed; }
         html[data-accent="violet"] .accent-bg:hover { background-color: #6d28d9; }
         html[data-accent="violet"] .accent-text { color: #7c3aed; }
@@ -96,7 +95,7 @@
         html.dark[data-accent="indigo"] .accent-badge { background-color: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
         html[data-accent="indigo"] .accent-ring:focus { --tw-ring-color: #6366f1; }
 
-        /* Light mode surface & typography harmonisation */
+        /* Light Mode overrides */
         html:not(.dark) body { background-color: #f8fafc; color: #0f172a; }
         html:not(.dark) header { background-color: rgba(255, 255, 255, 0.92); border-color: #e2e8f0; }
         html:not(.dark) .bg-slate-950,
@@ -122,14 +121,15 @@
         html:not(.dark) .accent-bg,
         html:not(.dark) .accent-bg .text-white,
         html:not(.dark) .bg-gradient-to-br,
-        html:not(.dark) .bg-gradient-to-r,
-        html:not(.dark) .bg-emerald-500 { color: #ffffff !important; }
-        html:not(.dark) .bg-emerald-500.text-slate-950 { color: #052e16 !important; }
+        html:not(.dark) .bg-gradient-to-r { color: #ffffff !important; }
+        html:not(.dark) .bg-emerald-500 { color: #052e16 !important; }
+        html:not(.dark) .bg-amber-500 { color: #451a03 !important; }
+        html:not(.dark) .bg-rose-600 { color: #ffffff !important; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-    <!-- AUTH / PASSWORD RESET MODAL -->
+    <!-- AUTH MODAL -->
     <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
         <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 animate-fade relative">
             <button type="button" id="closeAuthBtn" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold flex items-center justify-center">✕</button>
@@ -137,7 +137,7 @@
             <div class="flex flex-col items-center text-center mb-5">
                 <div id="authAvatarPreview" class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center shadow-lg mb-2.5 font-black text-white text-lg ring-2 ring-white/15">A</div>
                 <h2 id="authHeading" class="text-2xl font-black tracking-tight">Akuja <span class="accent-text">Account</span></h2>
-                <p id="authSubheading" class="text-xs text-slate-400 mt-1">Your personal GCSE hub for notes, topic whitelists, flashcards, quizzes &amp; exam writing</p>
+                <p id="authSubheading" class="text-xs text-slate-400 mt-1">Your personal GCSE hub for notes, flashcards, quizzes &amp; exam writing</p>
             </div>
 
             <div id="authTabs" class="flex p-1 bg-slate-800/90 rounded-xl mb-4">
@@ -200,7 +200,7 @@
         </div>
     </div>
 
-    <!-- ACCOUNT CUSTOMISATION DRAWER -->
+    <!-- CUSTOMISE DRAWER -->
     <div id="customiseDrawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm">
         <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 flex flex-col justify-between animate-fade">
             <div class="space-y-6">
@@ -295,6 +295,22 @@
                         <h3 class="text-xl font-black text-white">Revision Toolkit</h3>
                     </div>
                     <button type="button" id="closeToolkitBtn" aria-label="Close toolkit" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">✕</button>
+                </div>
+
+                <!-- Pomodoro Focus Timer -->
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-white">⏱️ Focus Sprint Timer</h4>
+                        <span id="pomoModeLabel" class="text-[11px] font-bold accent-badge border px-2 py-0.5 rounded-full">25m Focus</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <div id="pomoDisplay" class="text-3xl font-black font-mono accent-text">25:00</div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="pomoStartPauseBtn" class="px-3.5 py-2 rounded-xl accent-bg text-white text-xs font-bold">Start</button>
+                            <button type="button" id="pomoResetBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Reset</button>
+                            <button type="button" id="pomoBreakBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">5m Break</button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Daily Goal & Streak -->
@@ -393,7 +409,7 @@
                 </h1>
 
                 <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
-                    In-depth revision for every GCSE subject — with expandable detailed specification notes, topic whitelisting, non-repeating quiz banks, flashcards, single-question exam &amp; extended writing (30 questions per sub-topic, 1,470+ total), and personalised Light/Dark accounts.
+                    In-depth revision for every GCSE subject — with expandable detailed specification notes, active sub-topic selection, non-repeating quiz banks, flashcards, single-question exam &amp; extended writing, and personalised Light/Dark accounts.
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -415,11 +431,11 @@
                         <div class="text-xs text-slate-400 mt-0.5">Specification Sub-Topics</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-emerald-400" id="heroExamPoolCount">1,470</div>
+                        <div class="text-2xl font-black text-emerald-400" id="heroExamPoolCount">490</div>
                         <div class="text-xs text-slate-400 mt-0.5">Exam &amp; Extended Qs</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-amber-300">30 / Topic</div>
+                        <div class="text-2xl font-black text-amber-300">10 / Topic</div>
                         <div class="text-xs text-slate-400 mt-0.5">Short &amp; Long Questions</div>
                     </div>
                 </div>
@@ -436,17 +452,17 @@
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">📖</div>
                     <h3 class="text-lg font-extrabold">Clickable Expandable Notes</h3>
-                    <p class="text-sm text-slate-400">Click any sub-topic card to expand full revision notes, key definitions, step-by-step explanations, and common pitfalls.</p>
+                    <p class="text-sm text-slate-400">Click any sub-topic card to expand full revision notes, specification details, and common exam pitfalls.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">✅</div>
-                    <h3 class="text-lg font-extrabold">Topic Whitelisting &amp; Single-Q Exam Queue</h3>
-                    <p class="text-sm text-slate-400">Whitelist exact sub-topics per subject, then tackle 30 questions per sub-topic one by one with instant self-marking and next-question flow.</p>
+                    <h3 class="text-lg font-extrabold">Active Sub-Topics &amp; Single-Q Exam Queue</h3>
+                    <p class="text-sm text-slate-400">Select which sub-topics are active per subject, add custom exam questions, and self-mark one question at a time.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">🌗</div>
                     <h3 class="text-lg font-extrabold">Light &amp; Dark Mode + Accents</h3>
-                    <p class="text-sm text-slate-400">Switch effortlessly between Light and Dark themes and 7 accent palettes with saved student progress.</p>
+                    <p class="text-sm text-slate-400">Switch between Light and Dark themes and 7 accent palettes with saved student progress and a focus timer.</p>
                 </div>
             </div>
         </section>
@@ -622,8 +638,8 @@
                     prompt: `Extended response: Analyse "${topic.title}" across "${pt0}" and "${pt1}".`,
                     modelAnswer: `First, ${pt0} Second, ${pt1} Finally, ${pt2} Overall, weighing how these elements interact supports a balanced, high-mark GCSE answer (${topic.key}).`,
                     points: [
-                        `Develops first point (${pt0.slice(0, 52)}...)`,
-                        `Develops second point or contrast (${pt1.slice(0, 52)}...)`,
+                        `Develops first point (${pt0.slice(0, 48)}...)`,
+                        `Develops second point or contrast (${pt1.slice(0, 48)}...)`,
                         `Reaches a clear conclusion or evaluation linked to ${topic.key}`
                     ]
                 },
@@ -648,7 +664,7 @@
             ];
 
             const v = variants[qIndex % variants.length];
-            const cycleNote = qIndex >= 5 ? ` [Set ${Math.floor(qIndex / 5) + 1} variation]` : '';
+            const cycleNote = qIndex >= 5 ? ` [Set ${Math.floor(qIndex / 5) + 1}]` : '';
 
             return {
                 id: `${topic.id}_ex_${num}`,
@@ -777,30 +793,28 @@
                     }
                 ],
                 flashcards: [
-                    { id: 'bf1', q: 'Name the three drivers of why new business ideas come about in 1.1.', a: 'Changes in technology, changes in what consumers want, and products/services becoming obsolete.' },
-                    { id: 'bf2', q: 'What does it mean if a product becomes obsolete?', a: 'It is no longer used or needed because newer technology or alternatives have replaced it.' },
-                    { id: 'bf3', q: 'Breakeven point formula?', a: 'Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)' },
-                    { id: 'bf4', q: 'What does SPICED stand for?', a: 'Strong Pound Imports Cheap Exports Dear.' },
-                    { id: 'bf5', q: 'Key advantage of a Private Limited Company (Ltd) over a sole trader?', a: 'Limited liability protects owners’ personal wealth up to the amount invested.' },
-                    { id: 'bf6', q: 'Main risk of Just-In-Time (JIT) stock control?', a: 'Production delays or stockouts if suppliers deliver late or demand spikes.' },
-                    { id: 'bf7', q: 'What is a market map used for?', a: 'Comparing competitors across two variables (such as price and quality) to spot opportunities.' },
-                    { id: 'bf8', q: 'Difference between cash flow and profit?', a: 'Cash flow tracks actual cash inflows and outflows; profit is revenue minus total costs.' },
-                    { id: 'bf9', q: 'Margin of Safety formula?', a: 'Actual (or budgeted) sales − Breakeven sales.' },
-                    { id: 'bf10', q: 'Difference between organic and inorganic (external) growth?', a: 'Organic grows from within (more sales/branches/products); inorganic grows via mergers or takeovers.' }
+                    { id: 'bf1', topic: 'Why New Business Ideas Come About', q: 'Name the three drivers of why new business ideas come about in 1.1.', a: 'Changes in technology, changes in what consumers want, and products/services becoming obsolete.' },
+                    { id: 'bf2', topic: 'Why New Business Ideas Come About', q: 'What does it mean if a product becomes obsolete?', a: 'It is no longer used or needed because newer technology or alternatives have replaced it.' },
+                    { id: 'bf3', topic: 'How New Business Ideas Come About', q: 'How can adapting an existing product create a new opportunity?', a: 'Improving convenience, features, delivery, or bundling services for current customers.' },
+                    { id: 'bf4', topic: 'Customer Needs, Market Research & Competition', q: 'Which four needs are core customer needs?', a: 'Price, quality, choice, and convenience.' },
+                    { id: 'bf5', topic: 'Customer Needs, Market Research & Competition', q: 'What is a market map used for?', a: 'Comparing competitors across two variables (such as price and quality) to spot gaps.' },
+                    { id: 'bf6', topic: 'Aims, Objectives, Costs, Revenue & Breakeven', q: 'Breakeven point formula?', a: 'Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)' },
+                    { id: 'bf7', topic: 'Aims, Objectives, Costs, Revenue & Breakeven', q: 'Difference between cash flow and profit?', a: 'Cash flow tracks actual cash inflows and outflows; profit is revenue minus total costs.' },
+                    { id: 'bf8', topic: 'Ownership, Location, Marketing Mix & External Factors', q: 'What does SPICED stand for?', a: 'Strong Pound Imports Cheap Exports Dear.' },
+                    { id: 'bf9', topic: 'Growth, Production Methods, Quality & Finance', q: 'Main risk of Just-In-Time (JIT) stock control?', a: 'Production delays or stockouts if suppliers deliver late or demand spikes.' },
+                    { id: 'bf10', topic: 'Ethics, Environment, Globalisation & Trade', q: 'Difference between organic and inorganic growth?', a: 'Organic grows from within; inorganic grows via mergers or takeovers.' }
                 ],
                 quiz: [
-                    { topic: '1.1 Dynamic Nature', q: 'Which is one of the three reasons new business ideas come about in Edexcel 1.1?', options: ['Changes in technology', 'Fixed tax rates', 'Zero competition', 'Constant demand'], answer: 0, exp: '1.1 covers changes in technology, changes in consumer wants, and products becoming obsolete.' },
-                    { topic: '1.1 Dynamic Nature', q: 'Streaming music replacing CDs is an example of:', options: ['A product becoming obsolete', 'Higher fixed rent', 'Unlimited liability', 'A partnership deed'], answer: 0, exp: 'CDs became largely obsolete as digital streaming met consumer demand for instant access.' },
-                    { topic: '1.1 Dynamic Nature', q: 'A brand launches plant-based snacks due to shoppers wanting healthier options. This shows:', options: ['Changes in what consumers want', 'Diseconomies of scale', 'Franchise royalty', 'Breakeven margin'], answer: 0, exp: 'Shifting consumer preferences toward health create new business opportunities.' },
-                    { topic: '1.2 Opportunity', q: 'Which four needs are core customer needs in Edexcel Business?', options: ['Price, quality, choice, convenience', 'Profit, loss, rent, tax', 'Shares, dividends, loans, bonds', 'Land, labour, capital, enterprise'], answer: 0, exp: 'Customers look for price, quality, choice, and convenience.' },
-                    { topic: '1.2 Opportunity', q: 'Conducting your own customer survey is:', options: ['Primary research', 'Secondary research', 'An economy of scale', 'Gross profit'], answer: 0, exp: 'First-hand data collected directly by the business is primary research.' },
-                    { topic: '1.3 Practice', q: 'FC = £10,000, SP = £20, VC = £10. Breakeven output is:', options: ['500 units', '1,000 units', '2,000 units', '250 units'], answer: 1, exp: '10,000 ÷ (20 − 10) = 1,000 units.' },
-                    { topic: '1.3 Practice', q: 'A business can be profitable yet run out of cash because:', options: ['Customers buy on credit while costs are paid now', 'Revenue is always zero', 'Fixed costs are negative', 'Tax is refunded daily'], answer: 0, exp: 'Timing differences between credit sales and cash outflows can squeeze cash flow.' },
-                    { topic: '1.4–1.5 Making Effective', q: 'Under SPICED, if the pound appreciates (strengthens), UK imports become:', options: ['Cheaper', 'More expensive', 'Banned', 'Unaffected'], answer: 0, exp: 'Strong Pound Imports Cheap Exports Dear.' },
-                    { topic: '1.4–1.5 Making Effective', q: 'Which business structure has unlimited liability for its owner?', options: ['Sole trader', 'Private limited company (Ltd)', 'Public limited company (plc)', 'None'], answer: 0, exp: 'Sole traders have unlimited liability, putting personal assets at risk for business debts.' },
-                    { topic: 'Theme 2 Growth & Ops', q: 'Lower average cost per unit from buying bulk materials is a:', options: ['Purchasing economy of scale', 'Diseconomy of scale', 'Loss leader', 'Cash deficit'], answer: 0, exp: 'Bulk buying lowers average cost per unit.' },
-                    { topic: 'Theme 2 Growth & Ops', q: 'A major risk of Just-In-Time (JIT) stock control is:', options: ['Supply chain delays halting production', 'Excess warehouse space', 'High holding costs', 'Slow stock turnover'], answer: 0, exp: 'With minimal buffer stock, late supplier deliveries can stop production.' },
-                    { topic: 'Theme 2 Ethics & Global', q: 'Buying a rival business to grow quickly is an example of:', options: ['Inorganic (external) growth', 'Organic growth', 'Sole proprietorship', 'Quality control'], answer: 0, exp: 'Mergers and takeovers are external/inorganic growth.' }
+                    { topic: 'Why New Business Ideas Come About', q: 'Which is one of the three reasons new business ideas come about in Edexcel 1.1?', options: ['Changes in technology', 'Fixed tax rates', 'Zero competition', 'Constant demand'], answer: 0, exp: '1.1 covers changes in technology, changes in consumer wants, and products becoming obsolete.' },
+                    { topic: 'Why New Business Ideas Come About', q: 'Streaming music replacing CDs is an example of:', options: ['A product becoming obsolete', 'Higher fixed rent', 'Unlimited liability', 'A partnership deed'], answer: 0, exp: 'CDs became largely obsolete as digital streaming met consumer demand for instant access.' },
+                    { topic: 'How New Business Ideas Come About', q: 'Adding contactless ordering to a local café is an example of:', options: ['Adapting an existing service', 'Diseconomies of scale', 'Franchise royalty', 'Breakeven margin'], answer: 0, exp: 'Adapting an existing service with convenience/tech creates a fresh offer.' },
+                    { topic: 'Customer Needs, Market Research & Competition', q: 'Which four needs are core customer needs in Edexcel Business?', options: ['Price, quality, choice, convenience', 'Profit, loss, rent, tax', 'Shares, dividends, loans, bonds', 'Land, labour, capital, enterprise'], answer: 0, exp: 'Customers look for price, quality, choice, and convenience.' },
+                    { topic: 'Customer Needs, Market Research & Competition', q: 'Conducting your own customer survey is:', options: ['Primary research', 'Secondary research', 'An economy of scale', 'Gross profit'], answer: 0, exp: 'First-hand data collected directly by the business is primary research.' },
+                    { topic: 'Aims, Objectives, Costs, Revenue & Breakeven', q: 'FC = £10,000, SP = £20, VC = £10. Breakeven output is:', options: ['500 units', '1,000 units', '2,000 units', '250 units'], answer: 1, exp: '10,000 ÷ (20 − 10) = 1,000 units.' },
+                    { topic: 'Aims, Objectives, Costs, Revenue & Breakeven', q: 'A business can be profitable yet run out of cash because:', options: ['Customers buy on credit while costs are paid now', 'Revenue is always zero', 'Fixed costs are negative', 'Tax is refunded daily'], answer: 0, exp: 'Timing differences between credit sales and cash outflows can squeeze cash flow.' },
+                    { topic: 'Ownership, Location, Marketing Mix & External Factors', q: 'Under SPICED, if the pound appreciates (strengthens), UK imports become:', options: ['Cheaper', 'More expensive', 'Banned', 'Unaffected'], answer: 0, exp: 'Strong Pound Imports Cheap Exports Dear.' },
+                    { topic: 'Growth, Production Methods, Quality & Finance', q: 'Lower average cost per unit from buying bulk materials is a:', options: ['Purchasing economy of scale', 'Diseconomy of scale', 'Loss leader', 'Cash deficit'], answer: 0, exp: 'Bulk buying lowers average cost per unit.' },
+                    { topic: 'Ethics, Environment, Globalisation & Trade', q: 'Buying a rival business to grow quickly is an example of:', options: ['Inorganic (external) growth', 'Organic growth', 'Sole proprietorship', 'Quality control'], answer: 0, exp: 'Mergers and takeovers are external/inorganic growth.' }
                 ]
             },
             {
@@ -816,28 +830,28 @@
                     { id: 'm7', unit: 'Probability & Stats', title: 'Tree Diagrams, Conditional Probability & Box Plots', summary: 'Independent vs dependent events, AND/OR rules, quartiles, interquartile range, and cumulative frequency.', points: ['P(A and B) = P(A) × P(B after A); P(A or B) = P(A) + P(B) for mutually exclusive events.', 'Interquartile Range (IQR) = Upper Quartile (UQ) − Lower Quartile (LQ).', 'Without replacement changes denominator on the second branch.'], detailedNotes: ['Median is the middle value (50th percentile / n/2 on cumulative frequency).', 'IQR measures the spread of the middle 50% of data without extreme outliers.'], pitfall: 'Remembering to reduce total count by 1 when picking without replacement.', key: 'IQR = UQ − LQ  |  AND = Multiply' }
                 ],
                 flashcards: [
-                    { id: 'mf1', q: 'Quadratic formula for ax² + bx + c = 0?', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
-                    { id: 'mf2', q: 'Gradient perpendicular to gradient m?', a: '−1 / m' },
-                    { id: 'mf3', q: 'Exact value of sin(30°) and cos(60°)?', a: 'Both equal 0.5 (1/2).' },
-                    { id: 'mf4', q: 'Frequency Density formula?', a: 'Frequency ÷ Class Width' },
-                    { id: 'mf5', q: 'What is x⁻³ equal to?', a: '1 / x³' },
-                    { id: 'mf6', q: 'Area of triangle using two sides and included angle C?', a: 'Area = ½ab sin C' },
-                    { id: 'mf7', q: 'Angle in a semicircle is always:', a: '90° (a right angle).' },
-                    { id: 'mf8', q: 'Gradient of a distance-time graph equals:', a: 'Speed.' },
-                    { id: 'mf9', q: 'Formula for Interquartile Range (IQR)?', a: 'Upper Quartile (UQ) − Lower Quartile (LQ).' },
-                    { id: 'mf10', q: 'In probability tree diagrams, what do you do along branches for AND?', a: 'Multiply the probabilities.' }
+                    { id: 'mf1', topic: 'Fractions, Percentages & Compound Growth', q: 'Multiplier for a 20% increase and a 20% decrease?', a: '1.2 for +20%; 0.8 for −20%.' },
+                    { id: 'mf2', topic: 'Indices, Surds & Standard Form', q: 'What is x⁻³ equal to?', a: '1 / x³' },
+                    { id: 'mf3', topic: 'Quadratics, Simultaneous & Inequalities', q: 'Quadratic formula for ax² + bx + c = 0?', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'mf4', topic: 'Straight Lines, Gradients & Graphs', q: 'Gradient perpendicular to gradient m?', a: '−1 / m' },
+                    { id: 'mf5', topic: 'Pythagoras, Trigonometry & Sine/Cosine Rules', q: 'Exact value of sin(30°) and cos(60°)?', a: 'Both equal 0.5 (1/2).' },
+                    { id: 'mf6', topic: 'Pythagoras, Trigonometry & Sine/Cosine Rules', q: 'Area of triangle using two sides and included angle C?', a: 'Area = ½ab sin C' },
+                    { id: 'mf7', topic: 'Circle Theorems, Vectors & Histograms', q: 'Frequency Density formula?', a: 'Frequency ÷ Class Width' },
+                    { id: 'mf8', topic: 'Circle Theorems, Vectors & Histograms', q: 'Angle in a semicircle is always:', a: '90° (a right angle).' },
+                    { id: 'mf9', topic: 'Tree Diagrams, Conditional Probability & Box Plots', q: 'Formula for Interquartile Range (IQR)?', a: 'Upper Quartile (UQ) − Lower Quartile (LQ).' },
+                    { id: 'mf10', topic: 'Tree Diagrams, Conditional Probability & Box Plots', q: 'In probability tree diagrams, what do you do along branches for AND?', a: 'Multiply the probabilities.' }
                 ],
                 quiz: [
-                    { topic: 'Algebra', q: 'Solve x² − 7x + 12 = 0.', options: ['x = 3 or 4', 'x = −3 or −4', 'x = 2 or 6', 'x = 1 or 12'], answer: 0, exp: '(x − 3)(x − 4) = 0 gives x = 3 or 4.' },
-                    { topic: 'Number', q: 'What is 27^(1/3)?', options: ['3', '9', '81', '6'], answer: 0, exp: 'Cube root of 27 is 3.' },
-                    { topic: 'Algebra', q: 'Gradient perpendicular to m = 5 is:', options: ['−1/5', '1/5', '−5', '5'], answer: 0, exp: 'Negative reciprocal of 5 is −1/5.' },
-                    { topic: 'Geometry & Stats', q: 'Frequency = 36, class width = 12. Frequency density?', options: ['3', '432', '24', '4'], answer: 0, exp: '36 ÷ 12 = 3.' },
-                    { topic: 'Number', q: 'Price rises by 20% to £60. Original price?', options: ['£50', '£48', '£72', '£40'], answer: 0, exp: '60 ÷ 1.2 = £50.' },
-                    { topic: 'Geometry', q: 'What is sin(45°)?', options: ['√2/2', '0.5', '√3/2', '1'], answer: 0, exp: 'sin(45°) = √2/2.' },
-                    { topic: 'Number', q: 'Simplify √12 + √27.', options: ['5√3', '√39', '6√3', '3√5'], answer: 0, exp: '2√3 + 3√3 = 5√3.' },
-                    { topic: 'Geometry & Stats', q: 'Angle between tangent and radius is:', options: ['90°', '45°', '60°', '180°'], answer: 0, exp: 'A tangent meets a radius at 90°.' },
-                    { topic: 'Probability & Stats', q: 'Lower quartile = 18, upper quartile = 42. Interquartile range?', options: ['24', '60', '30', '12'], answer: 0, exp: 'IQR = 42 − 18 = 24.' },
-                    { topic: 'Probability & Stats', q: 'Probability of rain today is 0.2 and tomorrow is 0.5. Both days?', options: ['0.1', '0.7', '0.3', '0.25'], answer: 0, exp: '0.2 × 0.5 = 0.1.' }
+                    { topic: 'Fractions, Percentages & Compound Growth', q: 'Price rises by 20% to £60. Original price?', options: ['£50', '£48', '£72', '£40'], answer: 0, exp: '60 ÷ 1.2 = £50.' },
+                    { topic: 'Indices, Surds & Standard Form', q: 'What is 27^(1/3)?', options: ['3', '9', '81', '6'], answer: 0, exp: 'Cube root of 27 is 3.' },
+                    { topic: 'Indices, Surds & Standard Form', q: 'Simplify √12 + √27.', options: ['5√3', '√39', '6√3', '3√5'], answer: 0, exp: '2√3 + 3√3 = 5√3.' },
+                    { topic: 'Quadratics, Simultaneous & Inequalities', q: 'Solve x² − 7x + 12 = 0.', options: ['x = 3 or 4', 'x = −3 or −4', 'x = 2 or 6', 'x = 1 or 12'], answer: 0, exp: '(x − 3)(x − 4) = 0 gives x = 3 or 4.' },
+                    { topic: 'Straight Lines, Gradients & Graphs', q: 'Gradient perpendicular to m = 5 is:', options: ['−1/5', '1/5', '−5', '5'], answer: 0, exp: 'Negative reciprocal of 5 is −1/5.' },
+                    { topic: 'Pythagoras, Trigonometry & Sine/Cosine Rules', q: 'What is sin(45°)?', options: ['√2/2', '0.5', '√3/2', '1'], answer: 0, exp: 'sin(45°) = √2/2.' },
+                    { topic: 'Circle Theorems, Vectors & Histograms', q: 'Frequency = 36, class width = 12. Frequency density?', options: ['3', '432', '24', '4'], answer: 0, exp: '36 ÷ 12 = 3.' },
+                    { topic: 'Circle Theorems, Vectors & Histograms', q: 'Angle between tangent and radius is:', options: ['90°', '45°', '60°', '180°'], answer: 0, exp: 'A tangent meets a radius at 90°.' },
+                    { topic: 'Tree Diagrams, Conditional Probability & Box Plots', q: 'Lower quartile = 18, upper quartile = 42. Interquartile range?', options: ['24', '60', '30', '12'], answer: 0, exp: 'IQR = 42 − 18 = 24.' },
+                    { topic: 'Tree Diagrams, Conditional Probability & Box Plots', q: 'Probability of rain today is 0.2 and tomorrow is 0.5. Both days?', options: ['0.1', '0.7', '0.3', '0.25'], answer: 0, exp: '0.2 × 0.5 = 0.1.' }
                 ]
             },
             {
@@ -853,28 +867,26 @@
                     { id: 'h7', unit: 'Germany 1933–1939', title: 'Nazi Control: Propaganda, Terror & Youth', summary: 'Goebbels, mass rallies, SS/Gestapo, concentration camps, and Hitler Youth.', points: ['Propaganda controlled radio, cinema, press, and rallies to build the Führer myth.', 'Terror (SS, Gestapo, courts, camps) deterred opposition alongside propaganda.', 'Schools and youth movements shaped loyal Nazi citizens.'], detailedNotes: ['Cheap "People’s Radios" (Volksempfänger) brought Nazi broadcasts into homes.', 'Historians debate how much support came from genuine consent vs fear/terror.'], pitfall: 'Always explain how a measure worked (e.g. censorship/fear) rather than just naming Goebbels or the Gestapo.', key: 'Control = Propaganda + Terror' }
                 ],
                 flashcards: [
-                    { id: 'hf1', q: 'Two main Acts of Elizabeth’s 1559 Religious Settlement?', a: 'Act of Supremacy and Act of Uniformity.' },
-                    { id: 'hf2', q: 'Plot that led to Mary Queen of Scots’ execution in 1587?', a: 'The Babington Plot.' },
-                    { id: 'hf3', q: 'What was Article 231 of the Treaty of Versailles?', a: 'The War Guilt clause blaming Germany for WWI.' },
-                    { id: 'hf4', q: 'How did Stresemann help end 1923 hyperinflation?', a: 'Introduced the Rentenmark and negotiated the Dawes Plan.' },
-                    { id: 'hf5', q: 'What power did the Enabling Act (1933) give Hitler?', a: 'Power to make laws without Reichstag consent.' },
-                    { id: 'hf6', q: 'Who proved blood circulates in 1628?', a: 'William Harvey.' },
-                    { id: 'hf7', q: 'Who published Germ Theory in 1861?', a: 'Louis Pasteur.' },
-                    { id: 'hf8', q: 'When was the NHS founded?', a: '5 July 1948.' },
-                    { id: 'hf9', q: 'Who ran the Nazi Ministry of Public Enlightenment and Propaganda?', a: 'Joseph Goebbels.' },
-                    { id: 'hf10', q: 'Which Nazi organisation acted as secret state police?', a: 'The Gestapo.' }
+                    { id: 'hf1', topic: '1559 Religious Settlement & Catholic Plots', q: 'Two main Acts of Elizabeth’s 1559 Religious Settlement?', a: 'Act of Supremacy and Act of Uniformity.' },
+                    { id: 'hf2', topic: '1559 Religious Settlement & Catholic Plots', q: 'Plot that led to Mary Queen of Scots’ execution in 1587?', a: 'The Babington Plot.' },
+                    { id: 'hf3', topic: 'The Spanish Armada (1588)', q: 'What tactic broke the Armada’s formation at Calais?', a: 'English fireships.' },
+                    { id: 'hf4', topic: 'Weimar Challenges, Hyperinflation & Recovery', q: 'What was Article 231 of the Treaty of Versailles?', a: 'The War Guilt clause blaming Germany for WWI.' },
+                    { id: 'hf5', topic: 'Weimar Challenges, Hyperinflation & Recovery', q: 'How did Stresemann help end 1923 hyperinflation?', a: 'Introduced the Rentenmark and negotiated the Dawes Plan.' },
+                    { id: 'hf6', topic: 'Depression & Nazi Consolidation of Power', q: 'What power did the Enabling Act (1933) give Hitler?', a: 'Power to make laws without Reichstag consent.' },
+                    { id: 'hf7', topic: 'Medieval to Renaissance Medicine', q: 'Who proved blood circulates in 1628?', a: 'William Harvey.' },
+                    { id: 'hf8', topic: 'Germ Theory, Vaccination & NHS', q: 'Who published Germ Theory in 1861?', a: 'Louis Pasteur.' },
+                    { id: 'hf9', topic: 'Germ Theory, Vaccination & NHS', q: 'When was the NHS founded?', a: '5 July 1948.' },
+                    { id: 'hf10', topic: 'Nazi Control: Propaganda, Terror & Youth', q: 'Which Nazi organisation acted as secret state police?', a: 'The Gestapo.' }
                 ],
                 quiz: [
-                    { topic: 'Elizabethan Age', q: 'Which plot implicated Mary Queen of Scots in 1586–87?', options: ['Babington Plot', 'Gunpowder Plot', 'Rye House Plot', 'Tilbury Plot'], answer: 0, exp: 'Intercepted Babington Plot letters linked Mary to assassination plans.' },
-                    { topic: 'Elizabethan Age', q: 'What tactic scattered the Armada at Calais?', options: ['Fireships', 'Submarines', 'Longbows', 'Blockade'], answer: 0, exp: 'English fireships forced Spanish ships to cut anchors and scatter.' },
-                    { topic: 'Germany 1919–1929', q: 'What triggered severe hyperinflation in Germany in 1923?', options: ['Printing money to cover Ruhr strike/costs', 'Joining the League of Nations', 'The Dawes Plan', 'The 1928 election'], answer: 0, exp: 'Printing large amounts of paper money rapidly devalued the mark.' },
-                    { topic: 'Germany 1929–1939', q: 'What event occurred in June 1934?', options: ['Night of the Long Knives', 'Wall Street Crash', 'Versailles signed', 'NHS launched'], answer: 0, exp: 'Hitler purged SA leadership in June 1934.' },
-                    { topic: 'Health & Medicine', q: 'Who developed the smallpox vaccination in 1796?', options: ['Edward Jenner', 'Robert Koch', 'Joseph Lister', 'Alexander Fleming'], answer: 0, exp: 'Jenner used cowpox inoculation to protect against smallpox.' },
-                    { topic: 'Health & Medicine', q: 'Who introduced carbolic acid antiseptics in surgery?', options: ['Joseph Lister', 'William Harvey', 'Galen', 'Edward Jenner'], answer: 0, exp: 'Lister used carbolic acid to reduce wound infections.' },
-                    { topic: 'Health & Medicine', q: 'Who developed penicillin into a usable antibiotic drug?', options: ['Florey and Chain', 'Jenner and Harvey', 'Galen and Hippocrates', 'Bevan and Beveridge'], answer: 0, exp: 'Florey and Chain purified and mass-produced Fleming’s discovery.' },
-                    { topic: 'Germany 1919–1929', q: 'Approximately how many Germans were unemployed by 1932?', options: ['6 million', '200,000', '1 million', '15 million'], answer: 0, exp: 'Unemployment reached around 6 million during the Depression.' },
-                    { topic: 'Health & Medicine', q: 'Which politician led the creation of the NHS in 1948?', options: ['Aneurin Bevan', 'Robert Walpole', 'William Pitt', 'Oliver Cromwell'], answer: 0, exp: 'Health Minister Aneurin Bevan launched the NHS in 1948.' },
-                    { topic: 'Germany 1933–1939', q: 'Which fire in February 1933 helped Nazis target communists?', options: ['Reichstag Fire', 'London Fire', 'Hamburg Fire', 'Munich Fire'], answer: 0, exp: 'The Reichstag Fire was used to justify emergency decrees and arrests.' }
+                    { topic: '1559 Religious Settlement & Catholic Plots', q: 'Which plot implicated Mary Queen of Scots in 1586–87?', options: ['Babington Plot', 'Gunpowder Plot', 'Rye House Plot', 'Tilbury Plot'], answer: 0, exp: 'Intercepted Babington Plot letters linked Mary to assassination plans.' },
+                    { topic: 'The Spanish Armada (1588)', q: 'What tactic scattered the Armada at Calais?', options: ['Fireships', 'Submarines', 'Longbows', 'Blockade'], answer: 0, exp: 'English fireships forced Spanish ships to cut anchors and scatter.' },
+                    { topic: 'Weimar Challenges, Hyperinflation & Recovery', q: 'What triggered severe hyperinflation in Germany in 1923?', options: ['Printing money to cover Ruhr strike/costs', 'Joining the League of Nations', 'The Dawes Plan', 'The 1928 election'], answer: 0, exp: 'Printing large amounts of paper money rapidly devalued the mark.' },
+                    { topic: 'Depression & Nazi Consolidation of Power', q: 'What event occurred in June 1934?', options: ['Night of the Long Knives', 'Wall Street Crash', 'Versailles signed', 'NHS launched'], answer: 0, exp: 'Hitler purged SA leadership in June 1934.' },
+                    { topic: 'Medieval to Renaissance Medicine', q: 'Who proved blood circulates around the body in 1628?', options: ['William Harvey', 'Robert Koch', 'Joseph Lister', 'Edward Jenner'], answer: 0, exp: 'Harvey demonstrated circulation pumped by the heart.' },
+                    { topic: 'Germ Theory, Vaccination & NHS', q: 'Who developed the smallpox vaccination in 1796?', options: ['Edward Jenner', 'Robert Koch', 'Joseph Lister', 'Alexander Fleming'], answer: 0, exp: 'Jenner used cowpox inoculation to protect against smallpox.' },
+                    { topic: 'Germ Theory, Vaccination & NHS', q: 'Which politician led the creation of the NHS in 1948?', options: ['Aneurin Bevan', 'Robert Walpole', 'William Pitt', 'Oliver Cromwell'], answer: 0, exp: 'Health Minister Aneurin Bevan launched the NHS in 1948.' },
+                    { topic: 'Nazi Control: Propaganda, Terror & Youth', q: 'Which fire in February 1933 helped Nazis target communists?', options: ['Reichstag Fire', 'London Fire', 'Hamburg Fire', 'Munich Fire'], answer: 0, exp: 'The Reichstag Fire was used to justify emergency decrees and arrests.' }
                 ]
             },
             {
@@ -890,28 +902,28 @@
                     { id: 'c7', unit: 'J277 Paper 2', title: '2.2 Sorting Algorithms & File Handling', summary: 'Bubble sort, Merge sort, Insertion sort, arrays/lists, and reading/writing text files.', points: ['Bubble sort compares adjacent pairs and swaps if out of order; Merge sort splits and merges sorted sublists.', 'Arrays/lists store multiple items under one identifier using zero-based indexing.', 'File operations open, read/write/append, and close files safely.'], detailedNotes: ['Merge sort is generally faster on large datasets than bubble sort.', 'Zero-based indexing means the first element is at index 0.'], pitfall: 'Watch out for off-by-one errors at index 0 or the end of a list.', key: 'Merge Sort: Split → Sort → Merge' }
                 ],
                 flashcards: [
-                    { id: 'cf1', q: 'What does the Program Counter (PC) store?', a: 'The memory address of the next instruction to be fetched.' },
-                    { id: 'cf2', q: 'What is Virtual Memory?', a: 'Secondary storage used temporarily as extra RAM when main RAM is full.' },
-                    { id: 'cf3', q: 'Role of DNS on the internet?', a: 'Translates domain names into IP addresses.' },
-                    { id: 'cf4', q: 'Lossy vs lossless compression?', a: 'Lossy permanently discards data for smaller files; lossless retains all data.' },
-                    { id: 'cf5', q: 'Prerequisite for Binary Search?', a: 'The list must be sorted.' },
-                    { id: 'cf6', q: 'Syntax error vs logic error?', a: 'Syntax breaks grammar rules; logic means code runs but gives wrong output.' },
-                    { id: 'cf7', q: 'What does a firewall do?', a: 'Monitors and filters incoming and outgoing network traffic.' },
-                    { id: 'cf8', q: 'What is an embedded system?', a: 'A dedicated computer system built into a larger device for a specific task.' },
-                    { id: 'cf9', q: 'What is input validation?', a: 'Checking user input meets sensible/allowed rules (e.g. range, presence, type) before processing.' },
-                    { id: 'cf10', q: 'What does a compiler do compared to an interpreter?', a: 'A compiler translates the whole program into machine code at once; an interpreter translates and runs line by line.' }
+                    { id: 'cf1', topic: '1.1 Systems Architecture & CPU', q: 'What does the Program Counter (PC) store?', a: 'The memory address of the next instruction to be fetched.' },
+                    { id: 'cf2', topic: '1.2 Memory, Storage & Data Representation', q: 'What is Virtual Memory?', a: 'Secondary storage used temporarily as extra RAM when main RAM is full.' },
+                    { id: 'cf3', topic: '1.3–1.4 Networks, Protocols & Security', q: 'Role of DNS on the internet?', a: 'Translates domain names into IP addresses.' },
+                    { id: 'cf4', topic: '1.3–1.4 Networks, Protocols & Security', q: 'What does a firewall do?', a: 'Monitors and filters incoming and outgoing network traffic.' },
+                    { id: 'cf5', topic: '1.5–1.6 Systems Software & Legislation', q: 'Lossy vs lossless compression?', a: 'Lossy permanently discards data for smaller files; lossless retains all data.' },
+                    { id: 'cf6', topic: '2.1–2.2 Computational Thinking & Algorithms', q: 'Prerequisite for Binary Search?', a: 'The list must be sorted.' },
+                    { id: 'cf7', topic: '2.1–2.2 Computational Thinking & Algorithms', q: 'Syntax error vs logic error?', a: 'Syntax breaks grammar rules; logic means code runs but gives wrong output.' },
+                    { id: 'cf8', topic: '2.3–2.5 Defensive Design, SQL & Boolean Logic', q: 'What is input validation?', a: 'Checking user input meets sensible/allowed rules before processing.' },
+                    { id: 'cf9', topic: '2.2 Sorting Algorithms & File Handling', q: 'What is an embedded system?', a: 'A dedicated computer system built into a larger device for a specific task.' },
+                    { id: 'cf10', topic: '2.2 Sorting Algorithms & File Handling', q: 'What does a compiler do compared to an interpreter?', a: 'A compiler translates the whole program at once; an interpreter translates and runs line by line.' }
                 ],
                 quiz: [
-                    { topic: 'J277 Paper 1', q: 'Which register holds the address of the next instruction?', options: ['Program Counter (PC)', 'Accumulator (ACC)', 'ALU', 'Cache'], answer: 0, exp: 'The Program Counter tracks the next instruction address.' },
-                    { topic: 'J277 Paper 1', q: 'Which storage uses flash memory with no moving parts?', options: ['SSD', 'HDD', 'Optical DVD', 'Magnetic tape'], answer: 0, exp: 'Solid-State Drives (SSDs) use flash memory.' },
-                    { topic: 'J277 Paper 1', q: 'Tricking users via fake emails is an example of:', options: ['Phishing (social engineering)', 'Defragmentation', 'Compression', 'Indexing'], answer: 0, exp: 'Phishing manipulates users into revealing credentials or clicking malicious links.' },
-                    { topic: 'J277 Paper 2', q: 'How many rows are in a truth table for 2 inputs?', options: ['4', '2', '3', '8'], answer: 0, exp: '2² = 4 rows (00, 01, 10, 11).' },
-                    { topic: 'J277 Paper 2', q: 'Which SQL keyword filters records by a condition?', options: ['WHERE', 'SELECT', 'FROM', 'PRINT'], answer: 0, exp: 'WHERE sets the filter condition for matching rows.' },
-                    { topic: 'J277 Paper 2', q: 'An algorithm uses + instead of − in a calculation. This is a:', options: ['Logic error', 'Syntax error', 'Hardware fault', 'Firewall block'], answer: 0, exp: 'The code runs syntactically, but produces an incorrect result (logic error).' },
-                    { topic: 'J277 Paper 1', q: 'Which compression keeps every bit of original data intact?', options: ['Lossless', 'Lossy', 'MP3', 'JPEG'], answer: 0, exp: 'Lossless compression allows exact reconstruction of original data.' },
-                    { topic: 'J277 Paper 2', q: 'A washing machine controller is an example of:', options: ['An embedded system', 'A mainframe', 'A WAN', 'A database'], answer: 0, exp: 'Embedded systems perform a dedicated control role inside a device.' },
-                    { topic: 'J277 Paper 2', q: 'Removing unnecessary detail to focus on key features is:', options: ['Abstraction', 'Encryption', 'Defragmentation', 'Overclocking'], answer: 0, exp: 'Abstraction hides unneeded complexity to model a problem clearly.' },
-                    { topic: 'J277 Paper 2', q: 'Which logic gate outputs 1 only when BOTH inputs are 1?', options: ['AND', 'OR', 'NOT', 'XOR'], answer: 0, exp: 'An AND gate outputs TRUE (1) only when all inputs are TRUE (1).' }
+                    { topic: '1.1 Systems Architecture & CPU', q: 'Which register holds the address of the next instruction?', options: ['Program Counter (PC)', 'Accumulator (ACC)', 'ALU', 'Cache'], answer: 0, exp: 'The Program Counter tracks the next instruction address.' },
+                    { topic: '1.2 Memory, Storage & Data Representation', q: 'Which storage uses flash memory with no moving parts?', options: ['SSD', 'HDD', 'Optical DVD', 'Magnetic tape'], answer: 0, exp: 'Solid-State Drives (SSDs) use flash memory.' },
+                    { topic: '1.3–1.4 Networks, Protocols & Security', q: 'Tricking users via fake emails is an example of:', options: ['Phishing (social engineering)', 'Defragmentation', 'Compression', 'Indexing'], answer: 0, exp: 'Phishing manipulates users into revealing credentials or clicking malicious links.' },
+                    { topic: '1.5–1.6 Systems Software & Legislation', q: 'Which compression keeps every bit of original data intact?', options: ['Lossless', 'Lossy', 'MP3', 'JPEG'], answer: 0, exp: 'Lossless compression allows exact reconstruction of original data.' },
+                    { topic: '2.1–2.2 Computational Thinking & Algorithms', q: 'An algorithm uses + instead of − in a calculation. This is a:', options: ['Logic error', 'Syntax error', 'Hardware fault', 'Firewall block'], answer: 0, exp: 'The code runs syntactically, but produces an incorrect result (logic error).' },
+                    { topic: '2.1–2.2 Computational Thinking & Algorithms', q: 'Removing unnecessary detail to focus on key features is:', options: ['Abstraction', 'Encryption', 'Defragmentation', 'Overclocking'], answer: 0, exp: 'Abstraction hides unneeded complexity to model a problem clearly.' },
+                    { topic: '2.3–2.5 Defensive Design, SQL & Boolean Logic', q: 'How many rows are in a truth table for 2 inputs?', options: ['4', '2', '3', '8'], answer: 0, exp: '2² = 4 rows (00, 01, 10, 11).' },
+                    { topic: '2.3–2.5 Defensive Design, SQL & Boolean Logic', q: 'Which SQL keyword filters records by a condition?', options: ['WHERE', 'SELECT', 'FROM', 'PRINT'], answer: 0, exp: 'WHERE sets the filter condition for matching rows.' },
+                    { topic: '2.2 Sorting Algorithms & File Handling', q: 'A washing machine controller is an example of:', options: ['An embedded system', 'A mainframe', 'A WAN', 'A database'], answer: 0, exp: 'Embedded systems perform a dedicated control role inside a device.' },
+                    { topic: '2.3–2.5 Defensive Design, SQL & Boolean Logic', q: 'Which logic gate outputs 1 only when BOTH inputs are 1?', options: ['AND', 'OR', 'NOT', 'XOR'], answer: 0, exp: 'An AND gate outputs TRUE (1) only when all inputs are TRUE (1).' }
                 ]
             },
             {
@@ -927,28 +939,28 @@
                     { id: 'bio7', unit: 'Paper 2', title: '7. Ecosystems, Carbon Cycle & Biodiversity', summary: 'Carbon cycling, decomposition rate factors, trophic levels, food security, and maintaining biodiversity.', points: ['Decomposers return carbon to the atmosphere as CO₂ via respiration.', 'Factors affecting decay rate: temperature, moisture, and oxygen availability.', 'Biodiversity supports ecosystem stability and human needs.'], detailedNotes: ['Plants remove CO₂ via photosynthesis; organisms release CO₂ via respiration and combustion.', 'High temperatures can denature enzymes in decomposers if too extreme.'], pitfall: 'Both plants and animals respire and release carbon dioxide.', key: 'Decay needs Warmth + Moisture + Oxygen' }
                 ],
                 flashcards: [
-                    { id: 'biof1', q: 'Magnification formula?', a: 'Image Size ÷ Actual Size' },
-                    { id: 'biof2', q: 'Two functions of bile?', a: 'Neutralises stomach acid and emulsifies fats.' },
-                    { id: 'biof3', q: 'Three defences of white blood cells?', a: 'Phagocytosis, producing antibodies, and producing antitoxins.' },
-                    { id: 'biof4', q: 'Anaerobic respiration in muscle cells equation?', a: 'Glucose → Lactic acid' },
-                    { id: 'biof5', q: 'How does an impulse cross a synapse?', a: 'Neurotransmitters diffuse across the synaptic gap to receptors on the next neurone.' },
-                    { id: 'biof6', q: 'Why does biomass fall along a food chain?', a: 'Energy/biomass is lost in waste, movement, and respiration (heat).' },
-                    { id: 'biof7', q: 'DNA complementary base pairs?', a: 'A pairs with T; C pairs with G.' },
-                    { id: 'biof8', q: 'Hormone that lowers blood glucose concentration?', a: 'Insulin.' },
-                    { id: 'biof9', q: 'What is a pathogen?', a: 'A microorganism that causes infectious disease (bacteria, viruses, fungi, protists).' },
-                    { id: 'biof10', q: 'Which plant tissue transports water and mineral ions upwards?', a: 'Xylem.' }
+                    { id: 'biof1', topic: '1. Cell Biology, Microscopy & Transport', q: 'Magnification formula?', a: 'Image Size ÷ Actual Size' },
+                    { id: 'biof2', topic: '2. Organisation, Enzymes & Transport Systems', q: 'Two functions of bile?', a: 'Neutralises stomach acid and emulsifies fats.' },
+                    { id: 'biof3', topic: '3. Infection, Immunity & Medicines', q: 'Three defences of white blood cells?', a: 'Phagocytosis, producing antibodies, and producing antitoxins.' },
+                    { id: 'biof4', topic: '4. Bioenergetics (Photosynthesis & Respiration)', q: 'Anaerobic respiration in muscle cells equation?', a: 'Glucose → Lactic acid' },
+                    { id: 'biof5', topic: '5. Homeostasis, Nerves & Hormones', q: 'How does an impulse cross a synapse?', a: 'Neurotransmitters diffuse across the synaptic gap to receptors on the next neurone.' },
+                    { id: 'biof6', topic: '5. Homeostasis, Nerves & Hormones', q: 'Hormone that lowers blood glucose concentration?', a: 'Insulin.' },
+                    { id: 'biof7', topic: '6–7. Genetics, Natural Selection & Ecology', q: 'DNA complementary base pairs?', a: 'A pairs with T; C pairs with G.' },
+                    { id: 'biof8', topic: '6–7. Genetics, Natural Selection & Ecology', q: 'Why does biomass fall along a food chain?', a: 'Energy/biomass is lost in waste, movement, and respiration (heat).' },
+                    { id: 'biof9', topic: '3. Infection, Immunity & Medicines', q: 'What is a pathogen?', a: 'A microorganism that causes infectious disease (bacteria, viruses, fungi, protists).' },
+                    { id: 'biof10', topic: '2. Organisation, Enzymes & Transport Systems', q: 'Which plant tissue transports water and mineral ions upwards?', a: 'Xylem.' }
                 ],
                 quiz: [
-                    { topic: 'Paper 1', q: 'Which structure is found in bacterial (prokaryotic) cells?', options: ['Plasmids / circular DNA', 'Mitochondria', 'Chloroplasts', 'True nucleus'], answer: 0, exp: 'Prokaryotic cells have circular DNA and plasmids rather than a membrane-bound nucleus.' },
-                    { topic: 'Paper 1', q: 'Where is bile stored?', options: ['Gall bladder', 'Stomach', 'Pancreas', 'Small intestine'], answer: 0, exp: 'The liver produces bile and the gall bladder stores it.' },
-                    { topic: 'Paper 1', q: 'Why do antibiotics not cure influenza?', options: ['Influenza is caused by a virus', 'Antibiotics only work in plants', 'Flu is genetic', 'Antibiotics increase fever'], answer: 0, exp: 'Viruses reproduce inside host cells and are not killed by antibiotics.' },
-                    { topic: 'Paper 1', q: 'Which is a limiting factor of photosynthesis?', options: ['Carbon dioxide concentration', 'Oxygen concentration', 'Nitrogen gas', 'Sound level'], answer: 0, exp: 'Light intensity, CO₂ concentration, and temperature limit photosynthesis.' },
-                    { topic: 'Paper 2', q: 'Which hormone triggers ovulation?', options: ['LH (luteinising hormone)', 'Insulin', 'Adrenaline', 'Glycogen'], answer: 0, exp: 'A surge in LH stimulates release of an egg (ovulation).' },
-                    { topic: 'Paper 2', q: 'In DNA, cytosine (C) pairs with:', options: ['Guanine (G)', 'Thymine (T)', 'Adenine (A)', 'Uracil (U)'], answer: 0, exp: 'C pairs with G, and A pairs with T.' },
-                    { topic: 'Paper 2', q: 'A quadrat is used to estimate:', options: ['Population size / distribution', 'Blood pressure', 'Enzyme pH', 'Pulse rate'], answer: 0, exp: 'Quadrats sample organisms in a defined area.' },
-                    { topic: 'Paper 1', q: 'Active transport differs from diffusion because it:', options: ['Moves substances against a gradient using energy', 'Only happens in gases', 'Needs no membrane', 'Stops at equilibrium'], answer: 0, exp: 'Active transport requires ATP energy from respiration to move against a gradient.' },
-                    { topic: 'Paper 2', q: 'Which type of cell division produces gametes (sperm/eggs)?', options: ['Meiosis', 'Mitosis', 'Binary fission', 'Osmosis'], answer: 0, exp: 'Meiosis produces genetically varied haploid gametes.' },
-                    { topic: 'Paper 2', q: 'Maintaining biodiversity helps ecosystems stay:', options: ['Stable and resilient to change', 'Free of decomposers', 'At zero population', 'Identical genetically'], answer: 0, exp: 'High biodiversity supports ecosystem stability and future resources/medicines.' }
+                    { topic: '1. Cell Biology, Microscopy & Transport', q: 'Which structure is found in bacterial (prokaryotic) cells?', options: ['Plasmids / circular DNA', 'Mitochondria', 'Chloroplasts', 'True nucleus'], answer: 0, exp: 'Prokaryotic cells have circular DNA and plasmids rather than a membrane-bound nucleus.' },
+                    { topic: '1. Cell Biology, Microscopy & Transport', q: 'Active transport differs from diffusion because it:', options: ['Moves substances against a gradient using energy', 'Only happens in gases', 'Needs no membrane', 'Stops at equilibrium'], answer: 0, exp: 'Active transport requires ATP energy from respiration to move against a gradient.' },
+                    { topic: '2. Organisation, Enzymes & Transport Systems', q: 'Where is bile stored?', options: ['Gall bladder', 'Stomach', 'Pancreas', 'Small intestine'], answer: 0, exp: 'The liver produces bile and the gall bladder stores it.' },
+                    { topic: '3. Infection, Immunity & Medicines', q: 'Why do antibiotics not cure influenza?', options: ['Influenza is caused by a virus', 'Antibiotics only work in plants', 'Flu is genetic', 'Antibiotics increase fever'], answer: 0, exp: 'Viruses reproduce inside host cells and are not killed by antibiotics.' },
+                    { topic: '4. Bioenergetics (Photosynthesis & Respiration)', q: 'Which is a limiting factor of photosynthesis?', options: ['Carbon dioxide concentration', 'Oxygen concentration', 'Nitrogen gas', 'Sound level'], answer: 0, exp: 'Light intensity, CO₂ concentration, and temperature limit photosynthesis.' },
+                    { topic: '5. Homeostasis, Nerves & Hormones', q: 'Which hormone triggers ovulation?', options: ['LH (luteinising hormone)', 'Insulin', 'Adrenaline', 'Glycogen'], answer: 0, exp: 'A surge in LH stimulates release of an egg (ovulation).' },
+                    { topic: '6–7. Genetics, Natural Selection & Ecology', q: 'In DNA, cytosine (C) pairs with:', options: ['Guanine (G)', 'Thymine (T)', 'Adenine (A)', 'Uracil (U)'], answer: 0, exp: 'C pairs with G, and A pairs with T.' },
+                    { topic: '6–7. Genetics, Natural Selection & Ecology', q: 'Which type of cell division produces gametes (sperm/eggs)?', options: ['Meiosis', 'Mitosis', 'Binary fission', 'Osmosis'], answer: 0, exp: 'Meiosis produces genetically varied haploid gametes.' },
+                    { topic: '7. Ecosystems, Carbon Cycle & Biodiversity', q: 'A quadrat is used to estimate:', options: ['Population size / distribution', 'Blood pressure', 'Enzyme pH', 'Pulse rate'], answer: 0, exp: 'Quadrats sample organisms in a defined area.' },
+                    { topic: '7. Ecosystems, Carbon Cycle & Biodiversity', q: 'Maintaining biodiversity helps ecosystems stay:', options: ['Stable and resilient to change', 'Free of decomposers', 'At zero population', 'Identical genetically'], answer: 0, exp: 'High biodiversity supports ecosystem stability and future resources/medicines.' }
                 ]
             },
             {
@@ -964,28 +976,28 @@
                     { id: 'ch7', unit: 'Paper 1', title: '4. Electrolysis & Reactivity Series', summary: 'Extraction of metals using carbon or electrolysis, displacement reactions, and half-equations.', points: ['Metals less reactive than carbon can be reduced by carbon; more reactive metals (like aluminium) use electrolysis.', 'At the cathode, positive metal ions gain electrons (reduction).', 'A more reactive metal displaces a less reactive metal from its compound.'], detailedNotes: ['Cryolite lowers the melting point of aluminium oxide in electrolysis, saving energy.', 'In aqueous electrolysis, hydrogen or the less reactive metal is discharged at the cathode.'], pitfall: 'Cathode = negative electrode where cations (positive ions) are attracted and reduced.', key: 'Cathode = Reduction (Gain e⁻)' }
                 ],
                 flashcards: [
-                    { id: 'chf1', q: 'Moles formula?', a: 'Moles = Mass (g) ÷ Relative Formula Mass (Mr)' },
-                    { id: 'chf2', q: 'What is a limiting reactant?', a: 'The reactant completely consumed first, limiting product formed.' },
-                    { id: 'chf3', q: 'Why does graphite conduct electricity?', a: 'Each carbon forms 3 covalent bonds, leaving delocalised electrons free to move.' },
-                    { id: 'chf4', q: 'Test for an alkene?', a: 'Turns bromine water from orange to colourless.' },
-                    { id: 'chf5', q: 'What does cracking produce?', a: 'Smaller, more useful alkanes plus alkenes.' },
-                    { id: 'chf6', q: 'What is a pure substance?', a: 'A single element or compound with a fixed melting/boiling point.' },
-                    { id: 'chf7', q: 'What does OIL RIG stand for?', a: 'Oxidation Is Loss, Reduction Is Gain (of electrons).' },
-                    { id: 'chf8', q: 'How does a catalyst speed up a reaction?', a: 'Lowers activation energy by providing an alternative reaction pathway.' },
-                    { id: 'chf9', q: 'General formula for an alkane?', a: 'CₙH₂ₙ₊₂' },
-                    { id: 'chf10', q: 'What is a formulation?', a: 'A useful mixture designed with exact proportions of components (e.g. paints, alloys, medicines).' }
+                    { id: 'chf1', topic: '1–2. Atomic Structure, Periodic Table & Bonding', q: 'Why does graphite conduct electricity?', a: 'Each carbon forms 3 covalent bonds, leaving delocalised electrons free to move.' },
+                    { id: 'chf2', topic: '3. Quantitative Chemistry (Moles & Concentration)', q: 'Moles formula?', a: 'Moles = Mass (g) ÷ Relative Formula Mass (Mr)' },
+                    { id: 'chf3', topic: '3. Quantitative Chemistry (Moles & Concentration)', q: 'What is a limiting reactant?', a: 'The reactant completely consumed first, limiting product formed.' },
+                    { id: 'chf4', topic: '4–5. Acids, Electrolysis & Energy Changes', q: 'What does OIL RIG stand for?', a: 'Oxidation Is Loss, Reduction Is Gain (of electrons).' },
+                    { id: 'chf5', topic: '6. Rates of Reaction & Reversible Reactions', q: 'How does a catalyst speed up a reaction?', a: 'Lowers activation energy by providing an alternative reaction pathway.' },
+                    { id: 'chf6', topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'Test for an alkene?', a: 'Turns bromine water from orange to colourless.' },
+                    { id: 'chf7', topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'What does cracking produce?', a: 'Smaller, more useful alkanes plus alkenes.' },
+                    { id: 'chf8', topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'What is a pure substance?', a: 'A single element or compound with a fixed melting/boiling point.' },
+                    { id: 'chf9', topic: '9–10. Atmosphere & Using Resources', q: 'What is a formulation?', a: 'A useful mixture designed with exact proportions of components.' },
+                    { id: 'chf10', topic: '4. Electrolysis & Reactivity Series', q: 'General formula for an alkane?', a: 'CₙH₂ₙ₊₂' }
                 ],
                 quiz: [
-                    { topic: 'Paper 1', q: 'How many moles are in 36 g of water (H₂O, Mr = 18)?', options: ['2 mol', '1 mol', '0.5 mol', '36 mol'], answer: 0, exp: '36 ÷ 18 = 2 moles.' },
-                    { topic: 'Paper 1', q: 'Which giant covalent substance conducts electricity?', options: ['Graphite', 'Diamond', 'Silicon dioxide', 'Sodium chloride solid'], answer: 0, exp: 'Graphite has delocalised electrons between layers.' },
-                    { topic: 'Paper 1', q: 'Acid + metal carbonate produces:', options: ['Salt + water + carbon dioxide', 'Salt + hydrogen only', 'Metal + oxygen', 'Alkalis'], answer: 0, exp: 'Carbonates react with acids to form a salt, water, and CO₂.' },
-                    { topic: 'Paper 2', q: 'Which hydrocarbon decolourises bromine water?', options: ['Ethene (an alkene)', 'Propane (an alkane)', 'Methane', 'Decane'], answer: 0, exp: 'Alkenes have a C=C double bond that reacts with bromine.' },
-                    { topic: 'Paper 2', q: 'Increasing temperature increases reaction rate by:', options: ['Increasing collision frequency & energy', 'Lowering mass', 'Removing catalysts', 'Stopping collisions'], answer: 0, exp: 'Particles move faster with more energy ≥ activation energy.' },
-                    { topic: 'Paper 2', q: 'Which gas increased in Earth’s atmosphere due to algae/plants?', options: ['Oxygen', 'Carbon dioxide', 'Sulfur dioxide', 'Chlorine'], answer: 0, exp: 'Photosynthesis absorbed CO₂ and released oxygen.' },
-                    { topic: 'Paper 1', q: 'Oxidation is:', options: ['Loss of electrons', 'Gain of electrons', 'Evaporation', 'Filtration'], answer: 0, exp: 'OIL RIG: Oxidation Is Loss of electrons.' },
-                    { topic: 'Paper 2', q: 'Cracking breaks down large hydrocarbons into:', options: ['Smaller alkanes and alkenes', 'Pure metals', 'Water and carbon dioxide', 'Ammonia'], answer: 0, exp: 'Thermal/catalytic cracking splits long chains into smaller alkanes and alkenes.' },
-                    { topic: 'Paper 1', q: 'Charge on a magnesium ion (Group 2)?', options: ['2+', '1+', '2−', '1−'], answer: 0, exp: 'Group 2 atoms lose 2 electrons to form 2+ ions.' },
-                    { topic: 'Paper 2', q: 'Paper chromatography separates mixtures based on:', options: ['Different solubilities / attractions to phases', 'Nuclear charge', 'Radioactive decay', 'Electrolysis'], answer: 0, exp: 'Components travel at different rates between mobile and stationary phases.' }
+                    { topic: '1–2. Atomic Structure, Periodic Table & Bonding', q: 'Which giant covalent substance conducts electricity?', options: ['Graphite', 'Diamond', 'Silicon dioxide', 'Sodium chloride solid'], answer: 0, exp: 'Graphite has delocalised electrons between layers.' },
+                    { topic: '1–2. Atomic Structure, Periodic Table & Bonding', q: 'Charge on a magnesium ion (Group 2)?', options: ['2+', '1+', '2−', '1−'], answer: 0, exp: 'Group 2 atoms lose 2 electrons to form 2+ ions.' },
+                    { topic: '3. Quantitative Chemistry (Moles & Concentration)', q: 'How many moles are in 36 g of water (H₂O, Mr = 18)?', options: ['2 mol', '1 mol', '0.5 mol', '36 mol'], answer: 0, exp: '36 ÷ 18 = 2 moles.' },
+                    { topic: '4–5. Acids, Electrolysis & Energy Changes', q: 'Acid + metal carbonate produces:', options: ['Salt + water + carbon dioxide', 'Salt + hydrogen only', 'Metal + oxygen', 'Alkalis'], answer: 0, exp: 'Carbonates react with acids to form a salt, water, and CO₂.' },
+                    { topic: '4–5. Acids, Electrolysis & Energy Changes', q: 'Oxidation is:', options: ['Loss of electrons', 'Gain of electrons', 'Evaporation', 'Filtration'], answer: 0, exp: 'OIL RIG: Oxidation Is Loss of electrons.' },
+                    { topic: '6. Rates of Reaction & Reversible Reactions', q: 'Increasing temperature increases reaction rate by:', options: ['Increasing collision frequency & energy', 'Lowering mass', 'Removing catalysts', 'Stopping collisions'], answer: 0, exp: 'Particles move faster with more energy ≥ activation energy.' },
+                    { topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'Which hydrocarbon decolourises bromine water?', options: ['Ethene (an alkene)', 'Propane (an alkane)', 'Methane', 'Decane'], answer: 0, exp: 'Alkenes have a C=C double bond that reacts with bromine.' },
+                    { topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'Cracking breaks down large hydrocarbons into:', options: ['Smaller alkanes and alkenes', 'Pure metals', 'Water and carbon dioxide', 'Ammonia'], answer: 0, exp: 'Thermal/catalytic cracking splits long chains into smaller alkanes and alkenes.' },
+                    { topic: '7–8. Organic Chemistry & Chemical Analysis', q: 'Paper chromatography separates mixtures based on:', options: ['Different solubilities / attractions to phases', 'Nuclear charge', 'Radioactive decay', 'Electrolysis'], answer: 0, exp: 'Components travel at different rates between mobile and stationary phases.' },
+                    { topic: '9–10. Atmosphere & Using Resources', q: 'Which gas increased in Earth’s atmosphere due to algae/plants?', options: ['Oxygen', 'Carbon dioxide', 'Sulfur dioxide', 'Chlorine'], answer: 0, exp: 'Photosynthesis absorbed CO₂ and released oxygen.' }
                 ]
             },
             {
@@ -1001,28 +1013,28 @@
                     { id: 'p7', unit: 'Paper 2', title: '5. Newton’s Laws & Terminal Velocity', summary: 'Inertia, resultant force, terminal velocity in fluids, and conservation of momentum.', points: ['When weight = air resistance (drag), resultant force is zero and speed stays constant (terminal velocity).', 'In a closed system with no external forces, total momentum before = total momentum after.', 'Inertia is the tendency of an object to stay in its state of rest or uniform motion.'], detailedNotes: ['Opening a parachute increases air resistance sharply, causing deceleration until a lower terminal velocity is reached.', 'Action and reaction forces are equal in size, opposite in direction, and act on two different objects.'], pitfall: 'Terminal velocity means constant velocity (zero acceleration), not zero speed.', key: 'Resultant Force = 0 → Constant Velocity' }
                 ],
                 flashcards: [
-                    { id: 'pf1', q: 'Kinetic Energy equation?', a: 'Ek = ½mv²' },
-                    { id: 'pf2', q: 'Electrical power using current and resistance?', a: 'P = I²R' },
-                    { id: 'pf3', q: 'Why does the National Grid step up voltage?', a: 'Higher voltage lowers current, reducing thermal energy lost in cables.' },
-                    { id: 'pf4', q: 'Definition of half-life?', a: 'Time taken for count rate or unstable nuclei to halve.' },
-                    { id: 'pf5', q: 'Momentum equation and unit?', a: 'p = m × v (kg·m/s).' },
-                    { id: 'pf6', q: 'Wave speed equation?', a: 'v = f × λ' },
-                    { id: 'pf7', q: 'How does thermistor resistance change as temperature rises?', a: 'Resistance decreases.' },
-                    { id: 'pf8', q: 'Hooke’s Law equation?', a: 'F = k × e' },
-                    { id: 'pf9', q: 'Gravitational Potential Energy equation?', a: 'Ep = m × g × h' },
-                    { id: 'pf10', q: 'Difference between transverse and longitudinal waves?', a: 'Transverse oscillations are perpendicular to wave travel; longitudinal oscillations are parallel (compressions & rarefactions).' }
+                    { id: 'pf1', topic: '1. Energy Stores, Power & Efficiency', q: 'Kinetic Energy equation?', a: 'Ek = ½mv²' },
+                    { id: 'pf2', topic: '1. Energy Stores, Power & Efficiency', q: 'Gravitational Potential Energy equation?', a: 'Ep = m × g × h' },
+                    { id: 'pf3', topic: '2. Electricity, Circuits & National Grid', q: 'Electrical power using current and resistance?', a: 'P = I²R' },
+                    { id: 'pf4', topic: '2. Electricity, Circuits & National Grid', q: 'Why does the National Grid step up voltage?', a: 'Higher voltage lowers current, reducing thermal energy lost in cables.' },
+                    { id: 'pf5', topic: '3–4. Density, Latent Heat & Radioactivity', q: 'Definition of half-life?', a: 'Time taken for count rate or unstable nuclei to halve.' },
+                    { id: 'pf6', topic: '5. Forces, Motion, Momentum & Hooke’s Law', q: 'Momentum equation and unit?', a: 'p = m × v (kg·m/s).' },
+                    { id: 'pf7', topic: '5. Forces, Motion, Momentum & Hooke’s Law', q: 'Hooke’s Law equation?', a: 'F = k × e' },
+                    { id: 'pf8', topic: '6. Waves, Refraction & EM Spectrum', q: 'Wave speed equation?', a: 'v = f × λ' },
+                    { id: 'pf9', topic: '7. Magnetism & Electromagnetism', q: 'How does thermistor resistance change as temperature rises?', a: 'Resistance decreases.' },
+                    { id: 'pf10', topic: '6. Waves, Refraction & EM Spectrum', q: 'Difference between transverse and longitudinal waves?', a: 'Transverse oscillations are perpendicular to wave travel; longitudinal oscillations are parallel.' }
                 ],
                 quiz: [
-                    { topic: 'Paper 1', q: '2 kg mass at 4 m/s has kinetic energy:', options: ['16 J', '8 J', '32 J', '4 J'], answer: 0, exp: '0.5 × 2 × 4² = 16 J.' },
-                    { topic: 'Paper 1', q: 'Current = 3 A, resistance = 4 Ω. Power (I²R)?', options: ['36 W', '12 W', '7 W', '48 W'], answer: 0, exp: '3² × 4 = 36 W.' },
-                    { topic: 'Paper 2', q: 'Frequency = 50 Hz, wavelength = 4 m. Wave speed?', options: ['200 m/s', '12.5 m/s', '54 m/s', '0.08 m/s'], answer: 0, exp: 'v = f × λ = 50 × 4 = 200 m/s.' },
-                    { topic: 'Paper 1', q: 'Count rate falls from 800 to 100 in 3 half-lives. Each half-life is:', options: ['Total time ÷ 3', '800 ÷ 3', '100 × 3', '800 − 100'], answer: 0, exp: '800 → 400 → 200 → 100 is 3 half-lives.' },
-                    { topic: 'Paper 2', q: 'Mass = 5 kg, velocity = 6 m/s. Momentum?', options: ['30 kg·m/s', '11 kg·m/s', '150 kg·m/s', '1.2 kg·m/s'], answer: 0, exp: 'p = m × v = 30 kg·m/s.' },
-                    { topic: 'Paper 2', q: 'Which quantity is a vector?', options: ['Displacement / Velocity / Force', 'Mass', 'Temperature', 'Energy'], answer: 0, exp: 'Vectors have both magnitude and direction.' },
-                    { topic: 'Paper 1', q: 'During melting at constant temperature, added energy is:', options: ['Latent heat breaking intermolecular bonds', 'Increasing kinetic energy of particles', 'Destroying mass', 'Increasing pressure to infinity'], answer: 0, exp: 'Internal potential energy increases during a change of state.' },
-                    { topic: 'Paper 2', q: 'In Fleming’s Left-Hand Rule, the thumb shows:', options: ['Force (motion)', 'Magnetic field', 'Current', 'Resistance'], answer: 0, exp: 'Thumb = Force, First finger = Field, seCond finger = Current.' },
-                    { topic: 'Paper 2', q: 'At terminal velocity, drag/air resistance on a falling object:', options: ['Equals its weight', 'Is zero', 'Exceeds weight continuously', 'Reverses gravity'], answer: 0, exp: 'Balanced forces give zero acceleration (steady terminal velocity).' },
-                    { topic: 'Paper 2', q: 'Spring constant k = 50 N/m, extension e = 0.2 m. Force F = ?', options: ['10 N', '250 N', '0.004 N', '50.2 N'], answer: 0, exp: 'F = k × e = 50 × 0.2 = 10 N.' }
+                    { topic: '1. Energy Stores, Power & Efficiency', q: '2 kg mass at 4 m/s has kinetic energy:', options: ['16 J', '8 J', '32 J', '4 J'], answer: 0, exp: '0.5 × 2 × 4² = 16 J.' },
+                    { topic: '2. Electricity, Circuits & National Grid', q: 'Current = 3 A, resistance = 4 Ω. Power (I²R)?', options: ['36 W', '12 W', '7 W', '48 W'], answer: 0, exp: '3² × 4 = 36 W.' },
+                    { topic: '3–4. Density, Latent Heat & Radioactivity', q: 'Count rate falls from 800 to 100 in 3 half-lives. Each half-life is:', options: ['Total time ÷ 3', '800 ÷ 3', '100 × 3', '800 − 100'], answer: 0, exp: '800 → 400 → 200 → 100 is 3 half-lives.' },
+                    { topic: '3–4. Density, Latent Heat & Radioactivity', q: 'During melting at constant temperature, added energy is:', options: ['Latent heat breaking intermolecular bonds', 'Increasing kinetic energy of particles', 'Destroying mass', 'Increasing pressure to infinity'], answer: 0, exp: 'Internal potential energy increases during a change of state.' },
+                    { topic: '5. Forces, Motion, Momentum & Hooke’s Law', q: 'Mass = 5 kg, velocity = 6 m/s. Momentum?', options: ['30 kg·m/s', '11 kg·m/s', '150 kg·m/s', '1.2 kg·m/s'], answer: 0, exp: 'p = m × v = 30 kg·m/s.' },
+                    { topic: '5. Forces, Motion, Momentum & Hooke’s Law', q: 'Which quantity is a vector?', options: ['Displacement / Velocity / Force', 'Mass', 'Temperature', 'Energy'], answer: 0, exp: 'Vectors have both magnitude and direction.' },
+                    { topic: '6. Waves, Refraction & EM Spectrum', q: 'Frequency = 50 Hz, wavelength = 4 m. Wave speed?', options: ['200 m/s', '12.5 m/s', '54 m/s', '0.08 m/s'], answer: 0, exp: 'v = f × λ = 50 × 4 = 200 m/s.' },
+                    { topic: '7. Magnetism & Electromagnetism', q: 'In Fleming’s Left-Hand Rule, the thumb shows:', options: ['Force (motion)', 'Magnetic field', 'Current', 'Resistance'], answer: 0, exp: 'Thumb = Force, First finger = Field, seCond finger = Current.' },
+                    { topic: '5. Newton’s Laws & Terminal Velocity', q: 'At terminal velocity, drag/air resistance on a falling object:', options: ['Equals its weight', 'Is zero', 'Exceeds weight continuously', 'Reverses gravity'], answer: 0, exp: 'Balanced forces give zero acceleration (steady terminal velocity).' },
+                    { topic: '5. Forces, Motion, Momentum & Hooke’s Law', q: 'Spring constant k = 50 N/m, extension e = 0.2 m. Force F = ?', options: ['10 N', '250 N', '0.004 N', '50.2 N'], answer: 0, exp: 'F = k × e = 50 × 0.2 = 10 N.' }
                 ]
             },
             {
@@ -1091,23 +1103,23 @@
                     }
                 ],
                 flashcards: [
-                    { id: 'ef1', q: 'What is pathetic fallacy and how is it used?', a: 'Using weather/environment to mirror or foreshadow mood/emotion.' },
-                    { id: 'ef2', q: 'Difference between zoomorphism and anthropomorphism?', a: 'Zoomorphism gives animal traits/behaviour to non-animals; anthropomorphism gives human thoughts, speech, or personality to animals.' },
-                    { id: 'ef3', q: 'What is asyndeton and what effect does it create?', a: 'Omitting conjunctions in a list/sequence to speed up pace or create urgency.' },
-                    { id: 'ef4', q: 'What is syndeton and how does it differ from asyndeton?', a: 'Repeating conjunctions (like "and") to slow pace and make a list feel heavy or endless.' },
-                    { id: 'ef5', q: 'Which consonants are plosives and what do they suggest?', a: '/p/, /b/, /t/, /d/, /k/, /g/ — often used for sharp impact, anger, or forceful action.' },
-                    { id: 'ef6', q: 'What is hyperbole?', a: 'Deliberate over-exaggeration for emphasis, drama, or humour.' },
-                    { id: 'ef7', q: 'Golden rule for Eduqas creative writing plot/scope?', a: 'Keep the moment/timeframe tight and focus on vivid sensory craft, atmosphere, and structure.' },
-                    { id: 'ef8', q: 'What is a motif in creative writing?', a: 'A recurring image, object, sound, or phrase woven through the piece to unify opening, middle, and ending.' }
+                    { id: 'ef1', topic: 'Imagery: Simile, Personification & Pathetic Fallacy', q: 'What is pathetic fallacy and how is it used?', a: 'Using weather/environment to mirror or foreshadow mood/emotion.' },
+                    { id: 'ef2', topic: 'Imagery: Simile, Personification & Pathetic Fallacy', q: 'What is personification?', a: 'Giving human actions, feelings, or traits to non-human things.' },
+                    { id: 'ef3', topic: 'Zoomorphism, Anthropomorphism & Hyperbole', q: 'Difference between zoomorphism and anthropomorphism?', a: 'Zoomorphism gives animal traits to non-animals; anthropomorphism gives human thoughts/speech to animals.' },
+                    { id: 'ef4', topic: 'Zoomorphism, Anthropomorphism & Hyperbole', q: 'What is hyperbole?', a: 'Deliberate over-exaggeration for emphasis, drama, or humour.' },
+                    { id: 'ef5', topic: 'Asyndeton, Syndeton & Plosive Sounds', q: 'What is asyndeton and what effect does it create?', a: 'Omitting conjunctions in a list/sequence to speed up pace or create urgency.' },
+                    { id: 'ef6', topic: 'Asyndeton, Syndeton & Plosive Sounds', q: 'What is syndeton and how does it differ from asyndeton?', a: 'Repeating conjunctions (like "and") to slow pace and make a list feel heavy or endless.' },
+                    { id: 'ef7', topic: 'Asyndeton, Syndeton & Plosive Sounds', q: 'Which consonants are plosives and what do they suggest?', a: '/p/, /b/, /t/, /d/, /k/, /g/ — often used for sharp impact, anger, or forceful action.' },
+                    { id: 'ef8', topic: 'Eduqas Creative Writing', q: 'What is a motif in creative writing?', a: 'A recurring image, object, sound, or phrase woven through the piece to unify opening, middle, and ending.' }
                 ],
                 quiz: [
-                    { topic: 'Language Techniques', q: '"Thunder boomed across the empty street as her confidence shattered." Which technique is shown?', options: ['Pathetic fallacy', 'Syndeton', 'Anthropomorphism', 'Litotes'], answer: 0, exp: 'Stormy weather mirrors/reinforces the tense, dramatic mood (pathetic fallacy).' },
-                    { topic: 'Language Techniques', q: '"The shadows crept across the floor and whispered to the walls." This is:', options: ['Personification', 'Asyndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Shadows and walls are given human actions/speech (personification).' },
-                    { topic: 'Language Techniques', q: '"Fear clawed at his chest like a trapped hawk." Which two techniques combine here?', options: ['Zoomorphism and simile', 'Syndeton and plosive', 'Anthropomorphism and pun', 'Oxymoron and rhyme'], answer: 0, exp: 'Animal behaviour ("clawed") is zoomorphism, and "like a trapped hawk" is a simile.' },
-                    { topic: 'Language Techniques', q: 'A dog wears glasses, reads the newspaper, and complains about rent. This is:', options: ['Anthropomorphism', 'Asyndeton', 'Pathetic fallacy', 'Sibilance'], answer: 0, exp: 'Giving an animal human mind, speech, and human-world roles is anthropomorphism.' },
-                    { topic: 'Syntax & Sound Devices', q: '"He checked the lock, grabbed the key, sprinted downstairs, flung the door open." Missing "and"s show:', options: ['Asyndeton', 'Syndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Omitting conjunctions creates asyndeton, speeding up the action.' },
-                    { topic: 'Syntax & Sound Devices', q: '"Drip and drop and drip and drop went the tap all night." Repeated "and"s create:', options: ['Syndeton', 'Asyndeton', 'Zoomorphism', 'Hyperbole'], answer: 0, exp: 'Repeating "and" is syndeton, slowing the rhythm to feel relentless.' },
-                    { topic: 'Syntax & Sound Devices', q: '"The bitter, brittle bolt broke with a bang." Repetition of /b/ is an example of:', options: ['Plosive alliteration', 'Syndeton', 'Anthropomorphism', 'Pathetic fallacy'], answer: 0, exp: '/b/ is a voiced plosive consonant creating a sharp, forceful burst.' },
+                    { topic: 'Imagery: Simile, Personification & Pathetic Fallacy', q: '"Thunder boomed across the empty street as her confidence shattered." Which technique is shown?', options: ['Pathetic fallacy', 'Syndeton', 'Anthropomorphism', 'Litotes'], answer: 0, exp: 'Stormy weather mirrors/reinforces the tense, dramatic mood (pathetic fallacy).' },
+                    { topic: 'Imagery: Simile, Personification & Pathetic Fallacy', q: '"The shadows crept across the floor and whispered to the walls." This is:', options: ['Personification', 'Asyndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Shadows and walls are given human actions/speech (personification).' },
+                    { topic: 'Zoomorphism, Anthropomorphism & Hyperbole', q: '"Fear clawed at his chest like a trapped hawk." Which two techniques combine here?', options: ['Zoomorphism and simile', 'Syndeton and plosive', 'Anthropomorphism and pun', 'Oxymoron and rhyme'], answer: 0, exp: 'Animal behaviour ("clawed") is zoomorphism, and "like a trapped hawk" is a simile.' },
+                    { topic: 'Zoomorphism, Anthropomorphism & Hyperbole', q: 'A dog wears glasses, reads the newspaper, and complains about rent. This is:', options: ['Anthropomorphism', 'Asyndeton', 'Pathetic fallacy', 'Sibilance'], answer: 0, exp: 'Giving an animal human mind, speech, and human-world roles is anthropomorphism.' },
+                    { topic: 'Zoomorphism, Anthropomorphism & Hyperbole', q: '"I have told you a million times to save your work!" is an example of:', options: ['Hyperbole', 'Simile', 'Asyndeton', 'Zoomorphism'], answer: 0, exp: 'Deliberate exaggeration ("a million times") is hyperbole.' },
+                    { topic: 'Asyndeton, Syndeton & Plosive Sounds', q: '"He checked the lock, grabbed the key, sprinted downstairs, flung the door open." Missing "and"s show:', options: ['Asyndeton', 'Syndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Omitting conjunctions creates asyndeton, speeding up the action.' },
+                    { topic: 'Asyndeton, Syndeton & Plosive Sounds', q: '"Drip and drop and drip and drop went the tap all night." Repeated "and"s create:', options: ['Syndeton', 'Asyndeton', 'Zoomorphism', 'Hyperbole'], answer: 0, exp: 'Repeating "and" is syndeton, slowing the rhythm to feel relentless.' },
                     { topic: 'Eduqas Creative Writing', q: 'What is a smart structural approach for Eduqas creative writing?', options: ['Focus on a tight moment/setting with sensory detail & a shift', 'Write a 10-year biography in 45 minutes', 'Avoid all punctuation', 'Use only one long sentence'], answer: 0, exp: 'A focused moment with clear atmosphere, a shift in mood/focus, and controlled sentences works best.' }
                 ]
             }
@@ -1116,15 +1128,15 @@
         const SUBJECTS = RAW_SUBJECTS.map(subj => {
             const examBank = [];
             subj.topics.forEach(tp => {
-                for (let i = 0; i < 30; i++) {
+                for (let i = 0; i < 10; i++) {
                     examBank.push(buildTopicExamQuestions(subj, tp, i));
                 }
             });
             return { ...subj, examBank };
         });
 
-        const USERS_KEY = 'akuja_users_v4';
-        const SESSION_KEY = 'akuja_session_v4';
+        const USERS_KEY = 'akuja_users_v5';
+        const SESSION_KEY = 'akuja_session_v5';
 
         function defaultPrefs() {
             return {
@@ -1194,7 +1206,8 @@
                 xp: 0,
                 streak: 1,
                 topicsRead: {},
-                whitelistedTopics: {},
+                activeTopics: {},
+                customExams: {},
                 confidence: {},
                 masteredCards: {},
                 bestQuiz: {},
@@ -1215,6 +1228,7 @@
         let noteUnitFilter = 'ALL';
         let noteSearchQuery = '';
         let expandedNoteIds = {};
+        let flashcardTopicFilter = 'ALL';
         let quizFilter = 'ALL';
         let examTopicFilter = 'ALL';
         let examLengthFilter = 'ALL';
@@ -1224,33 +1238,45 @@
         let draftPrefs = null;
         let toastTimer = null;
 
+        // Pomodoro state
+        let pomoSeconds = 25 * 60;
+        let pomoRunning = false;
+        let pomoIsBreak = false;
+        let pomoInterval = null;
+
         function getActiveProgress() {
             if (!currentUser) return defaultProgress();
             if (!currentUser.progress) currentUser.progress = defaultProgress();
             if (!currentUser.progress.prefs) currentUser.progress.prefs = defaultPrefs();
-            if (!currentUser.progress.whitelistedTopics) currentUser.progress.whitelistedTopics = {};
+            if (!currentUser.progress.activeTopics) currentUser.progress.activeTopics = {};
+            if (!currentUser.progress.customExams) currentUser.progress.customExams = {};
             if (!currentUser.progress.examMarks) currentUser.progress.examMarks = {};
             if (!currentUser.progress.examQueueIndex) currentUser.progress.examQueueIndex = {};
             return currentUser.progress;
         }
 
-        function getWhitelistedTopicIds(subject) {
+        function getActiveTopicIds(subject) {
             if (!subject) return [];
             const p = getActiveProgress();
-            const saved = p.whitelistedTopics[subject.id];
-            if (!Array.isArray(saved)) {
-                return subject.topics.map(t => t.id);
-            }
+            const saved = p.activeTopics[subject.id];
             const validIds = subject.topics.map(t => t.id);
+            if (!Array.isArray(saved)) return validIds;
             return saved.filter(id => validIds.includes(id));
         }
 
-        function setWhitelistedTopicIds(subject, ids) {
+        function setActiveTopicIds(subject, ids) {
             if (!subject) return;
             const p = getActiveProgress();
             const validIds = subject.topics.map(t => t.id);
-            p.whitelistedTopics[subject.id] = ids.filter(id => validIds.includes(id));
+            p.activeTopics[subject.id] = ids.filter(id => validIds.includes(id));
             persistProgress();
+        }
+
+        function getAllSubjectExamQuestions(subject) {
+            if (!subject) return [];
+            const p = getActiveProgress();
+            const customList = (p.customExams && p.customExams[subject.id]) || [];
+            return [...(subject.examBank || []), ...customList];
         }
 
         function applyVisualPrefs(prefs) {
@@ -1590,7 +1616,8 @@
             const localUsers = safeGetStorage(USERS_KEY, {});
             if (localUsers[user.email] && localUsers[user.email].progress) {
                 progress.examMarks = localUsers[user.email].progress.examMarks || {};
-                progress.whitelistedTopics = localUsers[user.email].progress.whitelistedTopics || {};
+                progress.activeTopics = localUsers[user.email].progress.activeTopics || {};
+                progress.customExams = localUsers[user.email].progress.customExams || {};
                 progress.prefs = { ...defaultPrefs(), ...(localUsers[user.email].progress.prefs || {}) };
             }
             try {
@@ -1737,9 +1764,62 @@
             showToast('Reset to defaults (click Save Preferences to apply)');
         }
 
+        // Pomodoro helpers
+        function updatePomodoroDisplay() {
+            const mins = Math.floor(pomoSeconds / 60);
+            const secs = pomoSeconds % 60;
+            const disp = byId('pomoDisplay');
+            const lbl = byId('pomoModeLabel');
+            const startBtn = byId('pomoStartPauseBtn');
+            if (disp) disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (lbl) lbl.textContent = pomoIsBreak ? '5m Break' : '25m Focus';
+            if (startBtn) startBtn.textContent = pomoRunning ? 'Pause' : 'Start';
+        }
+
+        function togglePomodoro() {
+            if (pomoRunning) {
+                pomoRunning = false;
+                clearInterval(pomoInterval);
+                pomoInterval = null;
+            } else {
+                pomoRunning = true;
+                clearInterval(pomoInterval);
+                pomoInterval = setInterval(() => {
+                    if (pomoSeconds > 0) {
+                        pomoSeconds--;
+                        updatePomodoroDisplay();
+                    } else {
+                        pomoRunning = false;
+                        clearInterval(pomoInterval);
+                        pomoInterval = null;
+                        if (!pomoIsBreak && currentUser) {
+                            const p = getActiveProgress();
+                            p.xp = (p.xp || 0) + 25;
+                            persistProgress();
+                            showToast('Focus sprint complete! +25 XP');
+                        } else {
+                            showToast('Break finished! Ready for another sprint.');
+                        }
+                        updatePomodoroDisplay();
+                    }
+                }, 1000);
+            }
+            updatePomodoroDisplay();
+        }
+
+        function resetPomodoro(asBreak = false) {
+            pomoRunning = false;
+            clearInterval(pomoInterval);
+            pomoInterval = null;
+            pomoIsBreak = asBreak;
+            pomoSeconds = asBreak ? 5 * 60 : 25 * 60;
+            updatePomodoroDisplay();
+        }
+
         function openToolkitDrawer() {
             if (!currentUser) loginAsGuest();
             renderToolkit();
+            updatePomodoroDisplay();
             byId('toolkitDrawer').classList.remove('hidden');
         }
 
@@ -1771,7 +1851,7 @@
 
             const flagged = [];
             SUBJECTS.forEach(subj => {
-                (subj.examBank || []).forEach(q => {
+                getAllSubjectExamQuestions(subj).forEach(q => {
                     const mark = (p.examMarks || {})[q.id];
                     if (mark && (mark.verdict === 'partial' || mark.verdict === 'wrong')) {
                         flagged.push({ subj, q, mark });
@@ -1811,7 +1891,7 @@
             SUBJECTS.forEach(s => {
                 totalTopics += s.topics.length;
                 readTopics += (p.topicsRead[s.id] || []).length;
-                totalExamQs += (s.examBank || []).length;
+                totalExamQs += getAllSubjectExamQuestions(s).length;
             });
 
             byId('heroSubjectCount').textContent = String(SUBJECTS.length);
@@ -1880,7 +1960,7 @@
             grid.innerHTML = list.map(s => {
                 const isPinned = pinned.includes(s.id);
                 const read = (p.topicsRead[s.id] || []).length;
-                const wlCount = getWhitelistedTopicIds(s).length;
+                const activeCount = getActiveTopicIds(s).length;
                 const pct = Math.round((read / s.topics.length) * 100);
                 const best = p.bestQuiz[s.id];
 
@@ -1899,8 +1979,8 @@
                         </div>
                         <div class="mt-5 space-y-2">
                             <div class="flex items-center justify-between text-xs font-semibold">
-                                <span class="text-slate-400">${read}/${s.topics.length} read • ${wlCount} active</span>
-                                <span class="accent-text">${best !== undefined ? `Best Quiz: ${best}%` : `${(s.examBank || []).length} Exam Qs`}</span>
+                                <span class="text-slate-400">${read}/${s.topics.length} read • ${activeCount} active</span>
+                                <span class="accent-text">${best !== undefined ? `Best Quiz: ${best}%` : `${getAllSubjectExamQuestions(s).length} Exam Qs`}</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                                 <div class="h-full bg-gradient-to-r ${s.color} transition-all" style="width:${pct}%"></div>
@@ -1919,6 +1999,7 @@
             currentSubject = found;
             noteUnitFilter = 'ALL';
             noteSearchQuery = '';
+            flashcardTopicFilter = 'ALL';
             quizFilter = 'ALL';
             examTopicFilter = 'ALL';
             examLengthFilter = 'ALL';
@@ -1995,31 +2076,31 @@
             renderNotes();
         }
 
-        function toggleWhitelistTopic(topicId) {
+        function toggleActiveTopic(topicId) {
             if (!currentSubject) return;
-            const currentIds = getWhitelistedTopicIds(currentSubject);
+            const currentIds = getActiveTopicIds(currentSubject);
             const idx = currentIds.indexOf(topicId);
             if (idx === -1) {
                 currentIds.push(topicId);
             } else {
                 if (currentIds.length === 1) {
-                    showToast('At least 1 sub-topic must stay whitelisted');
+                    showToast('Keep at least 1 sub-topic active');
                     return;
                 }
                 currentIds.splice(idx, 1);
             }
-            setWhitelistedTopicIds(currentSubject, currentIds);
+            setActiveTopicIds(currentSubject, currentIds);
             renderNotes();
         }
 
-        function setAllWhitelist(selectAll) {
+        function setAllActiveTopics(selectAll) {
             if (!currentSubject) return;
             if (selectAll) {
-                setWhitelistedTopicIds(currentSubject, currentSubject.topics.map(t => t.id));
-                showToast('All sub-topics whitelisted');
+                setActiveTopicIds(currentSubject, currentSubject.topics.map(t => t.id));
+                showToast('All sub-topics set to active');
             } else {
-                setWhitelistedTopicIds(currentSubject, [currentSubject.topics[0].id]);
-                showToast('Kept first sub-topic whitelisted');
+                setActiveTopicIds(currentSubject, [currentSubject.topics[0].id]);
+                showToast('First sub-topic kept active');
             }
             renderNotes();
         }
@@ -2033,7 +2114,7 @@
             const p = getActiveProgress();
             const gp = getGradeProfile(p.prefs.targetGrade);
             const readArr = p.topicsRead[currentSubject.id] || [];
-            const whitelist = getWhitelistedTopicIds(currentSubject);
+            const activeIds = getActiveTopicIds(currentSubject);
             const showKey = p.prefs.showKey !== false;
             const isCompact = Boolean(p.prefs.compact);
             const units = ['ALL', ...new Set(currentSubject.topics.map(t => t.unit))];
@@ -2048,24 +2129,24 @@
                 return unitMatch && textMatch;
             });
 
-            const whitelistBarHtml = `
+            const activeSelectorHtml = `
                 <div class="mb-4 rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="text-xs">
-                            <span class="font-extrabold accent-text">Topic Whitelist:</span>
-                            <span class="font-bold text-white">${whitelist.length} / ${currentSubject.topics.length} sub-topics active</span>
+                            <span class="font-extrabold accent-text">Active Sub-Topics:</span>
+                            <span class="font-bold text-white">${activeIds.length} / ${currentSubject.topics.length} selected</span>
                             <span class="text-slate-400">• Click any card below to expand full notes</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" id="whitelistAllBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Select All</button>
-                            <button type="button" id="whitelistResetBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Minimal (1)</button>
+                            <button type="button" id="selectAllTopicsBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Select All</button>
+                            <button type="button" id="minTopicsBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Keep 1</button>
                         </div>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
                         ${currentSubject.topics.map(t => {
-                            const active = whitelist.includes(t.id);
+                            const active = activeIds.includes(t.id);
                             return `
-                                <button type="button" data-toggle-whitelist="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${active ? 'accent-badge' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+                                <button type="button" data-toggle-active-topic="${t.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${active ? 'accent-badge' : 'bg-slate-950 border-slate-800 text-slate-500'}">
                                     ${active ? '✓ ' : '+ '}${t.title}
                                 </button>
                             `;
@@ -2099,7 +2180,7 @@
             const cardsHtml = filtered.length
                 ? filtered.map(t => {
                     const done = readArr.includes(t.id);
-                    const whitelisted = whitelist.includes(t.id);
+                    const isActive = activeIds.includes(t.id);
                     const expanded = Boolean(expandedNoteIds[t.id]);
                     const extraNotes = t.detailedNotes || [];
 
@@ -2109,7 +2190,7 @@
                                 <div>
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">${t.unit}</span>
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${whitelisted ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${whitelisted ? 'Whitelisted' : 'Excluded'}</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isActive ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${isActive ? 'Active' : 'Paused'}</span>
                                         <span class="text-[11px] font-bold text-slate-400">${expanded ? '▼ Expanded' : '▶ Click for detailed summary'}</span>
                                     </div>
                                     <h3 class="text-base sm:text-lg font-extrabold text-white mt-0.5">${t.title}</h3>
@@ -2146,7 +2227,7 @@
 
             byId('workspaceBody').innerHTML = `
                 ${gradeBannerHtml}
-                ${whitelistBarHtml}
+                ${activeSelectorHtml}
                 ${controlsHtml}
                 <div class="grid grid-cols-1 md:grid-cols-2 ${isCompact ? 'gap-3' : 'gap-4'}">${cardsHtml}</div>
             `;
@@ -2161,22 +2242,42 @@
             }
         }
 
+        function getFilteredFlashcards() {
+            if (!currentSubject) return [];
+            if (flashcardTopicFilter === 'ALL') return currentSubject.flashcards;
+            const matched = currentSubject.flashcards.filter(c => c.topic === flashcardTopicFilter);
+            return matched.length ? matched : currentSubject.flashcards;
+        }
+
         function renderFlashcards() {
-            const cards = currentSubject.flashcards;
+            const topicOptions = ['ALL', ...currentSubject.topics.map(t => t.title)];
+            const cards = getFilteredFlashcards();
+            if (fcIdx >= cards.length) fcIdx = 0;
             const c = cards[fcIdx];
             const mastered = getActiveProgress().masteredCards[currentSubject.id] || [];
             const isM = mastered.includes(c.id);
 
+            const topicFilterBar = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${topicOptions.map((tp, idx) => `
+                        <button type="button" data-fc-topic-idx="${idx}" class="px-3 py-1 rounded-full text-xs font-bold transition-all ${flashcardTopicFilter === tp ? 'accent-bg text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
+                            ${tp === 'ALL' ? `All Topics (${currentSubject.flashcards.length})` : tp}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
             byId('workspaceBody').innerHTML = `
                 <div class="max-w-2xl mx-auto space-y-5">
+                    ${topicFilterBar}
                     <div class="flex items-center justify-between text-xs font-bold text-slate-400">
                         <span>Card ${fcIdx + 1} / ${cards.length} (Click card or press Space to flip)</span>
-                        <span class="text-emerald-400">${mastered.length}/${cards.length} Mastered</span>
+                        <span class="text-emerald-400">${mastered.length}/${currentSubject.flashcards.length} Mastered</span>
                     </div>
                     <div id="flashcardStage" class="perspective h-64 cursor-pointer">
                         <div id="cardBox" class="preserve-3d relative w-full h-full ${fcFlipped ? 'rotate-y-180' : ''}">
                             <div class="backface-hidden absolute inset-0 rounded-2xl bg-slate-900 border border-slate-800 p-7 flex flex-col items-center justify-center text-center shadow-lg">
-                                <span class="text-xs font-extrabold uppercase accent-text mb-2">Question</span>
+                                <span class="text-xs font-extrabold uppercase accent-text mb-2">${c.topic || 'Question'}</span>
                                 <p class="text-lg sm:text-xl font-bold text-white">${c.q}</p>
                                 ${isM ? '<span class="mt-3 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">✓ Mastered</span>' : ''}
                             </div>
@@ -2208,22 +2309,25 @@
         }
 
         function nextCard() {
-            fcIdx = (fcIdx + 1) % currentSubject.flashcards.length;
+            const cards = getFilteredFlashcards();
+            fcIdx = (fcIdx + 1) % cards.length;
             fcFlipped = false;
             renderFlashcards();
         }
 
         function prevCard() {
-            fcIdx = (fcIdx - 1 + currentSubject.flashcards.length) % currentSubject.flashcards.length;
+            const cards = getFilteredFlashcards();
+            fcIdx = (fcIdx - 1 + cards.length) % cards.length;
             fcFlipped = false;
             renderFlashcards();
         }
 
         function rateCard(masteredOk) {
+            const cards = getFilteredFlashcards();
             const p = getActiveProgress();
             p.masteredCards[currentSubject.id] = p.masteredCards[currentSubject.id] || [];
             const arr = p.masteredCards[currentSubject.id];
-            const cardId = currentSubject.flashcards[fcIdx].id;
+            const cardId = cards[fcIdx].id;
             const pos = arr.indexOf(cardId);
 
             if (masteredOk && pos === -1) {
@@ -2305,7 +2409,7 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         ${topics.map((tp, idx) => `
                             <button type="button" data-quiz-topic-idx="${idx}" class="px-3 py-1 rounded-full text-xs font-bold transition-all ${quizFilter === tp ? 'accent-bg text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
-                                ${tp === 'ALL' ? `All (${currentSubject.quiz.length} Q Pool)` : tp}
+                                ${tp === 'ALL' ? `All Topics (${currentSubject.quiz.length} Qs)` : tp}
                             </button>
                         `).join('')}
                         <button type="button" id="toggleStretchQuizBtn" class="px-3 py-1 rounded-full text-xs font-bold border transition-all ${qState.stretchOnly ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-amber-400'}">
@@ -2415,12 +2519,12 @@
 
         function getFilteredExamQueue() {
             if (!currentSubject) return [];
-            const whitelist = getWhitelistedTopicIds(currentSubject);
-            return (currentSubject.examBank || []).filter(item => {
-                const inWhitelist = whitelist.includes(item.topicId);
+            const activeIds = getActiveTopicIds(currentSubject);
+            return getAllSubjectExamQuestions(currentSubject).filter(item => {
+                const isActiveTopic = item.isCustom || activeIds.includes(item.topicId);
                 const topicOk = examTopicFilter === 'ALL' || item.topicId === examTopicFilter;
                 const lenOk = examLengthFilter === 'ALL' || item.lengthType === examLengthFilter;
-                return inWhitelist && topicOk && lenOk;
+                return isActiveTopic && topicOk && lenOk;
             });
         }
 
@@ -2428,11 +2532,59 @@
             return `${currentSubject.id}__${examTopicFilter}__${examLengthFilter}`;
         }
 
+        function handleAddCustomExamQuestion(e) {
+            e.preventDefault();
+            if (!currentSubject) return;
+            const topicId = byId('newExamTopicSelect').value;
+            const lengthType = byId('newExamLengthSelect').value;
+            const marks = Number(byId('newExamMarksInput').value) || (lengthType === 'long' ? 8 : 4);
+            const promptText = byId('newExamPromptInput').value.trim();
+            const modelText = byId('newExamModelInput').value.trim();
+            if (!promptText || !modelText) {
+                showToast('Please enter both a question prompt and model answer');
+                return;
+            }
+
+            const matchedTopic = currentSubject.topics.find(t => t.id === topicId) || currentSubject.topics[0];
+            const sourceLabel = currentSubject.board === 'AQA'
+                ? `AQA • Custom • ${lengthType === 'long' ? 'Extended' : 'Short'}`
+                : `${currentSubject.board} Custom • ${lengthType === 'long' ? 'Extended' : 'Short'}`;
+
+            const newQ = {
+                id: `${currentSubject.id}_custom_${Date.now()}`,
+                topicId: matchedTopic.id,
+                topicTitle: matchedTopic.title,
+                unit: matchedTopic.unit,
+                lengthType,
+                marks,
+                sourceLabel,
+                isCustom: true,
+                prompt: promptText,
+                modelAnswer: modelText,
+                points: [
+                    `Addresses ${matchedTopic.title} clearly and accurately`,
+                    'Includes relevant evidence, steps, or terminology',
+                    'Meets the mark-scheme criteria for this question'
+                ]
+            };
+
+            const p = getActiveProgress();
+            p.customExams[currentSubject.id] = p.customExams[currentSubject.id] || [];
+            p.customExams[currentSubject.id].unshift(newQ);
+            p.xp = (p.xp || 0) + 15;
+            persistProgress();
+
+            byId('newExamPromptInput').value = '';
+            byId('newExamModelInput').value = '';
+            showToast('Custom question added to queue! (+15 XP)');
+            renderExtendedWriting(newQ.id);
+        }
+
         function renderExtendedWriting(targetQuestionId = null) {
             const p = getActiveProgress();
             const gp = getGradeProfile(p.prefs.targetGrade);
-            const whitelist = getWhitelistedTopicIds(currentSubject);
-            const activeTopics = currentSubject.topics.filter(t => whitelist.includes(t.id));
+            const activeIds = getActiveTopicIds(currentSubject);
+            const activeTopics = currentSubject.topics.filter(t => activeIds.includes(t.id));
             const queue = getFilteredExamQueue();
             const qKey = getExamQueueKey();
 
@@ -2462,23 +2614,47 @@
                             <span class="font-extrabold text-amber-300">${gp.label} Target:</span> ${gp.essayTip}
                         </div>
                         <span class="px-2.5 py-1 rounded-lg accent-badge border text-xs font-extrabold">
-                            ${(currentSubject.examBank || []).length} Total Qs (${currentSubject.topics.length} × 30) • ${queue.length} in Current Queue
+                            ${getAllSubjectExamQuestions(currentSubject).length} Total Qs • ${queue.length} in Queue
                         </span>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" data-exam-topic="ALL" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === 'ALL' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">All Whitelisted Topics</button>
+                            <button type="button" data-exam-topic="ALL" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === 'ALL' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">All Active Topics</button>
                             ${activeTopics.map(tp => `
                                 <button type="button" data-exam-topic="${tp.id}" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === tp.id ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">${tp.title}</button>
                             `).join('')}
                         </div>
                         <div class="flex items-center gap-1">
-                            <button type="button" data-exam-len="ALL" class="px-2.5 py-1 rounded-lg text-xs font-bold ${examLengthFilter === 'ALL' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">All Lengths</button>
+                            <button type="button" data-exam-len="ALL" class="px-2.5 py-1 rounded-lg text-xs font-bold ${examLengthFilter === 'ALL' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">All</button>
                             <button type="button" data-exam-len="short" class="px-2.5 py-1 rounded-lg text-xs font-bold ${examLengthFilter === 'short' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">Short (2–4m)</button>
                             <button type="button" data-exam-len="long" class="px-2.5 py-1 rounded-lg text-xs font-bold ${examLengthFilter === 'long' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">Long (6–8m)</button>
                         </div>
                     </div>
                 </div>
+            `;
+
+            const addQuestionFormHtml = `
+                <form id="addCustomExamForm" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-white">➕ Add Custom Exam Question to Queue</h4>
+                        <span class="text-[11px] font-bold accent-text">+15 XP</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <select id="newExamTopicSelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                            ${currentSubject.topics.map(t => `<option value="${t.id}">${t.title}</option>`).join('')}
+                        </select>
+                        <select id="newExamLengthSelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
+                            <option value="short">Short Question (1–4m)</option>
+                            <option value="long">Extended Question (6–9m)</option>
+                        </select>
+                        <input id="newExamMarksInput" type="number" min="1" max="12" value="6" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white" placeholder="Marks">
+                    </div>
+                    <input id="newExamPromptInput" type="text" required placeholder="Type your exam question prompt..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white">
+                    <textarea id="newExamModelInput" rows="2" required placeholder="Write the model answer / mark scheme points..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-white"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Submit &amp; Insert Question</button>
+                    </div>
+                </form>
             `;
 
             if (!currentQ) {
@@ -2489,6 +2665,7 @@
                             <p class="text-sm text-slate-300">No exam questions match this filter.</p>
                             <button type="button" id="resetExamFilterBtn" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold">Reset Exam Filters</button>
                         </div>
+                        ${addQuestionFormHtml}
                     </div>
                 `;
                 return;
@@ -2552,6 +2729,7 @@
                             </div>
                         </div>
                     </div>
+                    ${addQuestionFormHtml}
                 </div>
             `;
 
@@ -2634,6 +2812,9 @@
             safeOn('openToolkitBtn', 'click', openToolkitDrawer);
             safeOn('closeToolkitBtn', 'click', closeToolkitDrawer);
             safeOn('closeToolkitFooterBtn', 'click', closeToolkitDrawer);
+            safeOn('pomoStartPauseBtn', 'click', togglePomodoro);
+            safeOn('pomoResetBtn', 'click', () => resetPomodoro(false));
+            safeOn('pomoBreakBtn', 'click', () => resetPomodoro(true));
             safeOn('openCustomiseBtn', 'click', openCustomiseDrawer);
             safeOn('dashCustomiseQuickBtn', 'click', openCustomiseDrawer);
             safeOn('navDashboardBtn', 'click', goDashboard);
@@ -2693,6 +2874,12 @@
                 btn.addEventListener('click', () => setBoardFilter(btn.dataset.board));
             });
 
+            document.addEventListener('submit', e => {
+                if (e.target && e.target.id === 'addCustomExamForm') {
+                    handleAddCustomExamQuestion(e);
+                }
+            });
+
             document.addEventListener('click', e => {
                 const cmdBtn = e.target.closest('[data-cmd-word]');
                 if (cmdBtn) { renderToolkit(cmdBtn.dataset.cmdWord); return; }
@@ -2725,11 +2912,11 @@
 
                 if (e.target.closest('#resetBoardFilterBtn')) { setBoardFilter('ALL'); return; }
                 if (e.target.closest('#noteOpenCustomiseBtn')) { openCustomiseDrawer(); return; }
-                if (e.target.closest('#whitelistAllBtn')) { setAllWhitelist(true); return; }
-                if (e.target.closest('#whitelistResetBtn')) { setAllWhitelist(false); return; }
+                if (e.target.closest('#selectAllTopicsBtn')) { setAllActiveTopics(true); return; }
+                if (e.target.closest('#minTopicsBtn')) { setAllActiveTopics(false); return; }
 
-                const wlToggle = e.target.closest('[data-toggle-whitelist]');
-                if (wlToggle) { toggleWhitelistTopic(wlToggle.dataset.toggleWhitelist); return; }
+                const activeTopicBtn = e.target.closest('[data-toggle-active-topic]');
+                if (activeTopicBtn) { toggleActiveTopic(activeTopicBtn.dataset.toggleActiveTopic); return; }
 
                 const readBtn = e.target.closest('[data-toggle-read]');
                 if (readBtn) {
@@ -2749,6 +2936,16 @@
                     const units = ['ALL', ...new Set(currentSubject.topics.map(t => t.unit))];
                     noteUnitFilter = units[Number(noteUnitBtn.dataset.noteUnitIdx)] || 'ALL';
                     renderNotes(false);
+                    return;
+                }
+
+                const fcTopicBtn = e.target.closest('[data-fc-topic-idx]');
+                if (fcTopicBtn && currentSubject) {
+                    const topicOptions = ['ALL', ...currentSubject.topics.map(t => t.title)];
+                    flashcardTopicFilter = topicOptions[Number(fcTopicBtn.dataset.fcTopicIdx)] || 'ALL';
+                    fcIdx = 0;
+                    fcFlipped = false;
+                    renderFlashcards();
                     return;
                 }
 
