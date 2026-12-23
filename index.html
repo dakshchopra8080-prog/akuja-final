@@ -6,25 +6,25 @@
     <title>Akuja | GCSE Revision Platform</title>
     <meta name="description" content="In-depth GCSE revision platform with specification sub-topics, non-repeating quiz banks, flashcards, extended writing with model answers & self-marking, and personalised accounts.">
 
-    <!-- Favicon & App Icons (using ./logo.svg and ./logo.png in repo root) -->
+    <!-- Favicon & App Icons -->
     <link rel="icon" type="image/svg+xml" href="./logo.svg">
     <link rel="icon" type="image/png" sizes="512x512" href="./logo.png">
     <link rel="apple-touch-icon" sizes="512x512" href="./logo.png">
 
-    <!-- Open Graph & Social Card Metadata (update https://akuja.example.com to your CNAME domain) -->
+    <!-- Open Graph & Social Card Metadata -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Akuja">
     <meta property="og:title" content="Akuja | GCSE Revision Platform">
     <meta property="og:description" content="Revise smarter and score higher across GCSE subjects with notes, flashcards, anti-repeat quizzes, and extended writing.">
-    <meta property="og:url" content="https://akuja.example.com/">
-    <meta property="og:image" content="https://akuja.example.com/logo.png">
+    <meta property="og:url" content="https://akuja.uk/">
+    <meta property="og:image" content="https://akuja.uk/logo.png">
     <meta property="og:image:alt" content="Akuja logo">
 
     <!-- Twitter Card Metadata -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Akuja | GCSE Revision Platform">
     <meta name="twitter:description" content="Revise smarter and score higher across GCSE subjects with notes, flashcards, anti-repeat quizzes, and extended writing.">
-    <meta name="twitter:image" content="https://akuja.example.com/logo.png">
+    <meta name="twitter:image" content="https://akuja.uk/logo.png">
 
     <!-- Organization Schema for Search Engines -->
     <script type="application/ld+json">
@@ -32,15 +32,14 @@
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "Akuja",
-      "url": "https://akuja.example.com/",
-      "logo": "https://akuja.example.com/logo.png"
+      "url": "https://akuja.uk/",
+      "logo": "https://akuja.uk/logo.png"
     }
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        /* Configure Tailwind dark mode and Inter typography */
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -52,7 +51,6 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        /* Base typography and 3D flashcard transforms */
         body { font-family: 'Inter', sans-serif; }
         .perspective { perspective: 1200px; }
         .preserve-3d {
@@ -73,7 +71,6 @@
         }
         .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
 
-        /* Dynamic accent tokens driven by data-accent on <html> */
         html[data-accent="violet"] .accent-bg { background-color: #7c3aed; }
         html[data-accent="violet"] .accent-bg:hover { background-color: #6d28d9; }
         html[data-accent="violet"] .accent-text { color: #a78bfa; }
@@ -98,7 +95,6 @@
         html[data-accent="cyan"] .accent-badge { background-color: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
         html[data-accent="cyan"] .accent-ring:focus { --tw-ring-color: #06b6d4; }
 
-        /* Cherry, Rose, and Indigo accent palettes */
         html[data-accent="cherry"] .accent-bg { background-color: #be123c; }
         html[data-accent="cherry"] .accent-bg:hover { background-color: #9f1239; }
         html[data-accent="cherry"] .accent-text { color: #fb7185; }
@@ -120,9 +116,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-    <!-- ==========================================
-         AUTH / PASSWORD RESET MODAL
-         ========================================== -->
+    <!-- AUTH / PASSWORD RESET MODAL -->
     <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
         <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 animate-fade relative">
             <button type="button" id="closeAuthBtn" aria-label="Close modal" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold flex items-center justify-center">✕</button>
@@ -193,9 +187,7 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         ACCOUNT CUSTOMISATION DRAWER
-         ========================================== -->
+    <!-- ACCOUNT CUSTOMISATION DRAWER -->
     <div id="customiseDrawer" class="hidden fixed inset-0 z-50 flex justify-end bg-slate-950/75 backdrop-blur-sm">
         <div class="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 flex flex-col justify-between animate-fade">
             <div class="space-y-6">
@@ -280,9 +272,7 @@
         </div>
     </div>
 
-    <!-- ==========================================
-         TOP NAVIGATION BAR
-         ========================================== -->
+    <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 w-full border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-6 lg:gap-8">
@@ -309,9 +299,7 @@
         </div>
     </header>
 
-    <!-- ==========================================
-         MAIN CONTENT
-         ========================================== -->
+    <!-- MAIN CONTENT -->
     <main class="flex-1">
         <!-- HOME / HERO VIEW -->
         <section id="homeView" class="relative overflow-hidden">
@@ -344,15 +332,15 @@
 
                 <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl">
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-white" id="heroSubjectCount">8</div>
+                        <div class="text-2xl font-black text-white" id="heroSubjectCount">7</div>
                         <div class="text-xs text-slate-400 mt-0.5">GCSE Subjects</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black accent-text" id="heroTopicCount">45</div>
+                        <div class="text-2xl font-black accent-text" id="heroTopicCount">46</div>
                         <div class="text-xs text-slate-400 mt-0.5">Specification Sub-Topics</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-emerald-400" id="heroQuizPoolCount">126+</div>
+                        <div class="text-2xl font-black text-emerald-400" id="heroQuizPoolCount">120</div>
                         <div class="text-xs text-slate-400 mt-0.5">Quiz Questions</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
@@ -373,12 +361,12 @@
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">📚</div>
                     <h3 class="text-lg font-extrabold">Expanded Sub-Topics</h3>
-                    <p class="text-sm text-slate-400">Edexcel Business opens with 1.1 Dynamic Nature of Business, alongside granular sub-topics across WJEC Maths &amp; History, OCR Computer Science, and AQA Sciences.</p>
+                    <p class="text-sm text-slate-400">Edexcel Business opens with 1.1 Dynamic Nature of Business, alongside granular sub-topics across WJEC Maths &amp; History, OCR Computer Science, Eduqas English, and AQA Sciences.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">🔀</div>
                     <h3 class="text-lg font-extrabold">Anti-Repeat Quiz Engine</h3>
-                    <p class="text-sm text-slate-400">Large 18-question pools per subject track previously seen questions so fresh questions appear first until you clear the bank.</p>
+                    <p class="text-sm text-slate-400">Large question pools per subject track previously seen questions so fresh questions appear first until you clear the bank.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">🍒</div>
@@ -447,9 +435,7 @@
             <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <!-- ==========================================
-             SUBJECT WORKSPACE VIEW
-             ========================================== -->
+        <!-- SUBJECT WORKSPACE VIEW -->
         <section id="workspaceView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
@@ -479,9 +465,6 @@
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl accent-bg text-white text-xs font-bold shadow-xl"></div>
 
     <script>
-        /* =========================================================
-           1. SAFE STORAGE & SUPABASE INITIALISATION
-           ========================================================= */
         const SUPABASE_CONFIG = {
             supabaseUrl: 'https://iitovjslxhcankqgrtne.supabase.co',
             supabaseAnonKey: 'sb_publishable_0IoelHH4EpJsqjy6DcBULg_UXYEPfWu',
@@ -521,9 +504,6 @@
 
         function byId(id) { return document.getElementById(id); }
 
-        /* =========================================================
-           2. RICH GCSE CURRICULUM DATA (7 SUBJECTS, 12-16 QUIZ Qs EACH)
-           ========================================================= */
         const SUBJECTS = [
             {
                 id: 'business', name: 'Business', board: 'Edexcel', emoji: '💼',
@@ -1225,9 +1205,6 @@
             }
         ];
 
-        /* =========================================================
-           3. STATE, PREFERENCES & PERSISTENCE
-           ========================================================= */
         const USERS_KEY = 'akuja_users_v3';
         const SESSION_KEY = 'akuja_session_v3';
 
@@ -1417,9 +1394,6 @@
             return 'u_' + Math.abs(h);
         }
 
-        /* =========================================================
-           4. NAVIGATION & VIEW CONTROLLERS
-           ========================================================= */
         function hideAllViews() {
             ['homeView', 'featuresView', 'dashboardView', 'workspaceView'].forEach(id => {
                 const el = byId(id);
@@ -1468,9 +1442,6 @@
             goDashboard();
         }
 
-        /* =========================================================
-           5. AUTHENTICATION, PASSWORD RESET & VERIFICATION
-           ========================================================= */
         function openAuthModal(tab = 'login') {
             switchAuthTab(tab);
             const modal = byId('authModal');
@@ -1712,9 +1683,6 @@
             showToast('Logged out');
         }
 
-        /* =========================================================
-           6. ACCOUNT CUSTOMISATION DRAWER
-           ========================================================= */
         function openCustomiseDrawer() {
             if (!currentUser) loginAsGuest();
             const prog = getActiveProgress();
@@ -1795,9 +1763,6 @@
             showToast('Reset to defaults (click Save Preferences to apply)');
         }
 
-        /* =========================================================
-           7. STATS & SUBJECT DASHBOARD
-           ========================================================= */
         function refreshStatsUI() {
             const p = getActiveProgress();
             byId('navXP').textContent = p.xp || 0;
@@ -1814,6 +1779,7 @@
                 totalQuizQs += s.quiz.length;
             });
 
+            byId('heroSubjectCount').textContent = String(SUBJECTS.length);
             byId('heroTopicCount').textContent = String(totalTopics);
             byId('heroQuizPoolCount').textContent = String(totalQuizQs);
             byId('statReadiness').textContent = (totalTopics ? Math.round((readTopics / totalTopics) * 100) : 0) + '%';
@@ -1860,7 +1826,6 @@
                 list = list.filter(s => s.board === currentBoard);
             }
 
-            // Show pinned subjects first on All Boards
             list.sort((a, b) => {
                 const aPin = pinned.includes(a.id) ? 0 : 1;
                 const bPin = pinned.includes(b.id) ? 0 : 1;
@@ -1910,9 +1875,6 @@
             }).join('');
         }
 
-        /* =========================================================
-           8. SUBJECT WORKSPACE & STUDY MODES
-           ========================================================= */
         function openWorkspace(id) {
             if (!currentUser) loginAsGuest();
             const found = SUBJECTS.find(s => s.id === id);
@@ -1995,7 +1957,6 @@
             renderNotes();
         }
 
-        /* --- NOTES & SUB-TOPICS --- */
         function renderNotes(preserveSearchFocus = false) {
             const p = getActiveProgress();
             const gp = getGradeProfile(p.prefs.targetGrade);
@@ -2101,7 +2062,6 @@
             }
         }
 
-        /* --- FLASHCARDS --- */
         function renderFlashcards() {
             const cards = currentSubject.flashcards;
             const c = cards[fcIdx];
@@ -2178,7 +2138,6 @@
             nextCard();
         }
 
-        /* --- ANTI-REPEAT MULTI-QUESTION QUIZ --- */
         function shuffleArray(arr) {
             const copy = arr.slice();
             for (let i = copy.length - 1; i > 0; i--) {
@@ -2355,7 +2314,6 @@
             renderQuiz();
         }
 
-        /* --- EXTENDED WRITING + MODEL ANSWER + SELF-MARKING --- */
         function renderExtendedWriting() {
             const essays = currentSubject.extended || [];
             const p = getActiveProgress();
@@ -2465,9 +2423,6 @@
             if (box) box.classList.remove('hidden');
         }
 
-        /* =========================================================
-           9. TOAST & CENTRALISED EVENT BINDING
-           ========================================================= */
         function showToast(msg) {
             const t = byId('toast');
             if (!t) return;
@@ -2477,18 +2432,26 @@
             toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
         }
 
+        let eventsBound = false;
         function bindEvents() {
-            // Top bar & Hero navigation
-            byId('logoHomeBtn').addEventListener('click', goHome);
-            byId('heroStartBtn').addEventListener('click', startRevisingFree);
-            byId('heroSubjectsBtn').addEventListener('click', goDashboard);
-            byId('openCustomiseBtn').addEventListener('click', openCustomiseDrawer);
-            byId('dashCustomiseQuickBtn').addEventListener('click', openCustomiseDrawer);
-            byId('navDashboardBtn').addEventListener('click', goDashboard);
-            byId('backToSubjectsBtn').addEventListener('click', goDashboard);
-            byId('wsPinBtn').addEventListener('click', togglePinCurrentSubject);
+            if (eventsBound) return;
+            eventsBound = true;
 
-            byId('authActionBtn').addEventListener('click', () => {
+            const safeOn = (id, eventName, handler) => {
+                const el = byId(id);
+                if (el) el.addEventListener(eventName, handler);
+            };
+
+            safeOn('logoHomeBtn', 'click', goHome);
+            safeOn('heroStartBtn', 'click', startRevisingFree);
+            safeOn('heroSubjectsBtn', 'click', goDashboard);
+            safeOn('openCustomiseBtn', 'click', openCustomiseDrawer);
+            safeOn('dashCustomiseQuickBtn', 'click', openCustomiseDrawer);
+            safeOn('navDashboardBtn', 'click', goDashboard);
+            safeOn('backToSubjectsBtn', 'click', goDashboard);
+            safeOn('wsPinBtn', 'click', togglePinCurrentSubject);
+
+            safeOn('authActionBtn', 'click', () => {
                 if (currentUser) logoutUser();
                 else openAuthModal('login');
             });
@@ -2502,27 +2465,24 @@
                 });
             });
 
-            // Workspace mode tabs
             document.querySelectorAll('.wmode-btn').forEach(btn => {
                 btn.addEventListener('click', () => setWorkspaceMode(btn.dataset.wmode));
             });
 
-            // Auth modal controls
-            byId('closeAuthBtn').addEventListener('click', closeAuthModal);
-            byId('tabLoginBtn').addEventListener('click', () => switchAuthTab('login'));
-            byId('tabSignupBtn').addEventListener('click', () => switchAuthTab('signup'));
-            byId('openForgotBtn').addEventListener('click', openForgotForm);
-            byId('backToLoginBtn').addEventListener('click', () => switchAuthTab('login'));
-            byId('resendVerifyBtn').addEventListener('click', resendVerification);
-            byId('guestLoginBtn').addEventListener('click', loginAsGuest);
-            byId('mainAuthForm').addEventListener('submit', handleAuthSubmit);
-            byId('forgotForm').addEventListener('submit', handleForgotPassword);
-            byId('newPasswordForm').addEventListener('submit', handleNewPassword);
+            safeOn('closeAuthBtn', 'click', closeAuthModal);
+            safeOn('tabLoginBtn', 'click', () => switchAuthTab('login'));
+            safeOn('tabSignupBtn', 'click', () => switchAuthTab('signup'));
+            safeOn('openForgotBtn', 'click', openForgotForm);
+            safeOn('backToLoginBtn', 'click', () => switchAuthTab('login'));
+            safeOn('resendVerifyBtn', 'click', resendVerification);
+            safeOn('guestLoginBtn', 'click', loginAsGuest);
+            safeOn('mainAuthForm', 'submit', handleAuthSubmit);
+            safeOn('forgotForm', 'submit', handleForgotPassword);
+            safeOn('newPasswordForm', 'submit', handleNewPassword);
 
-            // Customisation drawer controls
-            byId('closeDrawerBtn').addEventListener('click', closeCustomiseDrawer);
-            byId('savePrefsBtn').addEventListener('click', savePreferencesFromDrawer);
-            byId('resetPrefsBtn').addEventListener('click', resetPreferencesInDrawer);
+            safeOn('closeDrawerBtn', 'click', closeCustomiseDrawer);
+            safeOn('savePrefsBtn', 'click', savePreferencesFromDrawer);
+            safeOn('resetPrefsBtn', 'click', resetPreferencesInDrawer);
 
             document.querySelectorAll('.pref-theme-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2540,12 +2500,10 @@
                 });
             });
 
-            // Board filters
             document.querySelectorAll('.board-filter').forEach(btn => {
                 btn.addEventListener('click', () => setBoardFilter(btn.dataset.board));
             });
 
-            // Delegated clicks for dynamic elements
             document.addEventListener('click', e => {
                 const subCard = e.target.closest('[data-open-subject]');
                 if (subCard) { openWorkspace(subCard.dataset.openSubject); return; }
@@ -2572,6 +2530,23 @@
                     const units = ['ALL', ...new Set(currentSubject.topics.map(t => t.unit))];
                     noteUnitFilter = units[Number(noteUnitBtn.dataset.noteUnitIdx)] || 'ALL';
                     renderNotes(false);
+                    return;
+                }
+
+                if (e.target.closest('#flashcardStage') || e.target.closest('#fcFlipBtn')) {
+                    flipCard();
+                    return;
+                }
+                if (e.target.closest('#fcPrevBtn')) { prevCard(); return; }
+                if (e.target.closest('#fcNextBtn')) { nextCard(); return; }
+                if (e.target.closest('#fcPracticeBtn')) { rateCard(false); return; }
+                if (e.target.closest('#fcGotItBtn')) { rateCard(true); return; }
+
+                const quizTopicBtn = e.target.closest('[data-quiz-topic-idx]');
+                if (quizTopicBtn && currentSubject) {
+                    const topics = ['ALL', ...new Set(currentSubject.quiz.map(q => q.topic))];
+                    const chosenTopic = topics[Number(quizTopicBtn.dataset.quizTopicIdx)] || 'ALL';
+                    initQuiz(chosenTopic, qState.stretchOnly);
                     return;
                 }
 
@@ -2653,10 +2628,20 @@
             });
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
+        function initApp() {
             bindEvents();
             setActiveNav('home');
             applyVisualPrefs(defaultPrefs());
+
+            if (!currentUser) {
+                const savedEmail = safeGetStorage(SESSION_KEY, null);
+                const users = safeGetStorage(USERS_KEY, {});
+                if (savedEmail && users[savedEmail]) {
+                    activateUser(users[savedEmail]);
+                }
+            }
+
+            refreshStatsUI();
 
             if (supabaseClient) {
                 try {
@@ -2672,21 +2657,20 @@
                             await loadFromSupabase(session.user);
                         }
                     });
-                    const { data: { session } } = await supabaseClient.auth.getSession();
-                    if (session && session.user) await loadFromSupabase(session.user);
+                    supabaseClient.auth.getSession().then(async ({ data }) => {
+                        if (data && data.session && data.session.user) {
+                            await loadFromSupabase(data.session.user);
+                        }
+                    }).catch(() => {});
                 } catch (e) {}
             }
+        }
 
-            if (!currentUser) {
-                const savedEmail = safeGetStorage(SESSION_KEY, null);
-                const users = safeGetStorage(USERS_KEY, {});
-                if (savedEmail && users[savedEmail]) {
-                    activateUser(users[savedEmail]);
-                }
-            }
-
-            refreshStatsUI();
-        });
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
