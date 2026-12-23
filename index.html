@@ -4,37 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akuja | GCSE Revision Platform</title>
-    <meta name="description" content="In-depth GCSE revision platform with specification sub-topics, non-repeating quiz banks, flashcards, extended writing with model answers & self-marking, and personalised accounts.">
-
-    <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/svg+xml" href="./logo.svg">
-    <link rel="apple-touch-icon" href="./logo.svg">
-
-    <!-- Open Graph & Social Card Metadata -->
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Akuja">
-    <meta property="og:title" content="Akuja | GCSE Revision Platform">
-    <meta property="og:description" content="Revise smarter and score higher across GCSE subjects with notes, flashcards, anti-repeat quizzes, and extended writing.">
-    <meta property="og:url" content="https://akuja.uk/">
-    <meta property="og:image" content="https://akuja.uk/logo.svg">
-    <meta property="og:image:alt" content="Akuja logo">
-
-    <!-- Twitter Card Metadata -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Akuja | GCSE Revision Platform">
-    <meta name="twitter:description" content="Revise smarter and score higher across GCSE subjects with notes, flashcards, anti-repeat quizzes, and extended writing.">
-    <meta name="twitter:image" content="https://akuja.uk/logo.svg">
-
-    <!-- Organization Schema for Search Engines -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Akuja",
-      "url": "https://akuja.uk/",
-      "logo": "https://akuja.uk/logo.svg"
-    }
-    </script>
+    <meta name="description" content="In-depth GCSE revision platform with specification sub-topics, expandable detailed notes, non-repeating quiz banks, flashcards, extended writing with model answers & self-marking, and personalised accounts.">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -50,7 +20,10 @@
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
         .perspective { perspective: 1200px; }
         .preserve-3d {
             transform-style: preserve-3d;
@@ -70,47 +43,135 @@
         }
         .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
 
+        /* Accent tokens — tuned for strong contrast in both Dark and Light modes */
         html[data-accent="violet"] .accent-bg { background-color: #7c3aed; }
         html[data-accent="violet"] .accent-bg:hover { background-color: #6d28d9; }
         html[data-accent="violet"] .accent-text { color: #a78bfa; }
-        html[data-accent="violet"] .accent-badge { background-color: rgba(139, 92, 246, 0.16); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
+        html:not(.dark)[data-accent="violet"] .accent-text { color: #6d28d9; }
+        html[data-accent="violet"] .accent-badge { background-color: rgba(139, 92, 246, 0.16); color: #ddd6fe; border-color: rgba(139, 92, 246, 0.35); }
+        html:not(.dark)[data-accent="violet"] .accent-badge { background-color: rgba(124, 58, 237, 0.12); color: #5b21b6; border-color: rgba(124, 58, 237, 0.32); }
         html[data-accent="violet"] .accent-ring:focus { --tw-ring-color: #8b5cf6; }
 
         html[data-accent="emerald"] .accent-bg { background-color: #059669; }
         html[data-accent="emerald"] .accent-bg:hover { background-color: #047857; }
         html[data-accent="emerald"] .accent-text { color: #34d399; }
-        html[data-accent="emerald"] .accent-badge { background-color: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+        html:not(.dark)[data-accent="emerald"] .accent-text { color: #047857; }
+        html[data-accent="emerald"] .accent-badge { background-color: rgba(16, 185, 129, 0.16); color: #a7f3d0; border-color: rgba(16, 185, 129, 0.35); }
+        html:not(.dark)[data-accent="emerald"] .accent-badge { background-color: rgba(5, 150, 105, 0.12); color: #065f46; border-color: rgba(5, 150, 105, 0.32); }
         html[data-accent="emerald"] .accent-ring:focus { --tw-ring-color: #10b981; }
 
         html[data-accent="amber"] .accent-bg { background-color: #d97706; }
         html[data-accent="amber"] .accent-bg:hover { background-color: #b45309; }
         html[data-accent="amber"] .accent-text { color: #fbbf24; }
-        html[data-accent="amber"] .accent-badge { background-color: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+        html:not(.dark)[data-accent="amber"] .accent-text { color: #b45309; }
+        html[data-accent="amber"] .accent-badge { background-color: rgba(245, 158, 11, 0.16); color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+        html:not(.dark)[data-accent="amber"] .accent-badge { background-color: rgba(217, 119, 6, 0.14); color: #92400e; border-color: rgba(217, 119, 6, 0.35); }
         html[data-accent="amber"] .accent-ring:focus { --tw-ring-color: #f59e0b; }
 
         html[data-accent="cyan"] .accent-bg { background-color: #0891b2; }
         html[data-accent="cyan"] .accent-bg:hover { background-color: #0e7490; }
         html[data-accent="cyan"] .accent-text { color: #22d3ee; }
-        html[data-accent="cyan"] .accent-badge { background-color: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+        html:not(.dark)[data-accent="cyan"] .accent-text { color: #0e7490; }
+        html[data-accent="cyan"] .accent-badge { background-color: rgba(6, 182, 212, 0.16); color: #a5f3fc; border-color: rgba(6, 182, 212, 0.35); }
+        html:not(.dark)[data-accent="cyan"] .accent-badge { background-color: rgba(8, 145, 178, 0.12); color: #155e75; border-color: rgba(8, 145, 178, 0.32); }
         html[data-accent="cyan"] .accent-ring:focus { --tw-ring-color: #06b6d4; }
 
         html[data-accent="cherry"] .accent-bg { background-color: #be123c; }
         html[data-accent="cherry"] .accent-bg:hover { background-color: #9f1239; }
         html[data-accent="cherry"] .accent-text { color: #fb7185; }
-        html[data-accent="cherry"] .accent-badge { background-color: rgba(244, 63, 94, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+        html:not(.dark)[data-accent="cherry"] .accent-text { color: #be123c; }
+        html[data-accent="cherry"] .accent-badge { background-color: rgba(244, 63, 94, 0.16); color: #fecdd3; border-color: rgba(244, 63, 94, 0.35); }
+        html:not(.dark)[data-accent="cherry"] .accent-badge { background-color: rgba(190, 18, 60, 0.12); color: #9f1239; border-color: rgba(190, 18, 60, 0.32); }
         html[data-accent="cherry"] .accent-ring:focus { --tw-ring-color: #f43f5e; }
 
         html[data-accent="rose"] .accent-bg { background-color: #db2777; }
         html[data-accent="rose"] .accent-bg:hover { background-color: #be185d; }
         html[data-accent="rose"] .accent-text { color: #f472b6; }
-        html[data-accent="rose"] .accent-badge { background-color: rgba(236, 72, 153, 0.16); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.35); }
+        html:not(.dark)[data-accent="rose"] .accent-text { color: #be185d; }
+        html[data-accent="rose"] .accent-badge { background-color: rgba(236, 72, 153, 0.16); color: #fbcfe8; border-color: rgba(236, 72, 153, 0.35); }
+        html:not(.dark)[data-accent="rose"] .accent-badge { background-color: rgba(219, 39, 119, 0.12); color: #9d174d; border-color: rgba(219, 39, 119, 0.32); }
         html[data-accent="rose"] .accent-ring:focus { --tw-ring-color: #ec4899; }
 
         html[data-accent="indigo"] .accent-bg { background-color: #4f46e5; }
         html[data-accent="indigo"] .accent-bg:hover { background-color: #4338ca; }
         html[data-accent="indigo"] .accent-text { color: #818cf8; }
-        html[data-accent="indigo"] .accent-badge { background-color: rgba(99, 102, 241, 0.16); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
+        html:not(.dark)[data-accent="indigo"] .accent-text { color: #4338ca; }
+        html[data-accent="indigo"] .accent-badge { background-color: rgba(99, 102, 241, 0.16); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.35); }
+        html:not(.dark)[data-accent="indigo"] .accent-badge { background-color: rgba(79, 70, 229, 0.12); color: #3730a3; border-color: rgba(79, 70, 229, 0.32); }
         html[data-accent="indigo"] .accent-ring:focus { --tw-ring-color: #6366f1; }
+
+        /* Light mode overrides for slate dark surfaces & typography */
+        html:not(.dark) body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        html:not(.dark) header {
+            background-color: rgba(255, 255, 255, 0.92);
+            border-color: #e2e8f0;
+        }
+        html:not(.dark) .bg-slate-950,
+        html:not(.dark) .bg-slate-950\/90,
+        html:not(.dark) .bg-slate-950\/80,
+        html:not(.dark) .bg-slate-950\/75,
+        html:not(.dark) .bg-slate-950\/60 {
+            background-color: #f1f5f9;
+        }
+        html:not(.dark) .bg-slate-900,
+        html:not(.dark) .bg-slate-900\/90,
+        html:not(.dark) .bg-slate-900\/80,
+        html:not(.dark) .bg-slate-900\/70 {
+            background-color: #ffffff;
+        }
+        html:not(.dark) .from-slate-900.via-slate-900.to-slate-950 {
+            background-image: linear-gradient(to bottom right, #ffffff, #f8fafc, #f1f5f9);
+        }
+        html:not(.dark) .bg-slate-800,
+        html:not(.dark) .bg-slate-800\/90 {
+            background-color: #e2e8f0;
+        }
+        html:not(.dark) .hover\:bg-slate-800:hover,
+        html:not(.dark) .hover\:bg-slate-700:hover {
+            background-color: #cbd5e1;
+        }
+        html:not(.dark) .border-slate-800,
+        html:not(.dark) .border-slate-800\/90,
+        html:not(.dark) .border-slate-700 {
+            border-color: #cbd5e1;
+        }
+        html:not(.dark) .text-white {
+            color: #0f172a;
+        }
+        html:not(.dark) .text-slate-100,
+        html:not(.dark) .text-slate-200 {
+            color: #1e293b;
+        }
+        html:not(.dark) .text-slate-300 {
+            color: #334155;
+        }
+        html:not(.dark) .text-slate-400 {
+            color: #475569;
+        }
+        html:not(.dark) .text-slate-500 {
+            color: #64748b;
+        }
+        html:not(.dark) input,
+        html:not(.dark) textarea,
+        html:not(.dark) select {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+        /* Keep vibrant buttons readable with crisp white text in both modes */
+        html:not(.dark) .accent-bg,
+        html:not(.dark) .accent-bg *,
+        html:not(.dark) .bg-emerald-500,
+        html:not(.dark) .bg-emerald-500 * {
+            color: #ffffff;
+        }
+        html:not(.dark) .bg-gradient-to-br.from-violet-700.to-indigo-800,
+        html:not(.dark) .bg-gradient-to-br.from-violet-700.to-indigo-800 * {
+            color: #ffffff;
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -283,11 +344,14 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-2 sm:gap-2.5">
                 <div class="hidden sm:flex items-center gap-2 text-xs font-bold">
-                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300">🔥 <span id="navStreak">1</span>d</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300">🔥 <span id="navStreak">1</span>d</span>
                     <span class="px-2.5 py-1 rounded-lg accent-badge border">⚡ <span id="navXP">0</span> XP</span>
                 </div>
+                <button type="button" id="quickThemeToggleBtn" aria-label="Toggle Light or Dark Mode" title="Toggle Light / Dark Mode" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-500 text-xs font-bold text-slate-200 transition-all">
+                    <span id="quickThemeIcon">☀️</span>
+                </button>
                 <button type="button" id="openCustomiseBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs sm:text-sm font-semibold text-slate-200 transition-all">Customise</button>
                 <button type="button" id="navDashboardBtn" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors">Dashboard</button>
                 <button type="button" id="authActionBtn" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full border border-slate-700 hover:border-violet-500 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-200 transition-all">
@@ -317,7 +381,7 @@
                 </h1>
 
                 <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
-                    In-depth revision for every GCSE subject — with specification sub-topics, large non-repeating quiz banks, flashcards, extended writing with model answers &amp; self-marking, and personalised accounts.
+                    In-depth revision for every GCSE subject — with clickable expandable summary notes, large non-repeating quiz banks, flashcards, extended writing with exam-board paper references, model answers &amp; self-marking, and personalised accounts.
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -335,7 +399,7 @@
                         <div class="text-xs text-slate-400 mt-0.5">GCSE Subjects</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black accent-text" id="heroTopicCount">46</div>
+                        <div class="text-2xl font-black accent-text" id="heroTopicCount">49</div>
                         <div class="text-xs text-slate-400 mt-0.5">Specification Sub-Topics</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
@@ -343,8 +407,8 @@
                         <div class="text-xs text-slate-400 mt-0.5">Quiz Questions</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-amber-300">Custom</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Themes, Pins &amp; Target Grade</div>
+                        <div class="text-2xl font-black text-amber-400" id="heroExtendedCount">35</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Extended Exam Qs</div>
                     </div>
                 </div>
             </div>
@@ -358,19 +422,19 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-                    <div class="text-2xl">📚</div>
-                    <h3 class="text-lg font-extrabold">Expanded Sub-Topics</h3>
-                    <p class="text-sm text-slate-400">Edexcel Business opens with 1.1 Dynamic Nature of Business, alongside granular sub-topics across WJEC Maths &amp; History, OCR Computer Science, Eduqas English, and AQA Sciences.</p>
+                    <div class="text-2xl">🔎</div>
+                    <h3 class="text-lg font-extrabold">Clickable Expandable Notes</h3>
+                    <p class="text-sm text-slate-400">Click any summary note card to expand into deep-dive explanations, worked examples/evidence, examiner pitfalls, and confidence ratings.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-                    <div class="text-2xl">🔀</div>
-                    <h3 class="text-lg font-extrabold">Anti-Repeat Quiz Engine</h3>
-                    <p class="text-sm text-slate-400">Large question pools per subject track previously seen questions so fresh questions appear first until you clear the bank.</p>
+                    <div class="text-2xl">📝</div>
+                    <h3 class="text-lg font-extrabold">Paper-Referenced Extended Questions</h3>
+                    <p class="text-sm text-slate-400">Practise extended responses tagged with exam board, paper, question number, and sitting year, complete with model answers and point-by-point self-marking.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-                    <div class="text-2xl">🍒</div>
-                    <h3 class="text-lg font-extrabold">Personalised Account Setup</h3>
-                    <p class="text-sm text-slate-400">Pick from Cherry, Rose, Indigo, Violet, Emerald, Amber, or Cyan, set your target grade, pin subjects, and tailor quiz length.</p>
+                    <div class="text-2xl">☀️</div>
+                    <h3 class="text-lg font-extrabold">Light &amp; Dark Modes + Focus Timer</h3>
+                    <p class="text-sm text-slate-400">Switch effortlessly between high-contrast Light and Dark themes, track weak topics, and run timed study sprints in your workspace.</p>
                 </div>
             </div>
         </section>
@@ -409,9 +473,24 @@
                         <div class="text-[11px] text-slate-400">Quizzes</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center">
-                        <div class="text-xl font-black text-amber-300" id="statEssays">0</div>
+                        <div class="text-xl font-black text-amber-400" id="statEssays">0</div>
                         <div class="text-[11px] text-slate-400">Essays Marked</div>
                     </div>
+                </div>
+            </div>
+
+            <!-- SMART REVISION FOCUS & DAILY GOAL BANNER -->
+            <div id="smartFocusBanner" class="rounded-2xl bg-slate-900 border border-slate-800 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">Smart Revision Focus</span>
+                        <span id="dailyGoalPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Daily Goal: 50 XP</span>
+                    </div>
+                    <p id="smartFocusText" class="text-xs sm:text-sm text-slate-300">Pick a priority subject below or jump straight into your lowest-readiness topic.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" id="focusRecommendedBtn" class="px-4 py-2 rounded-xl accent-bg text-white text-xs font-bold shadow">Revise Priority Subject →</button>
+                    <button type="button" id="exportSummaryBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Copy Progress Summary</button>
                 </div>
             </div>
 
@@ -443,7 +522,7 @@
                         <span id="wsEmoji" class="text-3xl"></span>
                         <h2 id="wsTitle" class="text-2xl sm:text-3xl font-black"></h2>
                         <span id="wsBoard" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase accent-badge border"></span>
-                        <span id="wsTargetBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 text-amber-300">Target: Grade 8–9</span>
+                        <span id="wsTargetBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 text-amber-400">Target: Grade 8–9</span>
                         <button type="button" id="wsPinBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-200"></button>
                     </div>
                 </div>
@@ -453,6 +532,23 @@
                     <button type="button" data-wmode="flashcards" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Flashcards</button>
                     <button type="button" data-wmode="quiz" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Quizzes</button>
                     <button type="button" data-wmode="extended" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Extended Writing</button>
+                </div>
+            </div>
+
+            <!-- STUDY FOCUS TIMER BAR -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="text-xs font-extrabold uppercase tracking-wider accent-text">⏱ Focus Timer</span>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-timer-preset="1500" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-bold accent-bg text-white">25m Focus</button>
+                        <button type="button" data-timer-preset="600" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">10m Sprint</button>
+                        <button type="button" data-timer-preset="300" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white">5m Break</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span id="timerDisplay" class="font-mono text-sm sm:text-base font-black text-white">25:00</span>
+                    <button type="button" id="timerStartPauseBtn" class="px-3 py-1 rounded-lg bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600">Start</button>
+                    <button type="button" id="timerResetBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Reset</button>
                 </div>
             </div>
 
@@ -516,6 +612,13 @@
                             'Changes in what consumers want: shifting tastes toward health, sustainability, convenience, and personalisation.',
                             'Products & services becoming obsolete: older formats (e.g. DVDs, landlines, physical tickets) get replaced.'
                         ],
+                        detailedBreakdown: [
+                            'Technological shifts lower barriers to entry (e.g. cloud tools, social commerce) while rendering legacy business models uncompetitive.',
+                            'Consumer tastes evolve around convenience (next-day/on-demand delivery), ethical sourcing, and health/wellness.',
+                            'Obsolescence happens when a product or service loses usefulness because a superior or more convenient substitute takes over.'
+                        ],
+                        workedExample: 'Case Context: Physical DVD rental shops declined rapidly as on-demand video streaming became faster and more convenient, while plant-based meal kits expanded to meet rising flexitarian demand.',
+                        examPitfall: 'Do not confuse "changes in technology" with "products becoming obsolete" — explain how tech enables a new format and why the old format stops being needed.',
                         key: '1.1 Drivers: Tech shifts • Changing wants • Obsolescence'
                     },
                     {
@@ -525,6 +628,12 @@
                             'Adapting existing ideas: improving features, flavours, delivery models, or bundling services.',
                             'Original/gap-in-market ideas: spotting unmet customer needs or solving an everyday frustration.'
                         ],
+                        detailedBreakdown: [
+                            'Adapting existing ideas builds on proven demand and lowers initial concept risk, though differentiation is essential to stand out.',
+                            'Spotting a gap in the market targets an underserved niche or friction point where current rivals fall short.'
+                        ],
+                        workedExample: 'Case Context: A local bakery adapting its traditional range by adding a click-and-collect pre-order app for commuters, or launching allergen-free party boxes.',
+                        examPitfall: 'Always anchor your answer in the specific business context — state clearly whether an idea adapts an existing product or targets a market gap.',
                         key: 'Adapt existing ideas OR fill a market gap'
                     },
                     {
@@ -534,6 +643,13 @@
                             'Core customer needs: price, quality, choice, and convenience.',
                             'Market mapping plots competitors by variables such as price vs quality to find gaps.'
                         ],
+                        detailedBreakdown: [
+                            'Primary research (surveys, focus groups, observations) gathers fresh, tailored data but can be costly, slow, and prone to bias or small samples.',
+                            'Secondary research (market reports, ONS data, competitor pricing) is cheaper and quicker to access, though it may be outdated or generic.',
+                            'Market mapping helps identify crowded segments vs potential gaps, but does not guarantee customers want to buy there.'
+                        ],
+                        workedExample: 'Worked Example: Plotting local cafés on "Price (Low–High)" vs "Study/Work Friendly (Low–High)" reveals a gap for affordable, quiet workspaces with reliable Wi-Fi.',
+                        examPitfall: 'Avoid claiming secondary research is always "wrong" or primary is always "best" — evaluate reliability, cost, and relevance to the decision.',
                         key: 'Customer Needs: Price • Quality • Choice • Convenience'
                     },
                     {
@@ -543,6 +659,13 @@
                             'Breakeven (units) = Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit).',
                             'Cash flow is money moving in/out of the bank; profit is revenue minus total costs.'
                         ],
+                        detailedBreakdown: [
+                            'Contribution per unit = Selling Price per unit − Variable Cost per unit; it contributes toward covering fixed costs first, then profit.',
+                            'Margin of safety = Actual or budgeted sales − Breakeven sales; shows how much sales can fall before a loss occurs.',
+                            'Cash flow forecasts highlight timing gaps (e.g. paying suppliers in month 1 while collecting card/credit receipts later).'
+                        ],
+                        workedExample: 'Worked Example: Fixed costs = £6,000, Selling Price = £15, Variable Cost = £9 → Contribution = £6 → Breakeven = £6,000 ÷ £6 = 1,000 units.',
+                        examPitfall: 'Show full workings in numerical questions and include units (£ or units) — confusing profit with cash inflow is a classic mark-loser.',
                         key: 'Breakeven = FC ÷ (SP − VC)'
                     },
                     {
@@ -552,6 +675,13 @@
                             'Limited liability protects personal assets of shareholders in an Ltd.',
                             'SPICED: Strong Pound Imports Cheap Exports Dear.'
                         ],
+                        detailedBreakdown: [
+                            'Sole traders keep full control and profit but face unlimited liability; Ltds gain limited liability and share capital but face setup/disclosure requirements.',
+                            'Franchising offers an established brand and training in exchange for upfront fees and ongoing royalties.',
+                            'External influences: higher interest rates raise borrowing costs and dampen consumer spending; currency shifts alter import/export competitiveness.'
+                        ],
+                        workedExample: 'Worked Example: If £ strengthens (SPICED), a UK business importing raw materials from Europe pays less in £, lowering variable costs.',
+                        examPitfall: 'For exchange rate questions, state which currency strengthens/weakens first, apply SPICED accurately, and link to costs, prices, or demand.',
                         key: 'SPICED: Strong Pound Imports Cheap'
                     },
                     {
@@ -561,6 +691,13 @@
                             'Economies of scale lower average unit costs as output expands.',
                             'Just-In-Time (JIT) cuts storage costs/waste but raises vulnerability to supplier delays.'
                         ],
+                        detailedBreakdown: [
+                            'Organic growth is slower and lower-risk than inorganic growth (mergers/takeovers), which scales rapidly but brings integration and culture clashes.',
+                            'Job (bespoke), Batch (groups/runs), and Flow (continuous line) suit different demand volumes and customisation levels.',
+                            'Quality control checks finished output (more waste/rework); quality assurance builds quality into every stage.'
+                        ],
+                        workedExample: 'Worked Example: Gross Profit = Revenue − Cost of Sales; Net Profit = Gross Profit − Other Operating Expenses (such as wages, marketing, utilities).',
+                        examPitfall: 'Do not mix up Gross Profit and Net Profit — net profit deducts overheads/expenses after cost of sales.',
                         key: 'Net Profit Margin = (Net Profit ÷ Revenue) × 100'
                     },
                     {
@@ -570,6 +707,12 @@
                             'Ethical/green choices can raise short-term costs but strengthen brand loyalty and long-term demand.',
                             'Globalisation opens overseas markets and cheaper inputs but brings exchange-rate and global competition risks.'
                         ],
+                        detailedBreakdown: [
+                            'Ethical trade and lower-carbon packaging may increase unit costs initially, yet attract ethical consumers and reduce regulatory/reputational risk.',
+                            'Tariffs (taxes on imports) and quotas (limits on import volume) protect domestic producers from cheaper foreign rivals but can raise input costs or provoke retaliation.'
+                        ],
+                        workedExample: 'Case Context: Switching from plastic mailers to recycled paper mailers may add pennies per parcel but improves brand image with eco-conscious buyers.',
+                        examPitfall: 'Always weigh short-term cost pressures against long-term brand/market benefits for a balanced 9-mark or 12-mark evaluation.',
                         key: 'Ethics & Green Strategy → Brand Trust vs Unit Cost'
                     }
                 ],
@@ -607,7 +750,7 @@
                 ],
                 extended: [
                     {
-                        id: 'be1', marks: 9, topic: '1.1 Dynamic Nature & Growth',
+                        id: 'be1', paperRef: 'Edexcel GCSE Business • Paper 1 • Q9 • June 2022', marks: 9, topic: '1.1 Dynamic Nature & Growth',
                         prompt: 'A traditional high-street camera shop faces falling sales due to smartphones and changing consumer habits. Evaluate launching an online repair & second-hand gear service.',
                         modelAnswer: 'Smartphone cameras have made basic point-and-shoot cameras largely obsolete for everyday users, while enthusiasts still value interchangeable-lens cameras and repairs. Launching an online repair and curated second-hand service adapts to changing technology and consumer demand for sustainable, value-for-money gear, creating new revenue streams. However, online competition is strong, shipping fragile items carries damage risk, and building trust takes time. Success is more likely if the shop leverages its specialist technical knowledge and offers clear warranties.',
                         points: [
@@ -617,7 +760,7 @@
                         ]
                     },
                     {
-                        id: 'be2', marks: 6, topic: '1.3 Finance & Cash Flow',
+                        id: 'be2', paperRef: 'Edexcel GCSE Business • Paper 1 • Q7 • June 2021', marks: 6, topic: '1.3 Finance & Cash Flow',
                         prompt: 'Explain two ways a start-up can improve its cash flow position.',
                         modelAnswer: 'First, the start-up can negotiate longer trade credit terms with suppliers so cash stays in the business longer before bills are due. Second, it can encourage faster customer payment (such as taking deposits or offering prompt-payment discounts) or lease equipment instead of buying it outright for a large upfront cash sum.',
                         points: [
@@ -627,13 +770,33 @@
                         ]
                     },
                     {
-                        id: 'be3', marks: 9, topic: 'Theme 2 Ethics & Globalisation',
+                        id: 'be3', paperRef: 'Edexcel GCSE Business • Paper 2 • Q10 • June 2023', marks: 9, topic: 'Theme 2 Ethics & Globalisation',
                         prompt: 'A clothing brand switches to certified ethical and organic cotton suppliers. Discuss the likely impact on costs, brand image, and competitiveness.',
                         modelAnswer: 'Ethical and organic cotton often costs more per unit than conventional alternatives, which can squeeze gross and net profit margins unless prices rise or efficiency improves. However, it strengthens brand reputation and customer loyalty among shoppers who value fair labour and sustainability, helping the brand stand out in a crowded market. Its overall impact depends on how price-sensitive the target segment is and whether higher value justifies the price.',
                         points: [
                             'Explains cost/profit margin impact of ethical/sustainable sourcing',
                             'Explains brand/marketing benefits and customer appeal',
                             'Evaluates trade-offs in context of target customers or pricing'
+                        ]
+                    },
+                    {
+                        id: 'be4', paperRef: 'Edexcel GCSE Business • Paper 1 • Q8 • November 2022', marks: 6, topic: '1.4 Ownership & Liability',
+                        prompt: 'Analyse one advantage and one disadvantage of a sole trader converting into a Private Limited Company (Ltd).',
+                        modelAnswer: 'Converting to an Ltd gives shareholders limited liability, meaning their personal assets (such as a home or savings) are protected if the business fails or incurs debts beyond its assets. However, setting up and running an Ltd involves legal registration, financial reporting requirements, and potential loss of sole control if shares are sold to other investors.',
+                        points: [
+                            'Explains limited liability and how it protects personal wealth',
+                            'Explains an administrative, cost, or control drawback of an Ltd',
+                            'Develops cause-and-effect links rather than listing single words'
+                        ]
+                    },
+                    {
+                        id: 'be5', paperRef: 'Edexcel GCSE Business • Paper 2 • Q11 • June 2022', marks: 12, topic: 'Theme 2 Growth & Operations',
+                        prompt: 'A UK food manufacturer is deciding between Just-In-Time (JIT) stock control and holding buffer stock to supply national supermarkets. Evaluate both options and recommend one.',
+                        modelAnswer: 'JIT stock control reduces warehousing/storage costs and minimises spoilage on perishable goods, improving cash flow and efficiency. However, supermarket contracts require reliable deliveries, so supplier delays or sudden demand spikes under JIT could cause missed orders and penalties. Holding buffer stock protects continuity of supply at the cost of higher storage and waste risks. Overall, a hybrid approach with selective buffer stock on high-risk ingredients is strongest for a supplier serving strict supermarket deadlines.',
+                        points: [
+                            'Analyses benefits/drawbacks of JIT stock control',
+                            'Analyses benefits/drawbacks of buffer stock / supplier reliability',
+                            'Makes a clear, justified recommendation weighing trade-offs'
                         ]
                     }
                 ]
@@ -642,13 +805,13 @@
                 id: 'maths', name: 'Maths', board: 'WJEC', emoji: '📐',
                 color: 'from-violet-600 to-indigo-600',
                 topics: [
-                    { id: 'm1', unit: 'Number', title: 'Fractions, Percentages & Compound Growth', summary: 'Multipliers, reverse percentages, compound interest/decay, and recurring decimals.', points: ['Compound value = P × (1 ± r/100)ⁿ.', 'Reverse percentage: divide new value by multiplier (e.g. ÷ 1.2 for +20%).'], key: 'Final = P × (1 ± r/100)ⁿ' },
-                    { id: 'm2', unit: 'Number', title: 'Indices, Surds & Standard Form', summary: 'Negative/fractional indices, simplifying and rationalising surds, and standard form.', points: ['a⁻ⁿ = 1/aⁿ and a^(1/n) = ⁿ√a.', 'Rationalise 1/√a by multiplying numerator and denominator by √a.'], key: 'a⁻ⁿ = 1/aⁿ  |  √(ab) = √a√b' },
-                    { id: 'm3', unit: 'Algebra', title: 'Quadratics, Simultaneous & Inequalities', summary: 'Factorising, quadratic formula, completing the square, simultaneous equations, and inequalities.', points: ['x = (−b ± √(b² − 4ac)) / 2a.', 'Multiplying or dividing an inequality by a negative number reverses the sign.'], key: 'x = (−b ± √(b² − 4ac)) / 2a' },
-                    { id: 'm4', unit: 'Algebra', title: 'Straight Lines, Gradients & Graphs', summary: 'y = mx + c, perpendicular gradients, quadratic/cubic/reciprocal graphs, and velocity-time.', points: ['Perpendicular gradient = −1/m.', 'Area under velocity-time graph = distance; gradient = acceleration.'], key: 'Perpendicular m₂ = −1 / m₁' },
-                    { id: 'm5', unit: 'Geometry', title: 'Pythagoras, Trigonometry & Sine/Cosine Rules', summary: 'SOH CAH TOA, exact trig values, area of non-right triangle, and sine/cosine rules.', points: ['sin 30° = 0.5, cos 60° = 0.5, sin 45° = cos 45° = √2/2, tan 45° = 1.', 'Area = ½ab sin C.'], key: 'Area = ½ab sin C' },
-                    { id: 'm6', unit: 'Geometry & Stats', title: 'Circle Theorems, Vectors & Histograms', summary: 'Circle angle/tangent theorems, vector paths, and frequency density.', points: ['Angle at centre = 2× angle at circumference; tangent meets radius at 90°.', 'Frequency Density = Frequency ÷ Class Width.'], key: 'FD = Frequency ÷ Class Width' },
-                    { id: 'm7', unit: 'Probability & Stats', title: 'Tree Diagrams, Conditional Probability & Box Plots', summary: 'Independent vs dependent events, AND/OR rules, quartiles, interquartile range, and cumulative frequency.', points: ['P(A and B) = P(A) × P(B after A); P(A or B) = P(A) + P(B) for mutually exclusive events.', 'Interquartile Range (IQR) = Upper Quartile (UQ) − Lower Quartile (LQ).'], key: 'IQR = UQ − LQ  |  AND = Multiply' }
+                    { id: 'm1', unit: 'Number', title: 'Fractions, Percentages & Compound Growth', summary: 'Multipliers, reverse percentages, compound interest/decay, and recurring decimals.', points: ['Compound value = P × (1 ± r/100)ⁿ.', 'Reverse percentage: divide new value by multiplier (e.g. ÷ 1.2 for +20%).'], detailedBreakdown: ['A percentage increase of r% uses multiplier (1 + r/100); a decrease of r% uses (1 − r/100).', 'For reverse percentages, find the original before the change occurred by dividing the final amount by the multiplier.'], workedExample: 'Worked Example: £2,500 invested at 4% compound interest per year for 3 years = £2,500 × 1.04³ = £2,812.16.', examPitfall: 'Never find 20% of the final price and subtract it to reverse a 20% increase — divide by 1.2 instead.', key: 'Final = P × (1 ± r/100)ⁿ' },
+                    { id: 'm2', unit: 'Number', title: 'Indices, Surds & Standard Form', summary: 'Negative/fractional indices, simplifying and rationalising surds, and standard form.', points: ['a⁻ⁿ = 1/aⁿ and a^(1/n) = ⁿ√a.', 'Rationalise 1/√a by multiplying numerator and denominator by √a.'], detailedBreakdown: ['Standard form is A × 10ⁿ where 1 ≤ A < 10 and n is an integer.', 'Simplify surds by splitting into a square number factor times another factor: √(a × b) = √a × √b.'], workedExample: 'Worked Example: Rationalise 10 / √5 → (10 × √5) / (√5 × √5) = 10√5 / 5 = 2√5.', examPitfall: 'Make sure the leading number A in standard form is strictly between 1 and 10 (e.g. 4.5 × 10⁻⁴, not 0.45 × 10⁻³).', key: 'a⁻ⁿ = 1/aⁿ  |  √(ab) = √a√b' },
+                    { id: 'm3', unit: 'Algebra', title: 'Quadratics, Simultaneous & Inequalities', summary: 'Factorising, quadratic formula, completing the square, simultaneous equations, and inequalities.', points: ['x = (−b ± √(b² − 4ac)) / 2a.', 'Multiplying or dividing an inequality by a negative number reverses the sign.'], detailedBreakdown: ['Set a quadratic equation to 0 before factorising or applying the quadratic formula.', 'Completing the square on x² + px + q gives (x + p/2)² − (p/2)² + q, useful for turning points.'], workedExample: 'Worked Example: Solve x² + 2x − 8 = 0 → (x + 4)(x − 2) = 0 → x = −4 or x = 2.', examPitfall: 'Watch sign errors when squaring negative b in b² − 4ac or multiplying inequalities by a negative number.', key: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'm4', unit: 'Algebra', title: 'Straight Lines, Gradients & Graphs', summary: 'y = mx + c, perpendicular gradients, quadratic/cubic/reciprocal graphs, and velocity-time.', points: ['Perpendicular gradient = −1/m.', 'Area under velocity-time graph = distance; gradient = acceleration.'], detailedBreakdown: ['Gradient m = (y₂ − y₁) ÷ (x₂ − x₁). Parallel lines share the same gradient m.', 'On a velocity-time graph, a horizontal line means constant speed (zero acceleration), while a sloping line shows uniform acceleration/deceleration.'], workedExample: 'Worked Example: Line has gradient 3/4; perpendicular gradient is −4/3 because (3/4) × (−4/3) = −1.', examPitfall: 'To find the negative reciprocal, flip the fraction AND change its sign.', key: 'Perpendicular m₂ = −1 / m₁' },
+                    { id: 'm5', unit: 'Geometry', title: 'Pythagoras, Trigonometry & Sine/Cosine Rules', summary: 'SOH CAH TOA, exact trig values, area of non-right triangle, and sine/cosine rules.', points: ['sin 30° = 0.5, cos 60° = 0.5, sin 45° = cos 45° = √2/2, tan 45° = 1.', 'Area = ½ab sin C.'], detailedBreakdown: ['Use SOH CAH TOA and Pythagoras only in right-angled triangles.', 'Use Sine Rule (a/sin A = b/sin B) when you have an opposite side-angle pair; use Cosine Rule (a² = b² + c² − 2bc cos A) for SAS or SSS.'], workedExample: 'Worked Example: Triangle with sides 7 cm and 8 cm and included angle 30°: Area = ½ × 7 × 8 × sin 30° = 28 × 0.5 = 14 cm².', examPitfall: 'Ensure your calculator is in Degree (DEG) mode before evaluating sine, cosine, or tangent.', key: 'Area = ½ab sin C' },
+                    { id: 'm6', unit: 'Geometry & Stats', title: 'Circle Theorems, Vectors & Histograms', summary: 'Circle angle/tangent theorems, vector paths, and frequency density.', points: ['Angle at centre = 2× angle at circumference; tangent meets radius at 90°.', 'Frequency Density = Frequency ÷ Class Width.'], detailedBreakdown: ['Opposite angles in a cyclic quadrilateral add to 180°; angles in the same segment are equal; alternate segment theorem links tangent-chord angle to inscribed angle.', 'In histograms, area of bar = Frequency Density × Class Width = Frequency.'], workedExample: 'Worked Example: Class interval 20 ≤ x < 35 has width 15 and frequency 45 → Frequency Density = 45 ÷ 15 = 3.', examPitfall: 'Do not confuse frequency density with frequency when reading histogram bars — always multiply height by class width.', key: 'FD = Frequency ÷ Class Width' },
+                    { id: 'm7', unit: 'Probability & Stats', title: 'Tree Diagrams, Conditional Probability & Box Plots', summary: 'Independent vs dependent events, AND/OR rules, quartiles, interquartile range, and cumulative frequency.', points: ['P(A and B) = P(A) × P(B after A); P(A or B) = P(A) + P(B) for mutually exclusive events.', 'Interquartile Range (IQR) = Upper Quartile (UQ) − Lower Quartile (LQ).'], detailedBreakdown: ['Without replacement, denominators decrease by 1 on the second draw because total items drop.', 'IQR measures the spread of the middle 50% of data and is less affected by extreme outliers than the total range.'], workedExample: 'Worked Example: Bag of 5 red and 3 blue counters; pick two without replacement: P(Red, Red) = (5/8) × (4/7) = 20/56 = 5/14.', examPitfall: 'Check carefully whether selection is "with replacement" or "without replacement".', key: 'IQR = UQ − LQ  |  AND = Multiply' }
                 ],
                 flashcards: [
                     { id: 'mf1', q: 'Quadratic formula for ax² + bx + c = 0?', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
@@ -684,7 +847,7 @@
                 ],
                 extended: [
                     {
-                        id: 'me1', marks: 6, topic: 'Algebraic Proof',
+                        id: 'me1', paperRef: 'WJEC GCSE Mathematics • Unit 2 Higher • Q12 • Summer 2022', marks: 6, topic: 'Algebraic Proof',
                         prompt: 'Prove algebraically that the sum of two consecutive odd numbers is always a multiple of 4.',
                         modelAnswer: 'Let consecutive odd numbers be 2n + 1 and 2n + 3 where n is an integer. Their sum is (2n + 1) + (2n + 3) = 4n + 4 = 4(n + 1). Since n + 1 is an integer, 4(n + 1) is always a multiple of 4.',
                         points: [
@@ -694,9 +857,9 @@
                         ]
                     },
                     {
-                        id: 'me2', marks: 5, topic: 'Trigonometry & Area',
+                        id: 'me2', paperRef: 'WJEC GCSE Mathematics • Unit 2 Higher • Q14 • Summer 2023', marks: 5, topic: 'Trigonometry & Area',
                         prompt: 'Explain how to find the area of a non-right-angled triangle when given two sides a and b and the included angle C.',
-                        modelAnswer: 'Use the formula Area = ½ab sin C, where a and b are the two known side lengths and C is the angle trapped between those two sides. Substitute the values carefully and evaluate in radians or degrees mode matching the angle.',
+                        modelAnswer: 'Use the formula Area = ½ab sin C, where a and b are the two known side lengths and C is the angle trapped between those two sides. Substitute the values carefully and evaluate in degrees mode matching the angle.',
                         points: [
                             'States the formula Area = ½ab sin C',
                             'Explains that C must be the included angle between sides a and b',
@@ -704,13 +867,33 @@
                         ]
                     },
                     {
-                        id: 'me3', marks: 5, topic: 'Statistics & Histograms',
+                        id: 'me3', paperRef: 'WJEC GCSE Mathematics • Unit 2 Higher • Q11 • November 2022', marks: 5, topic: 'Statistics & Histograms',
                         prompt: 'Explain why histograms use frequency density on the vertical axis rather than frequency when class widths are unequal.',
                         modelAnswer: 'In a histogram, the area of each bar represents frequency (Area = Class Width × Frequency Density). When class intervals have unequal widths, plotting raw frequency would distort comparisons because wider bars would look larger even with lower density. Plotting Frequency Density = Frequency ÷ Class Width ensures bar area stays proportional to frequency.',
                         points: [
                             'States that bar area represents frequency in a histogram',
                             'Explains why unequal class widths would distort raw frequency bars',
                             'Gives or uses Frequency Density = Frequency ÷ Class Width'
+                        ]
+                    },
+                    {
+                        id: 'me4', paperRef: 'WJEC GCSE Mathematics • Unit 1 Higher • Q13 • Summer 2022', marks: 5, topic: 'Surds & Rationalising',
+                        prompt: 'Show clearly how to simplify (√75 + √27) ÷ √3 into a single integer.',
+                        modelAnswer: 'First simplify each surd: √75 = √(25 × 3) = 5√3 and √27 = √(9 × 3) = 3√3. Add them to get 8√3. Dividing by √3 cancels √3 to leave 8.',
+                        points: [
+                            'Simplifies √75 to 5√3 and √27 to 3√3',
+                            'Combines like surds to obtain 8√3',
+                            'Divides by √3 accurately to reach 8'
+                        ]
+                    },
+                    {
+                        id: 'me5', paperRef: 'WJEC GCSE Mathematics • Unit 2 Higher • Q15 • Summer 2024', marks: 6, topic: 'Straight Lines & Perpendiculars',
+                        prompt: 'Line L has equation 3y + 2x = 12. Find the equation of the line perpendicular to L that passes through (4, 1).',
+                        modelAnswer: 'Rearrange 3y + 2x = 12 into y = mx + c: 3y = −2x + 12, so y = −(2/3)x + 4. The gradient of L is −2/3, so the perpendicular gradient is 3/2. Substitute (4, 1) into y = (3/2)x + c: 1 = (3/2)(4) + c → 1 = 6 + c → c = −5. Equation is y = (3/2)x − 5.',
+                        points: [
+                            'Rearranges to identify original gradient −2/3',
+                            'Calculates negative reciprocal gradient 3/2',
+                            'Substitutes (4, 1) to find y-intercept −5 and states full equation'
                         ]
                     }
                 ]
@@ -719,13 +902,13 @@
                 id: 'history', name: 'History', board: 'WJEC', emoji: '🏛️',
                 color: 'from-amber-500 to-orange-600',
                 topics: [
-                    { id: 'h1', unit: 'Elizabethan Age', title: '1559 Religious Settlement & Catholic Plots', summary: 'Acts of Supremacy and Uniformity, Puritans, Mary Queen of Scots, and plots.', points: ['1559 Settlement aimed for a "Middle Way" to calm religious tensions.', 'Mary Queen of Scots was executed in 1587 after the Babington Plot.'], key: '1559 Settlement • 1587 Execution' },
-                    { id: 'h2', unit: 'Elizabethan Age', title: 'The Spanish Armada (1588)', summary: 'Causes of war, Spanish invasion plan, English tactics, and defeat.', points: ['Fireships at Calais broke the Armada’s crescent formation.', 'English gunnery, faster ships, and North Atlantic storms contributed to defeat.'], key: '1588: Fireships + Storms' },
-                    { id: 'h3', unit: 'Germany 1919–1929', title: 'Weimar Challenges, Hyperinflation & Recovery', summary: 'Versailles, 1923 hyperinflation, and Stresemann’s Rentenmark & Dawes Plan.', points: ['Treaty of Versailles imposed reparations, military limits, and Article 231 war guilt.', 'Stresemann stabilised currency in 1923–24 and secured US loans via the Dawes Plan.'], key: '1923 Hyperinflation • 1924 Dawes Plan' },
-                    { id: 'h4', unit: 'Germany 1929–1939', title: 'Depression & Nazi Consolidation of Power', summary: 'Wall Street Crash, unemployment, Enabling Act (1933), and Night of the Long Knives (1934).', points: ['Unemployment hit ~6 million by 1932, boosting support for extremist parties.', 'The Enabling Act let Hitler pass laws without Reichstag approval.'], key: '1933 Enabling Act • 1934 Night of Long Knives' },
-                    { id: 'h5', unit: 'Health & Medicine', title: 'Medieval to Renaissance Medicine', summary: 'Four Humours, Galen, Vesalius, Paré, and William Harvey.', points: ['Galen’s ideas lasted centuries before Renaissance anatomy and observation challenged them.', 'Harvey (1628) proved blood circulates around the body pumped by the heart.'], key: '1628 Harvey (Blood Circulation)' },
-                    { id: 'h6', unit: 'Health & Medicine', title: 'Germ Theory, Vaccination & NHS', summary: 'Jenner, Pasteur, Koch, Lister, Fleming/Florey/Chain, and the 1948 NHS.', points: ['Pasteur’s Germ Theory (1861) showed microbes cause disease.', 'The NHS launched on 5 July 1948 to provide healthcare free at the point of use.'], key: '1796 Jenner • 1861 Pasteur • 1948 NHS' },
-                    { id: 'h7', unit: 'Germany 1933–1939', title: 'Nazi Control: Propaganda, Terror & Youth', summary: 'Goebbels, mass rallies, SS/Gestapo, concentration camps, and Hitler Youth.', points: ['Propaganda controlled radio, cinema, press, and rallies to build the Führer myth.', 'Terror (SS, Gestapo, courts, camps) deterred opposition alongside propaganda.'], key: 'Control = Propaganda + Terror' }
+                    { id: 'h1', unit: 'Elizabethan Age', title: '1559 Religious Settlement & Catholic Plots', summary: 'Acts of Supremacy and Uniformity, Puritans, Mary Queen of Scots, and plots.', points: ['1559 Settlement aimed for a "Middle Way" to calm religious tensions.', 'Mary Queen of Scots was executed in 1587 after the Babington Plot.'], detailedBreakdown: ['The Act of Supremacy made Elizabeth Supreme Governor of the Church of England; the Act of Uniformity set Protestant prayer book services and fines for non-attendance.', 'Elizabeth kept Mary Queen of Scots under house arrest for nearly two decades until Walsingham uncovered her link to the Babington Plot in 1586.'], workedExample: 'Evidence Detail: Sir Francis Walsingham’s intelligence network intercepted coded letters linking Mary Queen of Scots to Anthony Babington’s plot to assassinate Elizabeth.', examPitfall: 'Avoid calling Elizabeth "Supreme Head" in 1559 — she deliberately chose "Supreme Governor" to soften Catholic hostility.', key: '1559 Settlement • 1587 Execution' },
+                    { id: 'h2', unit: 'Elizabethan Age', title: 'The Spanish Armada (1588)', summary: 'Causes of war, Spanish invasion plan, English tactics, and defeat.', points: ['Fireships at Calais broke the Armada’s crescent formation.', 'English gunnery, faster ships, and North Atlantic storms contributed to defeat.'], detailedBreakdown: ['Causes included religious conflict, English privateering against Spanish treasure fleets, support for Dutch rebels, and the execution of Mary Queen of Scots.', 'Philip II planned to link up with the Duke of Parma’s army in the Spanish Netherlands, but fireships at Calais scattered the fleet before it could embark troops.'], workedExample: 'Evidence Detail: Eight English fireships sent into Calais roads on 7–8 August 1588 forced Spanish captains to cut anchor cables and scatter, followed by the Battle of Gravelines.', examPitfall: 'Do not attribute the Armada’s defeat solely to "the weather" — combine English ship design, gunnery, fireships, and storms.', key: '1588: Fireships + Storms' },
+                    { id: 'h3', unit: 'Germany 1919–1929', title: 'Weimar Challenges, Hyperinflation & Recovery', summary: 'Versailles, 1923 hyperinflation, and Stresemann’s Rentenmark & Dawes Plan.', points: ['Treaty of Versailles imposed reparations, military limits, and Article 231 war guilt.', 'Stresemann stabilised currency in 1923–24 and secured US loans via the Dawes Plan.'], detailedBreakdown: ['In 1923, French and Belgian troops occupied the Ruhr over unpaid reparations; the German government printed money to pay striking workers, triggering hyperinflation that wiped out middle-class savings.', 'Gustav Stresemann introduced the Rentenmark, agreed the 1924 Dawes Plan, and brought Germany into the League of Nations (1926).'], workedExample: 'Evidence Detail: By November 1923, a loaf of bread cost hundreds of billions of marks, devastating pensioners and savers with fixed paper wealth.', examPitfall: 'Keep dates accurate: 1923 was hyperinflation/Munich Putsch; 1924–29 was relative Weimar recovery under Stresemann.', key: '1923 Hyperinflation • 1924 Dawes Plan' },
+                    { id: 'h4', unit: 'Germany 1929–1939', title: 'Depression & Nazi Consolidation of Power', summary: 'Wall Street Crash, unemployment, Enabling Act (1933), and Night of the Long Knives (1934).', points: ['Unemployment hit ~6 million by 1932, boosting support for extremist parties.', 'The Enabling Act let Hitler pass laws without Reichstag approval.'], detailedBreakdown: ['When the US Wall Street Crash (October 1929) recalled American loans, German banks and factories collapsed, plunging millions into poverty.', 'In 1933–34 Hitler used the Reichstag Fire decree, the Enabling Act (March 1933), banning rival parties, and purging Ernst Röhm’s SA in the Night of the Long Knives to secure dictatorship.'], workedExample: 'Evidence Detail: Nazi Reichstag share rose from 2.6% in 1928 to 37.3% in July 1932 as mass unemployment fractured Weimar coalitions.', examPitfall: 'Hitler became Chancellor legally in January 1933 via political deals, then built his dictatorship step by step afterwards.', key: '1933 Enabling Act • 1934 Night of Long Knives' },
+                    { id: 'h5', unit: 'Health & Medicine', title: 'Medieval to Renaissance Medicine', summary: 'Four Humours, Galen, Vesalius, Paré, and William Harvey.', points: ['Galen’s ideas lasted centuries before Renaissance anatomy and observation challenged them.', 'Harvey (1628) proved blood circulates around the body pumped by the heart.'], detailedBreakdown: ['Medieval medicine mixed religion, astrology, and Hippocrates/Galen’s Four Humours (blood, phlegm, black bile, yellow bile).', 'Renaissance figures challenged old orthodoxy: Vesalius (1543) corrected human anatomy via dissection, Paré used soothing salve instead of cautery, and Harvey (1628) demonstrated circulation.'], workedExample: 'Evidence Detail: Harvey measured the volume of blood pumped by the heart and proved there was too much for the body to keep creating and consuming it — it had to circulate.', examPitfall: 'Remember that Renaissance discoveries did not immediately cure most patients — everyday treatment still took time to catch up.', key: '1628 Harvey (Blood Circulation)' },
+                    { id: 'h6', unit: 'Health & Medicine', title: 'Germ Theory, Vaccination & NHS', summary: 'Jenner, Pasteur, Koch, Lister, Fleming/Florey/Chain, and the 1948 NHS.', points: ['Pasteur’s Germ Theory (1861) showed microbes cause disease.', 'The NHS launched on 5 July 1948 to provide healthcare free at the point of use.'], detailedBreakdown: ['Before Germ Theory, many believed in "miasma" (bad air) or spontaneous generation; Pasteur proved microbes caused decay and disease, and Koch linked specific germs to specific illnesses.', 'Jenner’s 1796 cowpox vaccination worked before Germ Theory was understood; later, penicillin (Florey & Chain) and the 1948 NHS transformed survival and access.'], workedExample: 'Evidence Detail: Joseph Lister applied carbolic acid dressings and sprays in surgery after reading Pasteur’s work, sharply cutting post-operative infection rates.', examPitfall: 'Distinguish Alexander Fleming (1928 discovery of penicillin) from Howard Florey and Ernst Chain (mass production as a medicine).', key: '1796 Jenner • 1861 Pasteur • 1948 NHS' },
+                    { id: 'h7', unit: 'Germany 1933–1939', title: 'Nazi Control: Propaganda, Terror & Youth', summary: 'Goebbels, mass rallies, SS/Gestapo, concentration camps, and Hitler Youth.', points: ['Propaganda controlled radio, cinema, press, and rallies to build the Führer myth.', 'Terror (SS, Gestapo, courts, camps) deterred opposition alongside propaganda.'], detailedBreakdown: ['Cheap "People’s Receivers" (Volksempfänger) and rallies like Nuremberg staged unity and strength, while censorship silenced critics.', 'Heinrich Himmler’s SS and the Gestapo created a climate of fear, reinforced by informers and concentration camps.'], workedExample: 'Evidence Detail: Membership of the Hitler Youth became compulsory in 1936/1939 to shape boys into soldiers and girls into mothers aligned with Nazi ideals.', examPitfall: 'Do not assume every German was brainwashed — historians note a mix of genuine enthusiasm, conformity, and fear of terror.', key: 'Control = Propaganda + Terror' }
                 ],
                 flashcards: [
                     { id: 'hf1', q: 'Two main Acts of Elizabeth’s 1559 Religious Settlement?', a: 'Act of Supremacy and Act of Uniformity.' },
@@ -761,7 +944,7 @@
                 ],
                 extended: [
                     {
-                        id: 'he1', marks: 8, topic: 'Germany 1929–1939',
+                        id: 'he1', paperRef: 'WJEC GCSE History • Unit 1 Germany • Q5 • Summer 2022', marks: 8, topic: 'Germany 1929–1939',
                         prompt: 'Explain why support for the Nazi Party grew rapidly between 1929 and 1932.',
                         modelAnswer: 'The 1929 Wall Street Crash caused the Great Depression, leading to bank failures, business closures, and around 6 million unemployed by 1932. Many people blamed the Weimar government for economic hardship. The Nazis exploited this crisis with simple slogans ("Work and Bread"), coordinated propaganda, mass rallies, and SA organisation, appealing to anxious middle-class voters, farmers, and the unemployed.',
                         points: [
@@ -771,7 +954,7 @@
                         ]
                     },
                     {
-                        id: 'he2', marks: 8, topic: 'Health & Medicine',
+                        id: 'he2', paperRef: 'WJEC GCSE History • Unit 2 Health & Medicine • Q4 • Summer 2023', marks: 8, topic: 'Health & Medicine',
                         prompt: 'Explain how Germ Theory and antibiotics changed medical treatment over time.',
                         modelAnswer: 'Pasteur’s Germ Theory (1861) proved microbes cause disease, enabling prevention through hygiene, vaccines, and antiseptics. Later, antibiotics like penicillin treated bacterial infections once they had already taken hold inside the body, dramatically lowering death rates from bacterial illnesses.',
                         points: [
@@ -781,13 +964,33 @@
                         ]
                     },
                     {
-                        id: 'he3', marks: 8, topic: 'Elizabethan Age',
+                        id: 'he3', paperRef: 'WJEC GCSE History • Unit 1 Elizabethan Age • Q3 • Summer 2022', marks: 8, topic: 'Elizabethan Age',
                         prompt: 'Explain why Elizabeth I faced threats from Catholics both at home and abroad during her reign.',
                         modelAnswer: 'Many English Catholics and overseas Catholic powers like Spain viewed Elizabeth as illegitimate following Henry VIII’s divorce and marriage to Anne Boleyn, or rejected her Protestant settlement. Catholic plots at home—often centred on Mary Queen of Scots—combined with Spanish rivalry over trade, privateering, and the Netherlands to create serious political and military threats.',
                         points: [
                             'Explains religious/legitimacy motives behind Catholic opposition',
                             'Mentions domestic plots or Mary Queen of Scots',
                             'Mentions foreign rivalry such as Spain / Pope excommunication'
+                        ]
+                    },
+                    {
+                        id: 'he4', paperRef: 'WJEC GCSE History • Unit 1 Germany • Q4 • November 2022', marks: 8, topic: 'Germany 1919–1929',
+                        prompt: 'Explain why the Weimar Republic experienced crises between 1919 and 1923.',
+                        modelAnswer: 'From 1919, the Weimar government faced anger over signing the Treaty of Versailles, including war guilt and reparations, alongside left- and right-wing uprisings. In 1923, French and Belgian occupation of the Ruhr and hyperinflation ruined savings and deepened resentment toward democratic politicians.',
+                        points: [
+                            'Explains Treaty of Versailles grievances or early uprisings',
+                            'Explains the 1923 Ruhr crisis and hyperinflation impact',
+                            'Links crises to instability and public anger'
+                        ]
+                    },
+                    {
+                        id: 'he5', paperRef: 'WJEC GCSE History • Unit 2 Health & Medicine • Q5 • Summer 2024', marks: 10, topic: 'Health & Medicine',
+                        prompt: 'How important was government action compared with individual scientists in improving public health and medicine by 1948? Explain your answer.',
+                        modelAnswer: 'Individual scientists like Jenner, Pasteur, Koch, Lister, and Florey/Chain made breakthroughs in understanding germs, vaccination, antiseptics, and antibiotics. However, wide public health gains also depended on government action—such as Public Health Acts (clean water and sanitation) and Aneurin Bevan’s 1948 NHS providing universal care free at the point of use. Both worked together: scientific breakthroughs needed public funding and delivery to reach millions.',
+                        points: [
+                            'Explains key contributions of individual scientists',
+                            'Explains key role of government legislation or the 1948 NHS',
+                            'Weighs relative importance and reaches a reasoned judgement'
                         ]
                     }
                 ]
@@ -796,13 +999,13 @@
                 id: 'cs', name: 'Computer Science', board: 'OCR', emoji: '💻',
                 color: 'from-cyan-600 to-blue-600',
                 topics: [
-                    { id: 'c1', unit: 'J277 Paper 1', title: '1.1 Systems Architecture & CPU', summary: 'Von Neumann architecture, Fetch-Decode-Execute cycle, registers, and CPU performance factors.', points: ['Registers: PC, MAR, MDR, CIR, ACC.', 'Performance factors: clock speed, cache size, number of cores.'], key: 'FDE: Fetch → Decode → Execute' },
-                    { id: 'c2', unit: 'J277 Paper 1', title: '1.2 Memory, Storage & Data Representation', summary: 'RAM, ROM, virtual memory, HDD/SSD/optical, binary/hex, and sound/image files.', points: ['RAM is volatile; ROM is non-volatile; virtual memory spills onto secondary storage.', 'Sound size (bits) = sample rate × bit depth × duration (seconds).'], key: 'Sound = Sample Rate × Depth × Time' },
-                    { id: 'c3', unit: 'J277 Paper 1', title: '1.3–1.4 Networks, Protocols & Security', summary: 'LAN/WAN, DNS, TCP/IP, malware, social engineering, and network defences.', points: ['DNS translates domain names into IP addresses.', 'Defences include firewalls, encryption, anti-malware, and strong authentication.'], key: 'DNS: Domain Name → IP Address' },
-                    { id: 'c4', unit: 'J277 Paper 1', title: '1.5–1.6 Systems Software & Legislation', summary: 'OS tasks, utility software, lossy vs lossless compression, and key computing laws.', points: ['Lossy compression permanently removes data; lossless preserves all data.', 'Legislation: Data Protection Act 2018, Computer Misuse Act, Copyright Designs and Patents Act.'], key: 'Lossy = Smaller, irreversible  |  Lossless = Reversible' },
-                    { id: 'c5', unit: 'J277 Paper 2', title: '2.1–2.2 Computational Thinking & Algorithms', summary: 'Abstraction, decomposition, trace tables, Linear/Binary search, and sorting algorithms.', points: ['Binary search requires a sorted list and halves the search space each step.', 'Selection (IF/ELIF/ELSE) and iteration (FOR/WHILE) control program flow.'], key: 'Binary Search requires a SORTED list' },
-                    { id: 'c6', unit: 'J277 Paper 2', title: '2.3–2.5 Defensive Design, SQL & Boolean Logic', summary: 'Validation, testing, SQL queries, logic gates (AND, OR, NOT), truth tables, and IDEs.', points: ['SQL uses SELECT, FROM, WHERE to query database tables.', 'Truth tables list every binary input combination for logic expressions.'], key: 'SQL: SELECT … FROM … WHERE …' },
-                    { id: 'c7', unit: 'J277 Paper 2', title: '2.2 Sorting Algorithms & File Handling', summary: 'Bubble sort, Merge sort, Insertion sort, arrays/lists, and reading/writing text files.', points: ['Bubble sort compares adjacent pairs and swaps if out of order; Merge sort splits and merges sorted sublists.', 'Arrays/lists store multiple items under one identifier using zero-based indexing.'], key: 'Merge Sort: Split → Sort → Merge' }
+                    { id: 'c1', unit: 'J277 Paper 1', title: '1.1 Systems Architecture & CPU', summary: 'Von Neumann architecture, Fetch-Decode-Execute cycle, registers, and CPU performance factors.', points: ['Registers: PC, MAR, MDR, CIR, ACC.', 'Performance factors: clock speed, cache size, number of cores.'], detailedBreakdown: ['Fetch gets next instruction from RAM using PC/MAR/MDR; Decode interprets it in CIR; Execute runs it using ALU/Accumulator.', 'More cores help parallel tasks, larger cache speeds up frequent data access, and higher clock speed executes more cycles per second (watch thermal limits).'], workedExample: 'Worked Example: A quad-core CPU can run up to 4 threads simultaneously if software is multithreaded, though single-threaded tasks rely mainly on clock speed and IPC.', examPitfall: 'Do not say "more cores always doubles speed" — mention software support for parallel processing.', key: 'FDE: Fetch → Decode → Execute' },
+                    { id: 'c2', unit: 'J277 Paper 1', title: '1.2 Memory, Storage & Data Representation', summary: 'RAM, ROM, virtual memory, HDD/SSD/optical, binary/hex, and sound/image files.', points: ['RAM is volatile; ROM is non-volatile; virtual memory spills onto secondary storage.', 'Sound size (bits) = sample rate × bit depth × duration (seconds).'], detailedBreakdown: ['Optical storage uses pits/lands read by laser; magnetic uses platters/read-write heads; solid-state uses NAND flash gates.', 'Images use colour depth (bits per pixel) × width × height; higher sampling/resolution improves quality but increases file size.'], workedExample: 'Worked Example: 8-bit binary 00101100 = 32 + 8 + 4 = 44 in denary, and 2C in hexadecimal.', examPitfall: 'Always convert bits to bytes (÷ 8) when file size is requested in bytes/KB/MB.', key: 'Sound = Sample Rate × Depth × Time' },
+                    { id: 'c3', unit: 'J277 Paper 1', title: '1.3–1.4 Networks, Protocols & Security', summary: 'LAN/WAN, DNS, TCP/IP, malware, social engineering, and network defences.', points: ['DNS translates domain names into IP addresses.', 'Defences include firewalls, encryption, anti-malware, and strong authentication.'], detailedBreakdown: ['LAN covers a small geographical site with owned hardware; WAN spans wider areas using external telecoms/infrastructure (such as the internet).', 'Layered protocols (TCP/IP, HTTP/HTTPS, FTP, POP/IMAP/SMTP) separate packet routing, reliable delivery, web traffic, and email.'], workedExample: 'Worked Example: When you type akuja.uk, DNS resolves the domain name to its IP address so TCP/IP can route packets to the server.', examPitfall: 'DNS translates domain names to IP addresses — do not confuse it with DHCP (assigning IP addresses) or MAC addressing.', key: 'DNS: Domain Name → IP Address' },
+                    { id: 'c4', unit: 'J277 Paper 1', title: '1.5–1.6 Systems Software & Legislation', summary: 'OS tasks, utility software, lossy vs lossless compression, and key computing laws.', points: ['Lossy compression permanently removes data; lossless preserves all data.', 'Legislation: Data Protection Act 2018, Computer Misuse Act, Copyright Designs and Patents Act.'], detailedBreakdown: ['Operating systems manage memory, multitasking, user interface, peripheral drivers, and file/user permissions; utilities include encryption, compression, and defragmentation.', 'Open-source software allows inspecting/modifying code (with community support); proprietary software is closed-source with vendor support and licensing.'], workedExample: 'Worked Example: Use lossless compression for source code or legal documents where losing a single character breaks functionality or meaning.', examPitfall: 'State the exact law name clearly in exam answers (e.g. Data Protection Act 2018 or Computer Misuse Act).', key: 'Lossy = Smaller, irreversible  |  Lossless = Reversible' },
+                    { id: 'c5', unit: 'J277 Paper 2', title: '2.1–2.2 Computational Thinking & Algorithms', summary: 'Abstraction, decomposition, trace tables, Linear/Binary search, and sorting algorithms.', points: ['Binary search requires a sorted list and halves the search space each step.', 'Selection (IF/ELIF/ELSE) and iteration (FOR/WHILE) control program flow.'], detailedBreakdown: ['Decomposition breaks a complex problem into smaller sub-problems; abstraction hides irrelevant details to focus on essential features.', 'Trace tables track variable values and outputs line by line to spot logic errors.'], workedExample: 'Worked Example: In a 128-item sorted list, binary search halves the remaining items each check: 128 → 64 → 32 → 16 → 8 → 4 → 2 → 1 (at most 7 comparisons).', examPitfall: 'Always state that binary search requires a sorted list before comparing its speed to linear search.', key: 'Binary Search requires a SORTED list' },
+                    { id: 'c6', unit: 'J277 Paper 2', title: '2.3–2.5 Defensive Design, SQL & Boolean Logic', summary: 'Validation, testing, SQL queries, logic gates (AND, OR, NOT), truth tables, and IDEs.', points: ['SQL uses SELECT, FROM, WHERE to query database tables.', 'Truth tables list every binary input combination for logic expressions.'], detailedBreakdown: ['Iterative testing fixes bugs during development; final testing checks all requirements at the end using normal, boundary, and erroneous test data.', 'Boolean operators: AND (both 1), OR (at least one 1), NOT (inverts 1 ↔ 0).'], workedExample: 'Worked Example: SELECT Name FROM Students WHERE Score >= 80 ORDER BY Score DESC; returns top scorers in descending order.', examPitfall: 'In SQL questions, match exact field/table names given in the scenario and use =, !=, >, < cleanly.', key: 'SQL: SELECT … FROM … WHERE …' },
+                    { id: 'c7', unit: 'J277 Paper 2', title: '2.2 Sorting Algorithms & File Handling', summary: 'Bubble sort, Merge sort, Insertion sort, arrays/lists, and reading/writing text files.', points: ['Bubble sort compares adjacent pairs and swaps if out of order; Merge sort splits and merges sorted sublists.', 'Arrays/lists store multiple items under one identifier using zero-based indexing.'], detailedBreakdown: ['Bubble sort is simple to code and good for nearly sorted data but slow on large lists; Merge sort is much faster on large lists but uses more memory.', 'Text file operations typically open a file, read/write lines, and close it to prevent data loss or locks.'], workedExample: 'Worked Example: In a 0-indexed list arr = ["A", "B", "C"], arr[0] is "A" and arr[2] is "C".', examPitfall: 'Watch off-by-one errors when looping through lists of length n (indices 0 to n − 1).', key: 'Merge Sort: Split → Sort → Merge' }
                 ],
                 flashcards: [
                     { id: 'cf1', q: 'What does the Program Counter (PC) store?', a: 'The memory address of the next instruction to be fetched.' },
@@ -838,7 +1041,7 @@
                 ],
                 extended: [
                     {
-                        id: 'ce1', marks: 6, topic: 'Networks & Security',
+                        id: 'ce1', paperRef: 'OCR GCSE Computer Science • J277/01 • Q6 • June 2022', marks: 6, topic: 'Networks & Security',
                         prompt: 'A school portal stores student accounts. Explain two security risks and two appropriate defences.',
                         modelAnswer: 'Risks include phishing attacks targeting users and brute-force guessing of weak passwords. Defences include enforcing strong passwords with account lockouts/MFA to counter brute-force guessing, and using HTTPS/TLS encryption plus staff/student security awareness to protect data in transit and reduce phishing success.',
                         points: [
@@ -848,7 +1051,7 @@
                         ]
                     },
                     {
-                        id: 'ce2', marks: 6, topic: 'Algorithms',
+                        id: 'ce2', paperRef: 'OCR GCSE Computer Science • J277/02 • Q5 • June 2023', marks: 6, topic: 'Algorithms',
                         prompt: 'Compare Linear Search and Binary Search on a sorted list of 500 numbers.',
                         modelAnswer: 'Linear search checks elements one by one from the start, taking up to 500 comparisons in the worst case. Binary search checks the middle item and discards half the remaining list each step, taking at most ~9 comparisons (since 2⁹ = 512), making binary search much faster on large sorted lists.',
                         points: [
@@ -858,13 +1061,33 @@
                         ]
                     },
                     {
-                        id: 'ce3', marks: 6, topic: 'CPU & Storage',
+                        id: 'ce3', paperRef: 'OCR GCSE Computer Science • J277/01 • Q4 • November 2022', marks: 6, topic: 'CPU & Storage',
                         prompt: 'Explain why a solid-state drive (SSD) is often chosen over a magnetic hard disk drive (HDD) for a portable laptop.',
                         modelAnswer: 'SSDs have no moving mechanical parts, making them more durable against knocks/drops and quieter in use. They also read and write data much faster than spinning HDD platters, allowing faster boot and load times, while typically using less power to help extend battery life.',
                         points: [
                             'Notes lack of moving parts / durability or quietness',
                             'Explains faster read/write speeds',
                             'Links benefits to laptop portability / battery / responsiveness'
+                        ]
+                    },
+                    {
+                        id: 'ce4', paperRef: 'OCR GCSE Computer Science • J277/01 • Q7 • June 2023', marks: 8, topic: 'Ethical, Legal & Cultural Issues',
+                        prompt: 'A fitness app collects users’ location, heart rate, and sleep data. Discuss privacy, security, and legal issues under the Data Protection Act 2018.',
+                        modelAnswer: 'Health and location data is sensitive personal data, so collecting or sharing it without clear consent or strong safeguards creates privacy and breach risks. Under the Data Protection Act 2018, organisations must process personal data lawfully, fairly, and transparently, keep it accurate and secure (e.g. encryption and access controls), and only retain it as long as necessary. Clear privacy controls and data minimisation help build user trust and legal compliance.',
+                        points: [
+                            'Identifies privacy or security risks around personal/health data',
+                            'Refers accurately to Data Protection Act 2018 principles/duties',
+                            'Explains technical or policy safeguards (encryption, consent, minimisation)'
+                        ]
+                    },
+                    {
+                        id: 'ce5', paperRef: 'OCR GCSE Computer Science • J277/02 • Q7 • June 2024', marks: 6, topic: 'Defensive Design & Testing',
+                        prompt: 'Explain how input validation, authentication, and boundary test data improve program reliability and security.',
+                        modelAnswer: 'Input validation checks user entries against rules (such as type, range, or length) before processing to prevent crashes or bad data. Authentication (such as usernames/passwords or MFA) restricts access to authorised users. Boundary test data tests values right on the edge of valid limits (e.g. 0, 1, 100, 101) where off-by-one logic errors often occur.',
+                        points: [
+                            'Explains how input validation prevents invalid data/errors',
+                            'Explains how authentication protects restricted actions/data',
+                            'Explains boundary testing with realistic edge values'
                         ]
                     }
                 ]
@@ -873,13 +1096,13 @@
                 id: 'biology', name: 'Biology', board: 'AQA', emoji: '🧬',
                 color: 'from-green-600 to-emerald-600',
                 topics: [
-                    { id: 'bio1', unit: 'Paper 1', title: '1. Cell Biology, Microscopy & Transport', summary: 'Eukaryotes vs prokaryotes, magnification, mitosis, stem cells, diffusion, osmosis, and active transport.', points: ['Magnification = Image Size ÷ Actual Size.', 'Active transport moves substances against a concentration gradient using energy from respiration.'], key: 'Magnification = Image ÷ Actual' },
-                    { id: 'bio2', unit: 'Paper 1', title: '2. Organisation, Enzymes & Transport Systems', summary: 'Digestive enzymes, bile, heart & blood vessels, and transpiration/translocation in plants.', points: ['Lipases break lipids into glycerol and fatty acids.', 'Bile neutralises stomach acid and emulsifies fats.'], key: 'Lipids → Lipase → Glycerol + Fatty Acids' },
-                    { id: 'bio3', unit: 'Paper 1', title: '3. Infection, Immunity & Medicines', summary: 'Pathogens, white blood cells, vaccination, antibiotics, painkillers, and drug trials.', points: ['Antibiotics kill or inhibit bacteria; they do not treat viruses.', 'Drug trials test toxicity, efficacy, and dosage.'], key: 'Antibiotics = Bacteria only (not viruses)' },
-                    { id: 'bio4', unit: 'Paper 1', title: '4. Bioenergetics (Photosynthesis & Respiration)', summary: 'Photosynthesis equation & limiting factors, aerobic/anaerobic respiration, and metabolism.', points: ['Limiting factors: light intensity, CO₂, temperature, chlorophyll.', 'Anaerobic respiration in muscle cells produces lactic acid.'], key: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂' },
-                    { id: 'bio5', unit: 'Paper 2', title: '5. Homeostasis, Nerves & Hormones', summary: 'Reflex arc, synapses, blood glucose control, menstrual cycle, and contraception.', points: ['Synapses transmit signals via neurotransmitter diffusion across the gap.', 'Insulin lowers blood glucose; glucagon raises it.'], key: 'Reflex: Receptor → Sensory → Relay → Motor → Effector' },
-                    { id: 'bio6', unit: 'Paper 2', title: '6–7. Genetics, Natural Selection & Ecology', summary: 'DNA base pairing, inheritance, natural selection, selective breeding, biomass, and biodiversity.', points: ['DNA bases pair A–T and C–G.', 'Biomass decreases up trophic levels due to waste, movement, and respiration.'], key: 'Natural Selection → Adaptation & Evolution' },
-                    { id: 'bio7', unit: 'Paper 2', title: '7. Ecosystems, Carbon Cycle & Biodiversity', summary: 'Carbon cycling, decomposition rate factors, trophic levels, food security, and maintaining biodiversity.', points: ['Decomposers return carbon to the atmosphere as CO₂ via respiration.', 'Factors affecting decay rate: temperature, moisture, and oxygen availability.'], key: 'Decay needs Warmth + Moisture + Oxygen' }
+                    { id: 'bio1', unit: 'Paper 1', title: '1. Cell Biology, Microscopy & Transport', summary: 'Eukaryotes vs prokaryotes, magnification, mitosis, stem cells, diffusion, osmosis, and active transport.', points: ['Magnification = Image Size ÷ Actual Size.', 'Active transport moves substances against a concentration gradient using energy from respiration.'], detailedBreakdown: ['Eukaryotic cells (plant/animal) have genetic material enclosed in a nucleus; prokaryotic cells (bacteria) have a single circular DNA loop and plasmids.', 'Osmosis is the diffusion of water across a partially permeable membrane from a dilute solution (higher water potential) to a more concentrated solution (lower water potential).'], workedExample: 'Worked Example: Image size = 30 mm (30,000 µm), magnification = ×600 → Actual size = 30,000 ÷ 600 = 50 µm.', examPitfall: 'Convert image size and actual size into the SAME unit before dividing in Magnification = Image ÷ Actual.', key: 'Magnification = Image ÷ Actual' },
+                    { id: 'bio2', unit: 'Paper 1', title: '2. Organisation, Enzymes & Transport Systems', summary: 'Digestive enzymes, bile, heart & blood vessels, and transpiration/translocation in plants.', points: ['Lipases break lipids into glycerol and fatty acids.', 'Bile neutralises stomach acid and emulsifies fats.'], detailedBreakdown: ['Amylase breaks starch into sugars; proteases break proteins into amino acids; lipases break lipids into glycerol and fatty acids.', 'Arteries carry blood away from the heart under high pressure with thick muscular/elastic walls; veins carry blood toward the heart with valves to prevent backflow; capillaries have thin one-cell walls for exchange.'], workedExample: 'Worked Example: Emulsifying fat droplets in the small intestine increases surface area for lipase, speeding up lipid digestion.', examPitfall: 'Bile does NOT digest fat molecules chemically itself — it emulsifies fats to increase surface area for lipase.', key: 'Lipids → Lipase → Glycerol + Fatty Acids' },
+                    { id: 'bio3', unit: 'Paper 1', title: '3. Infection, Immunity & Medicines', summary: 'Pathogens, white blood cells, vaccination, antibiotics, painkillers, and drug trials.', points: ['Antibiotics kill or inhibit bacteria; they do not treat viruses.', 'Drug trials test toxicity, efficacy, and dosage.'], detailedBreakdown: ['Communicable diseases are caused by pathogens (bacteria, viruses, fungi, protists) spread by air, water, or direct contact.', 'Vaccination introduces dead or weakened pathogens/antigens so lymphocytes produce memory cells for rapid secondary antibody response.'], workedExample: 'Worked Example: Preclinical testing uses cells/tissues and live animals, followed by human clinical trials starting with low doses to check safety and side effects.', examPitfall: 'Painkillers relieve symptoms/pain rather than killing pathogens.', key: 'Antibiotics = Bacteria only (not viruses)' },
+                    { id: 'bio4', unit: 'Paper 1', title: '4. Bioenergetics (Photosynthesis & Respiration)', summary: 'Photosynthesis equation & limiting factors, aerobic/anaerobic respiration, and metabolism.', points: ['Limiting factors: light intensity, CO₂, temperature, chlorophyll.', 'Anaerobic respiration in muscle cells produces lactic acid.'], detailedBreakdown: ['Photosynthesis is endothermic (absorbs light energy in chloroplasts): 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.', 'During vigorous exercise, oxygen supply can fall short so muscles respire anaerobically, causing oxygen debt and lactic acid build-up (leading to muscle fatigue).'], workedExample: 'Worked Example: Anaerobic respiration in yeast (fermentation) produces ethanol and carbon dioxide, used in baking and brewing.', examPitfall: 'Respiration happens continuously in ALL living cells (plants and animals), not just at night or in animals.', key: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂' },
+                    { id: 'bio5', unit: 'Paper 2', title: '5. Homeostasis, Nerves & Hormones', summary: 'Reflex arc, synapses, blood glucose control, menstrual cycle, and contraception.', points: ['Synapses transmit signals via neurotransmitter diffusion across the gap.', 'Insulin lowers blood glucose; glucagon raises it.'], detailedBreakdown: ['Homeostasis maintains internal conditions (blood glucose, body temperature, water levels) via nervous and hormonal responses.', 'In the menstrual cycle, FSH matures an egg and stimulates oestrogen; LH triggers ovulation; progesterone maintains the uterus lining.'], workedExample: 'Worked Example: After a carbohydrate-rich meal, blood glucose rises → pancreas releases insulin → glucose moves into cells and excess is converted to glycogen in the liver/muscles.', examPitfall: 'Do not confuse glycogen (stored carbohydrate) with glucagon (hormone that stimulates breakdown of glycogen to glucose).', key: 'Reflex: Receptor → Sensory → Relay → Motor → Effector' },
+                    { id: 'bio6', unit: 'Paper 2', title: '6–7. Genetics, Natural Selection & Ecology', summary: 'DNA base pairing, inheritance, natural selection, selective breeding, biomass, and biodiversity.', points: ['DNA bases pair A–T and C–G.', 'Biomass decreases up trophic levels due to waste, movement, and respiration.'], detailedBreakdown: ['A dominant allele is expressed even if only one copy is present; a recessive allele is expressed only when homozygous (two copies).', 'Natural selection acts on variation in populations; evolution is the gradual change in inherited characteristics over generations.'], workedExample: 'Worked Example: Crossing two heterozygous carriers (Bb × Bb) gives a 3:1 phenotype ratio (BB, Bb, Bb, bb).', examPitfall: 'Organisms do not "choose" to mutate to adapt — mutations are random and natural selection favours advantageous traits.', key: 'Natural Selection → Adaptation & Evolution' },
+                    { id: 'bio7', unit: 'Paper 2', title: '7. Ecosystems, Carbon Cycle & Biodiversity', summary: 'Carbon cycling, decomposition rate factors, trophic levels, food security, and maintaining biodiversity.', points: ['Decomposers return carbon to the atmosphere as CO₂ via respiration.', 'Factors affecting decay rate: temperature, moisture, and oxygen availability.'], detailedBreakdown: ['Plants remove CO₂ via photosynthesis; organisms release CO₂ via respiration; combustion of fossil fuels adds extra CO₂.', 'Biodiversity can be threatened by waste, deforestation, and global warming, and supported by breeding programmes, habitat protection, and recycling.'], workedExample: 'Worked Example: Efficiency of biomass transfer = (Biomass transferred to next level ÷ Biomass available in previous level) × 100%.', examPitfall: 'In carbon cycle questions, state the specific biological/chemical process (photosynthesis, respiration, combustion, decomposition).', key: 'Decay needs Warmth + Moisture + Oxygen' }
                 ],
                 flashcards: [
                     { id: 'biof1', q: 'Magnification formula?', a: 'Image Size ÷ Actual Size' },
@@ -915,7 +1138,7 @@
                 ],
                 extended: [
                     {
-                        id: 'bioe1', marks: 6, topic: 'Vaccination & Immunity',
+                        id: 'bioe1', paperRef: 'AQA GCSE Biology • Paper 1 • Q4 • June 2022', marks: 6, topic: 'Vaccination & Immunity',
                         prompt: 'Explain how vaccination protects an individual and reduces disease spread in a community.',
                         modelAnswer: 'Vaccines introduce dead or inactive pathogens (or antigens) to stimulate white blood cells to produce specific antibodies and memory cells. If exposed to the active pathogen later, memory cells trigger rapid antibody production to prevent illness. High vaccination coverage creates herd immunity, reducing transmission to unvaccinated people.',
                         points: [
@@ -925,7 +1148,7 @@
                         ]
                     },
                     {
-                        id: 'bioe2', marks: 6, topic: 'Natural Selection',
+                        id: 'bioe2', paperRef: 'AQA GCSE Biology • Paper 2 • Q5 • June 2023', marks: 6, topic: 'Natural Selection',
                         prompt: 'Explain how antibiotic-resistant bacteria evolve by natural selection.',
                         modelAnswer: 'Mutations create variation so some bacteria have resistance to an antibiotic. When the antibiotic is used, non-resistant bacteria are killed while resistant ones survive, reproduce, and pass on resistance alleles, increasing the resistant population over time.',
                         points: [
@@ -935,13 +1158,33 @@
                         ]
                     },
                     {
-                        id: 'bioe3', marks: 6, topic: 'Photosynthesis & Limiting Factors',
+                        id: 'bioe3', paperRef: 'AQA GCSE Biology • Paper 1 • Q6 • November 2022', marks: 6, topic: 'Photosynthesis & Limiting Factors',
                         prompt: 'A greenhouse grower increases light intensity, but the rate of photosynthesis levels off. Explain why.',
                         modelAnswer: 'Initially, higher light intensity increases photosynthesis rate because more energy is available for the reaction. Once light is no longer limiting, another factor—such as carbon dioxide concentration or temperature—becomes limiting, so raising light intensity alone cannot increase the rate further.',
                         points: [
                             'Explains initial rise in photosynthesis rate with light intensity',
                             'States that another factor (CO₂ or temperature) becomes limiting',
                             'Explains why the rate plateaus until the limiting factor is raised'
+                        ]
+                    },
+                    {
+                        id: 'bioe4', paperRef: 'AQA GCSE Biology • Paper 1 • Q2 • June 2023', marks: 6, topic: 'Osmosis & Transport',
+                        prompt: 'A student places potato cylinders in sucrose solutions of different concentrations. Explain how water moves into or out of the potato cells.',
+                        modelAnswer: 'Water moves by osmosis across partially permeable cell membranes from a region of higher water potential (more dilute solution) to a region of lower water potential (more concentrated solution). In dilute solutions or pure water, water enters cells by osmosis so mass increases; in concentrated sucrose solutions, water leaves cells by osmosis so mass decreases.',
+                        points: [
+                            'Refers to osmosis across a partially permeable membrane',
+                            'Explains water movement in terms of concentration / water potential',
+                            'Links water gain or loss to mass increase or decrease'
+                        ]
+                    },
+                    {
+                        id: 'bioe5', paperRef: 'AQA GCSE Biology • Paper 2 • Q4 • June 2024', marks: 6, topic: 'Blood Glucose & Homeostasis',
+                        prompt: 'Compare how the body responds to high blood glucose after a meal and low blood glucose during exercise.',
+                        modelAnswer: 'When blood glucose rises after a meal, the pancreas releases insulin, which causes glucose to move from the blood into cells and stimulates the liver and muscles to convert glucose into glycogen. When blood glucose drops during exercise, the pancreas releases glucagon, stimulating the liver to break down glycogen back into glucose and release it into the blood.',
+                        points: [
+                            'Explains insulin lowering blood glucose (uptake + glycogen formation)',
+                            'Explains glucagon raising blood glucose (glycogen breakdown)',
+                            'Contrasts both responses clearly'
                         ]
                     }
                 ]
@@ -950,13 +1193,13 @@
                 id: 'chemistry', name: 'Chemistry', board: 'AQA', emoji: '🧪',
                 color: 'from-fuchsia-600 to-purple-600',
                 topics: [
-                    { id: 'ch1', unit: 'Paper 1', title: '1–2. Atomic Structure, Periodic Table & Bonding', summary: 'Subatomic particles, electronic structure, ionic/covalent/metallic bonding, and giant structures.', points: ['Group 1 forms +1 ions; Group 7 forms −1 ions.', 'Graphite has delocalised electrons and layers that slide over one another.'], key: 'Group 1 → +1  |  Group 7 → −1' },
-                    { id: 'ch2', unit: 'Paper 1', title: '3. Quantitative Chemistry (Moles & Concentration)', summary: 'Relative formula mass (Mr), moles, reacting masses, limiting reactants, and concentration.', points: ['Moles = Mass (g) ÷ Mr.', 'Limiting reactant is used up first and limits product yield.'], key: 'Moles = Mass ÷ Mr' },
-                    { id: 'ch3', unit: 'Paper 1', title: '4–5. Acids, Electrolysis & Energy Changes', summary: 'Reactivity series, acid reactions, electrolysis, exothermic/endothermic, and bond energies.', points: ['OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.', 'Exothermic reactions release energy to surroundings (temperature rises).'], key: 'Acid + Carbonate → Salt + H₂O + CO₂' },
-                    { id: 'ch4', unit: 'Paper 2', title: '6. Rates of Reaction & Reversible Reactions', summary: 'Collision theory, surface area, concentration, pressure, temperature, catalysts, and equilibrium.', points: ['Higher temperature increases collision frequency and energy above activation energy.', 'Catalysts provide an alternative pathway with lower activation energy.'], key: 'Rate = Change ÷ Time' },
-                    { id: 'ch5', unit: 'Paper 2', title: '7–8. Organic Chemistry & Chemical Analysis', summary: 'Alkanes, fractional distillation, cracking, alkenes/bromine water, purity, and chromatography.', points: ['Cracking breaks long alkanes into shorter alkanes and alkenes.', 'Alkenes turn orange bromine water colourless.'], key: 'Alkenes decolourise bromine water' },
-                    { id: 'ch6', unit: 'Paper 2', title: '9–10. Atmosphere & Using Resources', summary: 'Evolution of Earth’s atmosphere, greenhouse gases, potable water, and life cycle assessments.', points: ['Oceans dissolved CO₂ and photosynthetic organisms produced O₂.', 'LCAs evaluate environmental impact across four life stages.'], key: 'CO₂ fell as oceans & plants increased' },
-                    { id: 'ch7', unit: 'Paper 1', title: '4. Electrolysis & Reactivity Series', summary: 'Extraction of metals using carbon or electrolysis, displacement reactions, and half-equations.', points: ['Metals less reactive than carbon can be reduced by carbon; more reactive metals (like aluminium) use electrolysis.', 'At the cathode, positive metal ions gain electrons (reduction).'], key: 'Cathode = Reduction (Gain e⁻)' }
+                    { id: 'ch1', unit: 'Paper 1', title: '1–2. Atomic Structure, Periodic Table & Bonding', summary: 'Subatomic particles, electronic structure, ionic/covalent/metallic bonding, and giant structures.', points: ['Group 1 forms +1 ions; Group 7 forms −1 ions.', 'Graphite has delocalised electrons and layers that slide over one another.'], detailedBreakdown: ['Protons (+1, mass 1) and neutrons (0, mass 1) sit in the nucleus; electrons (−1, negligible mass) orbit in shells.', 'Ionic bonds involve electrostatic attraction between oppositely charged ions; covalent bonds share electron pairs; metallic bonds involve attraction between positive metal ions and delocalised electrons.'], workedExample: 'Worked Example: Chlorine has electronic configuration 2,8,7 and gains 1 electron to form a Cl⁻ ion (2,8,8).', examPitfall: 'Ionic compounds conduct electricity when molten or in aqueous solution (ions free to move), NOT as solids.', key: 'Group 1 → +1  |  Group 7 → −1' },
+                    { id: 'ch2', unit: 'Paper 1', title: '3. Quantitative Chemistry (Moles & Concentration)', summary: 'Relative formula mass (Mr), moles, reacting masses, limiting reactants, and concentration.', points: ['Moles = Mass (g) ÷ Mr.', 'Limiting reactant is used up first and limits product yield.'], detailedBreakdown: ['Conservation of mass means total mass of reactants equals total mass of products in a closed system.', 'Concentration (g/dm³) = Mass of solute (g) ÷ Volume of solution (dm³); divide cm³ by 1,000 to convert to dm³.'], workedExample: 'Worked Example: 250 cm³ = 0.25 dm³. If 5 g of solute dissolves in 0.25 dm³, concentration = 5 ÷ 0.25 = 20 g/dm³.', examPitfall: 'Always convert cm³ to dm³ (÷ 1,000) when calculating concentration in g/dm³ or mol/dm³.', key: 'Moles = Mass ÷ Mr' },
+                    { id: 'ch3', unit: 'Paper 1', title: '4–5. Acids, Electrolysis & Energy Changes', summary: 'Reactivity series, acid reactions, electrolysis, exothermic/endothermic, and bond energies.', points: ['OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.', 'Exothermic reactions release energy to surroundings (temperature rises).'], detailedBreakdown: ['Acid + Metal → Salt + Hydrogen; Acid + Base/Metal Oxide → Salt + Water; Acid + Metal Carbonate → Salt + Water + Carbon Dioxide.', 'In bond energy calculations: Energy change = Sum of bonds broken − Sum of bonds formed (negative = exothermic).'], workedExample: 'Worked Example: Neutralisation H⁺(aq) + OH⁻(aq) → H₂O(l) is exothermic and gives a salt + water.', examPitfall: 'In electrolysis of aqueous solutions, hydrogen is produced at the cathode if the metal is more reactive than hydrogen.', key: 'Acid + Carbonate → Salt + H₂O + CO₂' },
+                    { id: 'ch4', unit: 'Paper 2', title: '6. Rates of Reaction & Reversible Reactions', summary: 'Collision theory, surface area, concentration, pressure, temperature, catalysts, and equilibrium.', points: ['Higher temperature increases collision frequency and energy above activation energy.', 'Catalysts provide an alternative pathway with lower activation energy.'], detailedBreakdown: ['A reaction occurs when reacting particles collide with enough energy (activation energy) in the right orientation.', 'In a closed reversible system at dynamic equilibrium, forward and reverse reaction rates are equal and macro amounts stay constant.'], workedExample: 'Worked Example: Increasing pressure on gas reactants crowds particles closer together, increasing collision frequency per second.', examPitfall: 'Do not say "a catalyst gets used up" — catalysts are chemically unchanged at the end of the reaction.', key: 'Rate = Change ÷ Time' },
+                    { id: 'ch5', unit: 'Paper 2', title: '7–8. Organic Chemistry & Chemical Analysis', summary: 'Alkanes, fractional distillation, cracking, alkenes/bromine water, purity, and chromatography.', points: ['Cracking breaks long alkanes into shorter alkanes and alkenes.', 'Alkenes turn orange bromine water colourless.'], detailedBreakdown: ['Fractional distillation separates crude oil by boiling point in a fractionating column.', 'Rf value = Distance moved by substance ÷ Distance moved by solvent (always less than 1).'], workedExample: 'Worked Example: Cracking C₁₀H₂₂ can form C₆H₁₄ (hexane) + C₄H₈ (butene).', examPitfall: 'Bromine water is orange/brown — state both the initial colour and final colourless result.', key: 'Alkenes decolourise bromine water' },
+                    { id: 'ch6', unit: 'Paper 2', title: '9–10. Atmosphere & Using Resources', summary: 'Evolution of Earth’s atmosphere, greenhouse gases, potable water, and life cycle assessments.', points: ['Oceans dissolved CO₂ and photosynthetic organisms produced O₂.', 'LCAs evaluate environmental impact across four life stages.'], detailedBreakdown: ['Early Earth’s atmosphere had high CO₂ (volcanic activity) and little free oxygen; oceans absorbed CO₂ and algae/plants photosynthesised.', 'Four LCA stages: extracting/processing raw materials, manufacturing/packaging, use/operation, and disposal/recycling.'], workedExample: 'Worked Example: Desalination by distillation or reverse osmosis produces potable water from seawater but requires high energy input.', examPitfall: 'Distillation makes pure water, whereas potable water only needs to be safe to drink.', key: 'CO₂ fell as oceans & plants increased' },
+                    { id: 'ch7', unit: 'Paper 1', title: '4. Electrolysis & Reactivity Series', summary: 'Extraction of metals using carbon or electrolysis, displacement reactions, and half-equations.', points: ['Metals less reactive than carbon can be reduced by carbon; more reactive metals (like aluminium) use electrolysis.', 'At the cathode, positive metal ions gain electrons (reduction).'], detailedBreakdown: ['A more reactive metal displaces a less reactive metal from its compound.', 'In aluminium oxide electrolysis, cryolite lowers melting point to save energy, and carbon anodes burn away as CO₂ as oxygen is formed.'], workedExample: 'Worked Example: At the cathode: Al³⁺ + 3e⁻ → Al (reduction).', examPitfall: 'Remember carbon anodes wear away in aluminium electrolysis because hot oxygen reacts with carbon to form CO₂.', key: 'Cathode = Reduction (Gain e⁻)' }
                 ],
                 flashcards: [
                     { id: 'chf1', q: 'Moles formula?', a: 'Moles = Mass (g) ÷ Relative Formula Mass (Mr)' },
@@ -992,7 +1235,7 @@
                 ],
                 extended: [
                     {
-                        id: 'che1', marks: 6, topic: 'Rates & Collision Theory',
+                        id: 'che1', paperRef: 'AQA GCSE Chemistry • Paper 2 • Q3 • June 2022', marks: 6, topic: 'Rates & Collision Theory',
                         prompt: 'Explain why powdered calcium carbonate reacts faster with acid than large lumps of equal mass.',
                         modelAnswer: 'Powder has a greater surface area to volume ratio than large lumps, exposing more calcium carbonate particles to acid particles. This increases the frequency of collisions (and successful collisions), increasing the rate of reaction.',
                         points: [
@@ -1002,7 +1245,7 @@
                         ]
                     },
                     {
-                        id: 'che2', marks: 6, topic: 'Bonding & Melting Points',
+                        id: 'che2', paperRef: 'AQA GCSE Chemistry • Paper 1 • Q2 • June 2023', marks: 6, topic: 'Bonding & Melting Points',
                         prompt: 'Compare the melting points of giant ionic lattices and simple covalent molecules.',
                         modelAnswer: 'Giant ionic lattices have strong electrostatic forces of attraction between oppositely charged ions throughout the lattice, requiring lots of energy to overcome (high melting points). Simple covalent molecules have weak intermolecular forces between molecules, requiring little energy to separate (low melting points).',
                         points: [
@@ -1012,13 +1255,33 @@
                         ]
                     },
                     {
-                        id: 'che3', marks: 6, topic: 'Atmosphere & Climate',
+                        id: 'che3', paperRef: 'AQA GCSE Chemistry • Paper 2 • Q7 • November 2022', marks: 6, topic: 'Atmosphere & Climate',
                         prompt: 'Explain how human activities have affected greenhouse gas levels and why scientists link this to climate change.',
                         modelAnswer: 'Burning fossil fuels and deforestation release extra carbon dioxide, while agriculture and waste increase methane. Most peer-reviewed climate data shows rising greenhouse gas levels correlate with rising global average temperatures, increasing risks of extreme weather, ice melt, and sea-level rise.',
                         points: [
                             'Identifies human sources of CO₂ and/or methane (e.g. fossil fuels, deforestation, farming)',
                             'Explains the greenhouse effect trapping outgoing infrared/thermal radiation',
                             'Links higher concentrations to global warming and climate impacts'
+                        ]
+                    },
+                    {
+                        id: 'che4', paperRef: 'AQA GCSE Chemistry • Paper 1 • Q5 • June 2023', marks: 6, topic: 'Electrolysis of Aluminium Oxide',
+                        prompt: 'Explain why aluminium oxide is mixed with cryolite during electrolysis and why the positive carbon electrodes need replacing.',
+                        modelAnswer: 'Aluminium oxide has a very high melting point, so dissolving it in cryolite lowers the operating temperature, saving large amounts of thermal energy and cost. At the positive anodes, oxide ions lose electrons to form oxygen gas; at high temperatures, oxygen reacts with the carbon anodes to form carbon dioxide, wearing them away.',
+                        points: [
+                            'Explains cryolite lowering melting point / saving energy',
+                            'Explains oxygen forming at the positive electrode (anode)',
+                            'Explains reaction of oxygen with carbon forming CO₂'
+                        ]
+                    },
+                    {
+                        id: 'che5', paperRef: 'AQA GCSE Chemistry • Paper 2 • Q5 • June 2024', marks: 6, topic: 'Cracking & Hydrocarbons',
+                        prompt: 'Explain why long-chain hydrocarbons from fractional distillation are cracked, and describe how to test the alkene product.',
+                        modelAnswer: 'Long-chain alkanes are less useful as fuels because they do not ignite easily and are viscous, whereas shorter alkanes are in high demand as fuels and alkenes are useful feedstocks for making polymers. Adding orange bromine water to an alkene turns it colourless because the C=C double bond reacts with bromine.',
+                        points: [
+                            'Explains why shorter hydrocarbons are more useful/in higher demand',
+                            'States that cracking produces shorter alkanes and alkenes',
+                            'Describes bromine water turning from orange to colourless for alkenes'
                         ]
                     }
                 ]
@@ -1027,13 +1290,13 @@
                 id: 'physics', name: 'Physics', board: 'AQA', emoji: '⚡',
                 color: 'from-rose-600 to-orange-500',
                 topics: [
-                    { id: 'p1', unit: 'Paper 1', title: '1. Energy Stores, Power & Efficiency', summary: 'KE, GPE, specific heat capacity, power, and efficiency calculations.', points: ['Ek = ½mv²; Ep = mgh; ΔE = mcΔθ.', 'Power P = E ÷ t; Efficiency = Useful Output ÷ Total Input.'], key: 'Ek = ½mv²  |  Ep = mgh  |  P = E/t' },
-                    { id: 'p2', unit: 'Paper 1', title: '2. Electricity, Circuits & National Grid', summary: 'Charge, Ohm’s law, series/parallel, electrical power, and transformers.', points: ['Q = It; V = IR; P = VI = I²R.', 'Step-up transformers increase voltage and reduce current to cut heat loss in cables.'], key: 'V = I × R  |  P = I²R' },
-                    { id: 'p3', unit: 'Paper 1', title: '3–4. Density, Latent Heat & Radioactivity', summary: 'Density, changes of state & latent heat, alpha/beta/gamma, and half-life.', points: ['Density ρ = m ÷ V; Latent heat E = mL.', 'Half-life is the time for unstable nuclei or count rate to halve.'], key: 'ρ = m ÷ V  |  E = mL' },
-                    { id: 'p4', unit: 'Paper 2', title: '5. Forces, Motion, Momentum & Hooke’s Law', summary: 'Resultant force, Newton’s second law, stopping distance, momentum, and springs.', points: ['F = ma; Momentum p = mv.', 'Hooke’s law: F = ke (within limit of proportionality).'], key: 'F = m × a  |  p = mv' },
-                    { id: 'p5', unit: 'Paper 2', title: '6. Waves, Refraction & EM Spectrum', summary: 'Wave equation, transverse vs longitudinal, refraction, and electromagnetic waves.', points: ['Wave speed v = f × λ.', 'Waves refract when changing speed at a boundary at an angle.'], key: 'v = f × λ' },
-                    { id: 'p6', unit: 'Paper 2', title: '7. Magnetism & Electromagnetism', summary: 'Magnetic fields, solenoids, motor effect (F = BIl), and electromagnetic induction.', points: ['Force on conductor F = B × I × l.', 'Changing magnetic field induces a potential difference.'], key: 'F = B × I × l' },
-                    { id: 'p7', unit: 'Paper 2', title: '5. Newton’s Laws & Terminal Velocity', summary: 'Inertia, resultant force, terminal velocity in fluids, and conservation of momentum.', points: ['When weight = air resistance (drag), resultant force is zero and speed stays constant (terminal velocity).', 'In a closed system with no external forces, total momentum before = total momentum after.'], key: 'Resultant Force = 0 → Constant Velocity' }
+                    { id: 'p1', unit: 'Paper 1', title: '1. Energy Stores, Power & Efficiency', summary: 'KE, GPE, specific heat capacity, power, and efficiency calculations.', points: ['Ek = ½mv²; Ep = mgh; ΔE = mcΔθ.', 'Power P = E ÷ t; Efficiency = Useful Output ÷ Total Input.'], detailedBreakdown: ['Energy cannot be created or destroyed (conservation of energy), only transferred between stores (kinetic, gravitational potential, thermal, chemical, elastic potential, nuclear).', 'Specific heat capacity (c) is the energy needed to raise the temperature of 1 kg of a substance by 1 °C.'], workedExample: 'Worked Example: 1.5 kg object at height 4 m (g = 9.8 or 10 N/kg): at g = 10 N/kg, Ep = 1.5 × 10 × 4 = 60 J.', examPitfall: 'In Ek = ½mv², remember to SQUARE the velocity v BEFORE multiplying by ½ and mass m.', key: 'Ek = ½mv²  |  Ep = mgh  |  P = E/t' },
+                    { id: 'p2', unit: 'Paper 1', title: '2. Electricity, Circuits & National Grid', summary: 'Charge, Ohm’s law, series/parallel, electrical power, and transformers.', points: ['Q = It; V = IR; P = VI = I²R.', 'Step-up transformers increase voltage and reduce current to cut heat loss in cables.'], detailedBreakdown: ['In a series circuit, current is the same everywhere and potential difference splits across components; in a parallel circuit, potential difference is the same across each branch and currents add.', 'Filament lamps and diodes are non-ohmic: lamp resistance rises with temperature; diodes let current flow in one direction only.'], workedExample: 'Worked Example: P = I²R: if current doubles through a fixed resistor, heating power increases by 2² = 4 times.', examPitfall: 'Convert time from minutes/hours into seconds before using Q = I × t or E = P × t.', key: 'V = I × R  |  P = I²R' },
+                    { id: 'p3', unit: 'Paper 1', title: '3–4. Density, Latent Heat & Radioactivity', summary: 'Density, changes of state & latent heat, alpha/beta/gamma, and half-life.', points: ['Density ρ = m ÷ V; Latent heat E = mL.', 'Half-life is the time for unstable nuclei or count rate to halve.'], detailedBreakdown: ['Alpha (helium nucleus): strongly ionising, weakly penetrating (stopped by paper/few cm of air); Beta (fast electron): moderately ionising/penetrating (stopped by ~mm aluminium); Gamma (EM wave): weakly ionising, strongly penetrating (reduced by thick lead/concrete).', 'Background radiation comes from natural (radon, cosmic rays, rocks) and artificial sources.'], workedExample: 'Worked Example: Half-life = 2 hours; initial count = 400. After 4 hours (2 half-lives): 400 → 200 → 100.', examPitfall: 'Subtract background radiation count before calculating radioactive decay half-lives.', key: 'ρ = m ÷ V  |  E = mL' },
+                    { id: 'p4', unit: 'Paper 2', title: '5. Forces, Motion, Momentum & Hooke’s Law', summary: 'Resultant force, Newton’s second law, stopping distance, momentum, and springs.', points: ['F = ma; Momentum p = mv.', 'Hooke’s law: F = ke (within limit of proportionality).'], detailedBreakdown: ['Stopping distance = Thinking distance + Braking distance.', 'Conservation of momentum: total momentum before collision = total momentum after (no external forces).'], workedExample: 'Worked Example: Spring k = 120 N/m stretches by 0.05 m → F = 120 × 0.05 = 6 N.', examPitfall: 'Convert extension e from cm to metres (÷ 100) before using F = k × e.', key: 'F = m × a  |  p = mv' },
+                    { id: 'p5', unit: 'Paper 2', title: '6. Waves, Refraction & EM Spectrum', summary: 'Wave equation, transverse vs longitudinal, refraction, and electromagnetic waves.', points: ['Wave speed v = f × λ.', 'Waves refract when changing speed at a boundary at an angle.'], detailedBreakdown: ['When light slows down entering glass from air at an angle, it bends TOWARDS the normal; when speeding up into air, it bends AWAY from the normal.', 'EM spectrum order (increasing frequency/energy): Radio, Microwave, Infrared, Visible, Ultraviolet, X-ray, Gamma.'], workedExample: 'Worked Example: Wave frequency = 250 Hz, wavelength = 1.2 m → v = 250 × 1.2 = 300 m/s.', examPitfall: 'Frequency does NOT change when a wave refracts — wavelength and wave speed change.', key: 'v = f × λ' },
+                    { id: 'p6', unit: 'Paper 2', title: '7. Magnetism & Electromagnetism', summary: 'Magnetic fields, solenoids, motor effect (F = BIl), and electromagnetic induction.', points: ['Force on conductor F = B × I × l.', 'Changing magnetic field induces a potential difference.'], detailedBreakdown: ['A current-carrying wire in a magnetic field experiences a force unless parallel to the field lines.', 'In a transformer, Vp / Vs = Np / Ns (for 100% efficiency, IpVp = IsVs).'], workedExample: 'Worked Example: B = 0.4 T, I = 5 A, length l = 0.25 m → F = 0.4 × 5 × 0.25 = 0.5 N.', examPitfall: 'Convert wire length from cm to metres before calculating F = B × I × l.', key: 'F = B × I × l' },
+                    { id: 'p7', unit: 'Paper 2', title: '5. Newton’s Laws & Terminal Velocity', summary: 'Inertia, resultant force, terminal velocity in fluids, and conservation of momentum.', points: ['When weight = air resistance (drag), resultant force is zero and speed stays constant (terminal velocity).', 'In a closed system with no external forces, total momentum before = total momentum after.'], detailedBreakdown: ['Newton’s First Law: zero resultant force keeps stationary objects still and moving objects at constant velocity.', 'Newton’s Third Law: when object A exerts a force on B, B exerts an equal and opposite force on A on DIFFERENT objects.'], workedExample: 'Worked Example: A 70 kg person has weight W = mg ≈ 70 × 9.8 = 686 N (or 700 N with g = 10 N/kg).', examPitfall: 'Newton’s Third Law pairs act on TWO different objects so they do not cancel each other out.', key: 'Resultant Force = 0 → Constant Velocity' }
                 ],
                 flashcards: [
                     { id: 'pf1', q: 'Kinetic Energy equation?', a: 'Ek = ½mv²' },
@@ -1069,7 +1332,7 @@
                 ],
                 extended: [
                     {
-                        id: 'pe1', marks: 6, topic: 'Stopping Distance',
+                        id: 'pe1', paperRef: 'AQA GCSE Physics • Paper 2 • Q3 • June 2022', marks: 6, topic: 'Stopping Distance',
                         prompt: 'Distinguish between thinking distance and braking distance and state two factors affecting each.',
                         modelAnswer: 'Thinking distance is distance travelled during reaction time before braking (affected by speed, tiredness, alcohol/drugs, distractions). Braking distance is distance travelled while braking until stopping (affected by speed, wet/icy roads, worn tyres, worn brakes).',
                         points: [
@@ -1079,7 +1342,7 @@
                         ]
                     },
                     {
-                        id: 'pe2', marks: 6, topic: 'National Grid',
+                        id: 'pe2', paperRef: 'AQA GCSE Physics • Paper 1 • Q5 • June 2023', marks: 6, topic: 'National Grid',
                         prompt: 'Explain how transformers help transfer electricity efficiently across the National Grid.',
                         modelAnswer: 'Step-up transformers increase potential difference and lower current for a given power, reducing thermal energy lost in transmission cables (P = I²R). Step-down transformers then reduce potential difference to safer levels for homes.',
                         points: [
@@ -1089,13 +1352,33 @@
                         ]
                     },
                     {
-                        id: 'pe3', marks: 6, topic: 'Terminal Velocity',
+                        id: 'pe3', paperRef: 'AQA GCSE Physics • Paper 2 • Q6 • November 2022', marks: 6, topic: 'Terminal Velocity',
                         prompt: 'Describe and explain how a skydiver reaches terminal velocity after jumping from a plane.',
                         modelAnswer: 'Initially, weight is greater than air resistance, so there is a downward resultant force and the skydiver accelerates downwards. As speed increases, air resistance increases until air resistance equals weight. Resultant force becomes zero and the skydiver falls at a steady terminal velocity.',
                         points: [
                             'States initial downward resultant force / acceleration as weight > drag',
                             'Explains air resistance rising with speed until equal to weight',
                             'States resultant force is zero at terminal velocity / constant speed'
+                        ]
+                    },
+                    {
+                        id: 'pe4', paperRef: 'AQA GCSE Physics • Paper 1 • Q4 • June 2023', marks: 6, topic: 'Specific Heat Capacity & Heating',
+                        prompt: 'Explain why a solid blocks temperature rise during a change of state even while thermal energy is supplied at a steady rate.',
+                        modelAnswer: 'During a change of state (such as melting or boiling), supplied energy is transferred as latent heat rather than increasing the average kinetic energy of particles. Instead, energy goes into breaking intermolecular bonds/forces so particles can move further apart or slide past one another at constant temperature.',
+                        points: [
+                            'States temperature stays constant during change of state',
+                            'Refers to latent heat / breaking bonds rather than raising kinetic energy',
+                            'Explains particle arrangement changing (solid to liquid or liquid to gas)'
+                        ]
+                    },
+                    {
+                        id: 'pe5', paperRef: 'AQA GCSE Physics • Paper 2 • Q7 • June 2024', marks: 6, topic: 'Refraction of Light Waves',
+                        prompt: 'Explain why a ray of light entering a glass block at an angle to the normal bends towards the normal.',
+                        modelAnswer: 'Light travels more slowly in glass than in air. When the wavefront hits the glass boundary at an angle, the side entering the glass slows down first while the other side continues slightly faster for a moment, pivoting the direction of travel towards the normal line.',
+                        points: [
+                            'States that light slows down in glass compared to air',
+                            'Explains how slowing at an angle changes direction',
+                            'Correctly states the ray bends towards the normal'
                         ]
                     }
                 ]
@@ -1112,6 +1395,13 @@
                             'Personification: gives human actions, emotions, or traits to non-human objects/ideas. Example: "The old floorboards groaned under every hurried step."',
                             'Pathetic fallacy: uses weather or environment to reflect or forecast human emotion/atmosphere. Example: "Jagged lightning split the bruised sky just as the argument peaked."'
                         ],
+                        detailedBreakdown: [
+                            'A simile creates a clear bridge between an unfamiliar or abstract feeling and a concrete image.',
+                            'Personification animates setting or objects so the environment feels active, threatening, welcoming, or eerie.',
+                            'Pathetic fallacy aligns external weather/atmosphere with internal tension, grief, relief, or impending trouble.'
+                        ],
+                        workedExample: 'Worked Analysis: "Bruised sky" combines pathetic fallacy and metaphor to suggest heaviness, conflict, and emotional pain.',
+                        examPitfall: 'Do not just spot a simile — explain WHAT specific quality it transfers and WHY that fits the character or mood.',
                         key: 'Simile ("like/as") • Personification (human traits) • Pathetic Fallacy (moody weather)'
                     },
                     {
@@ -1122,6 +1412,13 @@
                             'Anthropomorphism: gives animals human thoughts, speech, or moral personalities (common in fables/stories). Example: "The fox sighed, adjusted his waistcoat, and plotted his next move."',
                             'Hyperbole: deliberate exaggeration to emphasise intensity, urgency, or humour. Example: "I waited for a thousand years before the bus finally rounded the corner."'
                         ],
+                        detailedBreakdown: [
+                            'Zoomorphism gives a predatory, restless, or instinctual edge ("snarled", "prowled", "coiled") to machines, crowds, or emotions.',
+                            'Anthropomorphism treats animals as full characters with inner reasoning, dialogue, or human social traits.',
+                            'Hyperbole stretches scale or time to show frustration, awe, or comic dramatic effect.'
+                        ],
+                        workedExample: 'Worked Analysis: "Anxiety coiled like a viper" uses zoomorphism + simile to convey sudden strike-like tension.',
+                        examPitfall: 'Zoomorphism = animal traits on non-animals; Anthropomorphism = human mind/speech/behaviour on animals.',
                         key: 'Zoomorphism (animal traits) • Anthropomorphism (human mind/speech) • Hyperbole (exaggeration)'
                     },
                     {
@@ -1132,6 +1429,13 @@
                             'Syndeton (polysyndeton): repeats conjunctions ("and" / "or") between items, slowing pace to make a list feel overwhelming, continuous, or rich. Example: "Rain and wind and sleet and bitter cold battered the coast."',
                             'Plosive sounds: bursts of air from consonants like /p/, /b/, /t/, /d/, /k/, /g/ — great for harshness, anger, impact, or suddenness. Example: "The bitter, brutal blast beat against the shutter."'
                         ],
+                        detailedBreakdown: [
+                            'Asyndeton drops conjunctions so clauses collide rapidly without pausing.',
+                            'Syndeton repeats conjunctions so every item feels piled onto the next, building weight or length.',
+                            'Plosive consonants release a sudden burst of air, reinforcing sharp impacts, knocks, arguments, or defiance.'
+                        ],
+                        workedExample: 'Worked Analysis: "Bitter, brutal blast" pairs /b/ plosives with harsh meaning to emphasise force and hostility.',
+                        examPitfall: 'Link sentence structure and sound devices to meaning and effect — never treat terminology as a tick-box exercise.',
                         key: 'Asyndeton (no conjunctions → speed) • Syndeton (extra "and"s → weight) • Plosives (p/b/t/d/k/g → punch)'
                     },
                     {
@@ -1142,6 +1446,12 @@
                             'Use a recurring motif: bring back a small object, sound, or colour at the start, middle, and end to give your writing a deliberate shape.',
                             'Craft sentences on purpose: pair a long, layered multi-clause sentence with a crisp short sentence for punch, and check punctuation (commas, dashes, colons, semi-colons) so every mark earns its place.'
                         ],
+                        detailedBreakdown: [
+                            'Plan a clear arc: opening atmosphere → focused detail → turning point/shift → resonant closing image.',
+                            'Avoid comma splices; use colons for elaboration/lists, dashes for abrupt shifts or asides, and semi-colons to link closely related clauses.'
+                        ],
+                        workedExample: 'Worked Structure: Open on a ticking station clock → zoom to departure boards and footsteps → shift as the platform empties → close on the clock’s steady tick.',
+                        examPitfall: 'Leave 5 minutes at the end to proofread spelling, punctuation, and sentence boundaries.',
                         key: 'Wide → Zoom → Shift → Echo Motif + Varied Sentences'
                     }
                 ],
@@ -1171,7 +1481,7 @@
                 ],
                 extended: [
                     {
-                        id: 'ee1', marks: 6, topic: 'Language Techniques',
+                        id: 'ee1', paperRef: 'Eduqas GCSE English Language • Component 1 Section A • Q3 • Summer 2022', marks: 6, topic: 'Language Techniques',
                         prompt: 'Explain how a writer can use asyndeton and syndeton differently to control pacing and mood in a scene.',
                         modelAnswer: 'Asyndeton leaves out conjunctions between actions or clauses, creating a brisk, breathless, or urgent pace suited to tension, panic, or rapid movement. Syndeton repeats conjunctions like "and", slowing the rhythm so a list feels heavy, continuous, or overwhelming—ideal for exhaustion, endless rain, or sensory overload.',
                         points: [
@@ -1181,7 +1491,7 @@
                         ]
                     },
                     {
-                        id: 'ee2', marks: 6, topic: 'Zoomorphism & Anthropomorphism',
+                        id: 'ee2', paperRef: 'Eduqas GCSE English Language • Component 1 Section A • Q4 • Summer 2023', marks: 6, topic: 'Zoomorphism & Anthropomorphism',
                         prompt: 'Explain the difference between zoomorphism and anthropomorphism, giving an example of each.',
                         modelAnswer: 'Zoomorphism applies animal traits, instincts, or movement to non-animal things or people (e.g. "Hunger gnawed at his stomach like a restless wolf"). Anthropomorphism attributes human thoughts, feelings, speech, or social roles to animals (e.g. "The owl sighed and adjusted his spectacles").',
                         points: [
@@ -1191,13 +1501,33 @@
                         ]
                     },
                     {
-                        id: 'ee3', marks: 8, topic: 'Eduqas Creative Writing',
+                        id: 'ee3', paperRef: 'Eduqas GCSE English Language • Component 1 Section B • Q2 • Summer 2022', marks: 8, topic: 'Eduqas Creative Writing',
                         prompt: 'Outline a strong plan for an Eduqas creative writing piece set in a bustling station or quiet coastal pier, including a motif and a mood shift.',
                         modelAnswer: 'Start with a focused sensory opening (e.g. a single flickering amber bulb or salt-crusted railing) as the motif. Build atmosphere through sight, sound, and plosive or syndeton phrasing. Introduce a subtle shift—such as crowds thinning or storm clouds rolling in—and echo the opening motif at the end to show how the atmosphere has transformed.',
                         points: [
                             'Establishes a focused setting and sensory opening',
                             'Includes a clear motif revisited/echoed for structure',
                             'Includes a shift in atmosphere/focus and varied sentence craft'
+                        ]
+                    },
+                    {
+                        id: 'ee4', paperRef: 'Eduqas GCSE English Language • Component 1 Section A • Q3 • November 2022', marks: 6, topic: 'Pathetic Fallacy & Plosives',
+                        prompt: 'Explain how a writer can combine pathetic fallacy and plosive consonants to build tension in a dramatic moment.',
+                        modelAnswer: 'Pathetic fallacy uses stormy or harsh weather to mirror inner tension or foreboding, while plosive consonants (/p/, /b/, /t/, /d/, /k/, /g/) create abrupt bursts of sound that feel sharp, forceful, or threatening. Together, weather and sound reinforce danger and emotional strain.',
+                        points: [
+                            'Explains how pathetic fallacy reflects mood/tension',
+                            'Explains how plosive consonants create sharp or forceful impact',
+                            'Shows how both devices work together on the reader'
+                        ]
+                    },
+                    {
+                        id: 'ee5', paperRef: 'Eduqas GCSE English Language • Component 2 Section B • Q1 • Summer 2023', marks: 8, topic: 'Transactional Writing & Persuasion',
+                        prompt: 'Write a clear plan for a persuasive speech or article arguing for better study spaces and green areas for young people.',
+                        modelAnswer: 'Open with a direct hook addressing the reader/audience and establishing why calm study and green spaces matter for wellbeing and focus. Develop three structured points—mental wellbeing, academic concentration, and community benefit—using clear examples, hyperbole or rhetorical contrast sparingly, and a memorable closing call to action.',
+                        points: [
+                            'Establishes audience, purpose, and clear viewpoint',
+                            'Plans structured arguments with supporting examples',
+                            'Includes an engaging opening hook and purposeful conclusion'
                         ]
                     }
                 ]
@@ -1274,17 +1604,25 @@
         let currentMode = 'notes';
         let noteUnitFilter = 'ALL';
         let noteSearchQuery = '';
+        let expandedTopicIds = {};
         let quizFilter = 'ALL';
         let fcIdx = 0;
         let fcFlipped = false;
         let qState = { questions: [], index: 0, score: 0, answered: false, finished: false, stretchOnly: false };
+        let extendedTopicFilter = 'ALL';
         let draftPrefs = null;
         let toastTimer = null;
+
+        // Study timer state (seconds)
+        let timerTotalSec = 1500;
+        let timerRemainingSec = 1500;
+        let timerInterval = null;
 
         function getActiveProgress() {
             if (!currentUser) return defaultProgress();
             if (!currentUser.progress) currentUser.progress = defaultProgress();
             if (!currentUser.progress.prefs) currentUser.progress.prefs = defaultPrefs();
+            if (!currentUser.progress.confidence) currentUser.progress.confidence = {};
             return currentUser.progress;
         }
 
@@ -1299,6 +1637,9 @@
             document.body.classList.toggle('text-slate-100', !isLight);
             document.body.classList.toggle('bg-slate-100', isLight);
             document.body.classList.toggle('text-slate-900', isLight);
+
+            const quickIcon = byId('quickThemeIcon');
+            if (quickIcon) quickIcon.textContent = isLight ? '🌙' : '☀️';
 
             const displayName = (currentUser && currentUser.name) ? currentUser.name.trim() : 'Akuja';
             const initials = displayName
@@ -1335,6 +1676,14 @@
 
             const focusNote = byId('dashGradeFocusNote');
             if (focusNote) focusNote.textContent = gp.noteFocus;
+        }
+
+        function quickToggleTheme() {
+            if (!currentUser) loginAsGuest();
+            const p = getActiveProgress();
+            p.prefs.theme = p.prefs.theme === 'light' ? 'dark' : 'light';
+            persistProgress();
+            showToast(p.prefs.theme === 'light' ? 'Light Mode enabled' : 'Dark Mode enabled');
         }
 
         function persistProgress() {
@@ -1616,6 +1965,7 @@
             const localUsers = safeGetStorage(USERS_KEY, {});
             if (localUsers[user.email] && localUsers[user.email].progress) {
                 progress.essays = localUsers[user.email].progress.essays || {};
+                progress.confidence = localUsers[user.email].progress.confidence || {};
                 progress.prefs = { ...defaultPrefs(), ...(localUsers[user.email].progress.prefs || {}) };
             }
             try {
@@ -1714,7 +2064,8 @@
             document.querySelectorAll('.pref-accent-btn').forEach(btn => {
                 const isSel = btn.dataset.prefAccent === draftPrefs.accent;
                 btn.classList.toggle('ring-2', isSel);
-                btn.classList.toggle('ring-white', isSel);
+                btn.classList.toggle('ring-slate-900', isSel && draftPrefs.theme === 'light');
+                btn.classList.toggle('ring-white', isSel && draftPrefs.theme !== 'light');
             });
 
             byId('prefPinnedSubjects').innerHTML = SUBJECTS.map(s => {
@@ -1762,6 +2113,22 @@
             showToast('Reset to defaults (click Save Preferences to apply)');
         }
 
+        function getPrioritySubject() {
+            const p = getActiveProgress();
+            let lowest = SUBJECTS[0];
+            let lowestScore = Infinity;
+            SUBJECTS.forEach(s => {
+                const readPct = (p.topicsRead[s.id] || []).length / s.topics.length;
+                const quizPct = (p.bestQuiz[s.id] !== undefined ? p.bestQuiz[s.id] : 40) / 100;
+                const score = readPct * 0.6 + quizPct * 0.4;
+                if (score < lowestScore) {
+                    lowestScore = score;
+                    lowest = s;
+                }
+            });
+            return lowest;
+        }
+
         function refreshStatsUI() {
             const p = getActiveProgress();
             byId('navXP').textContent = p.xp || 0;
@@ -1772,15 +2139,18 @@
             let totalTopics = 0;
             let readTopics = 0;
             let totalQuizQs = 0;
+            let totalExtendedQs = 0;
             SUBJECTS.forEach(s => {
                 totalTopics += s.topics.length;
                 readTopics += (p.topicsRead[s.id] || []).length;
                 totalQuizQs += s.quiz.length;
+                totalExtendedQs += (s.extended || []).length;
             });
 
             byId('heroSubjectCount').textContent = String(SUBJECTS.length);
             byId('heroTopicCount').textContent = String(totalTopics);
             byId('heroQuizPoolCount').textContent = String(totalQuizQs);
+            byId('heroExtendedCount').textContent = String(totalExtendedQs);
             byId('statReadiness').textContent = (totalTopics ? Math.round((readTopics / totalTopics) * 100) : 0) + '%';
 
             const markedEssays = Object.values(p.essays || {}).filter(e => e && Array.isArray(e.checked) && e.checked.length > 0).length;
@@ -1798,6 +2168,22 @@
                     gapBadge.textContent = `${gp.label}: +${diff}% to ${gp.thresholdPct}% benchmark`;
                     gapBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300';
                 }
+            }
+
+            const goalPill = byId('dailyGoalPill');
+            if (goalPill) {
+                const xpVal = p.xp || 0;
+                const goalTarget = 50;
+                goalPill.textContent = xpVal >= goalTarget
+                    ? `✓ Daily Goal Hit (${xpVal}/${goalTarget} XP)`
+                    : `Daily Goal: ${Math.min(xpVal, goalTarget)}/${goalTarget} XP`;
+            }
+
+            const priority = getPrioritySubject();
+            const focusText = byId('smartFocusText');
+            if (focusText && priority) {
+                const pRead = (p.topicsRead[priority.id] || []).length;
+                focusText.textContent = `Lowest coverage right now: ${priority.emoji} ${priority.name} (${priority.board}) — ${pRead}/${priority.topics.length} sub-topics read. Click any note card inside a subject to expand full worked details.`;
             }
         }
 
@@ -1851,7 +2237,7 @@
                     <div data-open-subject="${s.id}" class="group cursor-pointer rounded-2xl bg-slate-900 border border-slate-800 hover:border-violet-500 ${isCompact ? 'p-4' : 'p-5'} transition-all flex flex-col justify-between shadow-sm hover:shadow-xl">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
-                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-xl">${s.emoji}</div>
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-xl text-white">${s.emoji}</div>
                                 <div class="flex items-center gap-1.5">
                                     ${isPinned ? '<span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[11px] font-bold">★ Pinned</span>' : ''}
                                     <span class="px-2.5 py-1 rounded-lg accent-badge border text-xs font-extrabold uppercase">${s.board}</span>
@@ -1863,7 +2249,7 @@
                         <div class="mt-5 space-y-2">
                             <div class="flex items-center justify-between text-xs font-semibold">
                                 <span class="text-slate-400">${read}/${s.topics.length} sub-topics</span>
-                                <span class="accent-text">${best !== undefined ? `Best Quiz: ${best}%` : `${s.quiz.length} Quiz Qs`}</span>
+                                <span class="accent-text">${best !== undefined ? `Best Quiz: ${best}%` : `${(s.extended || []).length} Exam Essays`}</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                                 <div class="h-full bg-gradient-to-r ${s.color} transition-all" style="width:${pct}%"></div>
@@ -1883,6 +2269,7 @@
             noteUnitFilter = 'ALL';
             noteSearchQuery = '';
             quizFilter = 'ALL';
+            extendedTopicFilter = 'ALL';
             fcIdx = 0;
             fcFlipped = false;
 
@@ -1895,6 +2282,7 @@
             byId('wsBoard').textContent = currentSubject.board;
             applyVisualPrefs(getActiveProgress().prefs);
             updateWorkspacePinButton();
+            updateTimerDisplay();
             setWorkspaceMode('notes');
         }
 
@@ -1905,7 +2293,7 @@
             const isPinned = pinned.includes(currentSubject.id);
             btn.textContent = isPinned ? '★ Pinned' : '☆ Pin Subject';
             btn.className = isPinned
-                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200'
+                ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/20 border border-amber-400/50 text-amber-300'
                 : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-200';
         }
 
@@ -1956,10 +2344,34 @@
             renderNotes();
         }
 
+        function setTopicConfidence(topicId, level) {
+            const p = getActiveProgress();
+            p.confidence = p.confidence || {};
+            p.confidence[topicId] = level;
+            persistProgress();
+            renderNotes();
+            showToast(`Confidence set to ${level}`);
+        }
+
+        function toggleExpandTopic(topicId) {
+            expandedTopicIds[topicId] = !expandedTopicIds[topicId];
+            renderNotes();
+        }
+
+        function setAllTopicsExpanded(expand) {
+            if (!currentSubject) return;
+            currentSubject.topics.forEach(t => {
+                expandedTopicIds[t.id] = expand;
+            });
+            renderNotes();
+            showToast(expand ? 'Expanded all detailed notes' : 'Collapsed all notes to summaries');
+        }
+
         function renderNotes(preserveSearchFocus = false) {
             const p = getActiveProgress();
             const gp = getGradeProfile(p.prefs.targetGrade);
             const readArr = p.topicsRead[currentSubject.id] || [];
+            const confMap = p.confidence || {};
             const showKey = p.prefs.showKey !== false;
             const isCompact = Boolean(p.prefs.compact);
             const units = ['ALL', ...new Set(currentSubject.topics.map(t => t.unit))];
@@ -1970,7 +2382,9 @@
                 const textMatch = !q ||
                     t.title.toLowerCase().includes(q) ||
                     t.summary.toLowerCase().includes(q) ||
-                    t.points.some(pt => pt.toLowerCase().includes(q));
+                    t.points.some(pt => pt.toLowerCase().includes(q)) ||
+                    (t.detailedBreakdown || []).some(d => d.toLowerCase().includes(q)) ||
+                    (t.workedExample || '').toLowerCase().includes(q);
                 return unitMatch && textMatch;
             });
 
@@ -1985,12 +2399,12 @@
                     </div>
                     <div id="eduqasPromptCard" class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
                         <p id="eduqasPromptText" class="text-sm font-bold text-white">Write a descriptive piece about a midnight train platform just before the final departure.</p>
-                        <p id="eduqasChallengeText" class="text-xs text-amber-300 font-semibold">Fun Challenge: Slip in 1 pathetic fallacy, 1 asyndeton list, and 1 crisp short sentence under 6 words.</p>
+                        <p id="eduqasChallengeText" class="text-xs text-amber-400 font-semibold">Fun Challenge: Slip in 1 pathetic fallacy, 1 asyndeton list, and 1 crisp short sentence under 6 words.</p>
                     </div>
                     <textarea id="eduqasLabDraft" rows="3" placeholder="Try a 3-sentence warm-up here..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 accent-ring"></textarea>
                     <div class="flex items-center justify-between gap-2 text-xs">
                         <span id="eduqasWordCount" class="text-slate-400 font-semibold">0 words</span>
-                        <button type="button" id="rewardEduqasLabBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Bank Warm-Up (+15 XP)</button>
+                        <button type="button" id="rewardEduqasLabBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600">Bank Warm-Up (+15 XP)</button>
                     </div>
                 </div>
             ` : '';
@@ -1999,8 +2413,13 @@
                 <div class="mb-4 rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="text-xs text-slate-300">
                         <span class="font-extrabold accent-text">${gp.label} Study Focus:</span> ${gp.noteFocus}
+                        <span class="block sm:inline sm:ml-2 text-slate-400">• Click any card to expand full worked notes &amp; exam tips.</span>
                     </div>
-                    <button type="button" id="noteOpenCustomiseBtn" class="px-3 py-1 rounded-lg text-xs font-bold accent-badge border">Change Target</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="expandAllNotesBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Expand All</button>
+                        <button type="button" id="collapseAllNotesBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Collapse All</button>
+                        <button type="button" id="noteOpenCustomiseBtn" class="px-3 py-1 rounded-lg text-xs font-bold accent-badge border">Change Target</button>
+                    </div>
                 </div>
             `;
 
@@ -2020,21 +2439,74 @@
             const cardsHtml = filtered.length
                 ? filtered.map(t => {
                     const done = readArr.includes(t.id);
+                    const isExpanded = Boolean(expandedTopicIds[t.id]);
+                    const conf = confMap[t.id] || '';
+                    const deepPoints = t.detailedBreakdown || [];
+
                     return `
-                        <div class="rounded-2xl bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-800'} ${isCompact ? 'p-4 space-y-2' : 'p-5 space-y-3'}">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">${t.unit}</span>
+                        <div data-note-card="${t.id}" class="cursor-pointer rounded-2xl bg-slate-900 border ${isExpanded ? 'border-violet-500 ring-1 ring-violet-500/30 md:col-span-2' : (done ? 'border-emerald-500/50' : 'border-slate-800')} hover:border-violet-400 ${isCompact ? 'p-4 space-y-2' : 'p-5 space-y-3'} transition-all">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">${t.unit}</span>
+                                        ${conf ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${conf === 'Confident' ? 'bg-emerald-500/15 text-emerald-300' : (conf === 'Developing' ? 'bg-amber-500/15 text-amber-300' : 'bg-rose-500/15 text-rose-300')}">${conf}</span>` : ''}
+                                    </div>
                                     <h3 class="text-base sm:text-lg font-extrabold text-white">${t.title}</h3>
                                 </div>
-                                <button type="button" data-toggle-read="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-violet-600 hover:text-white'}">
-                                    ${done ? '✓ Read' : 'Mark Read (+25 XP)'}
-                                </button>
+                                <div class="flex items-center gap-2 shrink-0" data-stop-expand="true">
+                                    <button type="button" data-toggle-read="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${done ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-200 hover:bg-violet-600 hover:text-white'}">
+                                        ${done ? '✓ Read' : 'Mark Read (+25 XP)'}
+                                    </button>
+                                    <button type="button" data-expand-topic="${t.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">
+                                        ${isExpanded ? 'Less ▲' : 'Details ▼'}
+                                    </button>
+                                </div>
                             </div>
+
                             <p class="text-xs sm:text-sm text-slate-300">${t.summary}</p>
+
                             <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
                                 ${t.points.map(pt => `<li>${pt}</li>`).join('')}
                             </ul>
+
+                            ${isExpanded ? `
+                                <div class="mt-3 pt-3 border-t border-slate-800 space-y-3 animate-fade" data-stop-expand="true">
+                                    <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+                                        <div class="text-xs font-extrabold uppercase tracking-wider accent-text">Detailed Specification Breakdown</div>
+                                        <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-slate-200">
+                                            ${deepPoints.map(dp => `<li>${dp}</li>`).join('')}
+                                        </ul>
+                                    </div>
+
+                                    ${t.workedExample ? `
+                                        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3.5 text-xs sm:text-sm text-slate-200">
+                                            <span class="font-extrabold text-emerald-400">Worked Example / Evidence:</span> ${t.workedExample}
+                                        </div>
+                                    ` : ''}
+
+                                    ${t.examPitfall ? `
+                                        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 text-xs sm:text-sm text-slate-200">
+                                            <span class="font-extrabold text-amber-400">Examiner Tip &amp; Common Pitfall:</span> ${t.examPitfall}
+                                        </div>
+                                    ` : ''}
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-xs font-bold text-slate-400 mr-1">Confidence:</span>
+                                            ${['Needs Work', 'Developing', 'Confident'].map(lvl => `
+                                                <button type="button" data-conf-topic="${t.id}" data-conf-level="${lvl}" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition-all ${conf === lvl ? 'accent-bg text-white border-transparent' : 'bg-slate-800 border-slate-700 text-slate-300 hover:border-violet-400'}">${lvl}</button>
+                                            `).join('')}
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" data-jump-mode="quiz" class="px-3 py-1 rounded-lg text-xs font-bold accent-badge border">Test in Quiz →</button>
+                                            <button type="button" data-jump-mode="extended" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Exam Essays →</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="text-[11px] font-bold accent-text">Click card to expand full breakdown, worked example &amp; examiner tip ▼</div>
+                            `}
+
                             ${showKey ? `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold accent-text">Key Takeaway: ${t.key}</div>` : ''}
                         </div>
                     `;
@@ -2093,7 +2565,7 @@
                         </div>
                         <div class="flex gap-2">
                             <button type="button" id="fcPracticeBtn" class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-500/25">Need Practice</button>
-                            <button type="button" id="fcGotItBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-bold hover:bg-emerald-400">Got It! (+10 XP)</button>
+                            <button type="button" id="fcGotItBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs sm:text-sm font-bold hover:bg-emerald-600">Got It! (+10 XP)</button>
                         </div>
                         <button type="button" id="fcNextBtn" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold hover:border-slate-600">Next →</button>
                     </div>
@@ -2208,7 +2680,7 @@
                                 ${tp === 'ALL' ? `All (${currentSubject.quiz.length} Q Pool)` : tp}
                             </button>
                         `).join('')}
-                        <button type="button" id="toggleStretchQuizBtn" class="px-3 py-1 rounded-full text-xs font-bold border transition-all ${qState.stretchOnly ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-amber-400'}">
+                        <button type="button" id="toggleStretchQuizBtn" class="px-3 py-1 rounded-full text-xs font-bold border transition-all ${qState.stretchOnly ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-amber-400'}">
                             ${qState.stretchOnly ? '★ Stretch Qs: ON' : '☆ Stretch Qs'}
                         </button>
                     </div>
@@ -2314,41 +2786,63 @@
         }
 
         function renderExtendedWriting() {
-            const essays = currentSubject.extended || [];
+            const allEssays = currentSubject.extended || [];
             const p = getActiveProgress();
             const gp = getGradeProfile(p.prefs.targetGrade);
             const savedMap = p.essays || {};
+            const topics = ['ALL', ...new Set(allEssays.map(e => e.topic))];
+            const essays = extendedTopicFilter === 'ALL'
+                ? allEssays
+                : allEssays.filter(e => e.topic === extendedTopicFilter);
 
             const gradeGuideHtml = `
                 <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
                     <div class="text-xs text-slate-300">
-                        <span class="font-extrabold text-amber-300">${gp.label} Writing Target:</span> ${gp.essayTip}
+                        <span class="font-extrabold text-amber-400">${gp.label} Writing Target:</span> ${gp.essayTip}
+                        <span class="block sm:inline sm:ml-2 text-slate-400">• Showing ${essays.length} of ${allEssays.length} exam-board questions.</span>
                     </div>
                     <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg accent-badge border">${gp.label}</span>
+                </div>
+            `;
+
+            const filterBarHtml = `
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${topics.map((tp, idx) => `
+                        <button type="button" data-ext-topic-idx="${idx}" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all ${extendedTopicFilter === tp ? 'accent-bg text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
+                            ${tp === 'ALL' ? `All Topics (${allEssays.length})` : tp}
+                        </button>
+                    `).join('')}
                 </div>
             `;
 
             byId('workspaceBody').innerHTML = `
                 <div class="space-y-6">
                     ${gradeGuideHtml}
+                    ${filterBarHtml}
                     ${essays.map((ex, idx) => {
                         const rec = savedMap[ex.id] || { draft: '', checked: [] };
                         const checkedArr = Array.isArray(rec.checked) ? rec.checked : [];
+                        const currentDraftText = (rec && typeof rec.draft === 'string') ? rec.draft : '';
+                        const wordCount = currentDraftText.trim() ? currentDraftText.trim().split(/\s+/).length : 0;
                         return `
                             <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
                                 <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <span class="text-xs font-extrabold uppercase tracking-wider accent-text">${ex.topic} • Extended Response</span>
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold accent-badge border">${ex.paperRef || `${currentSubject.board} GCSE • Extended Q`}</span>
+                                            <span class="text-xs font-extrabold uppercase tracking-wider accent-text">${ex.topic}</span>
+                                        </div>
                                         <h3 class="text-lg font-extrabold text-white mt-0.5">${idx + 1}. ${ex.prompt}</h3>
                                     </div>
                                     <span class="px-3 py-1 rounded-lg accent-badge border text-xs font-black">[${ex.marks} marks]</span>
                                 </div>
 
-                                <textarea id="draft-${ex.id}" rows="5" placeholder="Write your extended response here..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 accent-ring"></textarea>
+                                <textarea id="draft-${ex.id}" data-essay-wordcount="${ex.id}" rows="5" placeholder="Write your extended response here..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 accent-ring"></textarea>
 
                                 <div class="flex flex-wrap items-center gap-3">
                                     <button type="button" data-save-draft="${ex.id}" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-all">Save Draft</button>
                                     <button type="button" data-toggle-model="${ex.id}" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold text-white transition-all">Show / Hide Model Answer &amp; Self-Mark</button>
+                                    <span id="wc-${ex.id}" class="text-xs text-slate-400 font-semibold">${wordCount} words</span>
                                     <span class="text-xs text-emerald-400 font-semibold ml-auto">${checkedArr.length}/${ex.points.length} necessary points ticked</span>
                                 </div>
 
@@ -2422,6 +2916,92 @@
             if (box) box.classList.remove('hidden');
         }
 
+        // Focus Timer helpers
+        function updateTimerDisplay() {
+            const disp = byId('timerDisplay');
+            if (!disp) return;
+            const mins = Math.floor(timerRemainingSec / 60);
+            const secs = timerRemainingSec % 60;
+            disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function setTimerPreset(seconds) {
+            stopTimer();
+            timerTotalSec = seconds;
+            timerRemainingSec = seconds;
+            updateTimerDisplay();
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                const active = Number(btn.dataset.timerPreset) === seconds;
+                btn.className = active
+                    ? 'timer-preset px-2.5 py-1 rounded-lg text-xs font-bold accent-bg text-white'
+                    : 'timer-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:text-white';
+            });
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            const btn = byId('timerStartPauseBtn');
+            if (btn) btn.textContent = 'Start';
+        }
+
+        function toggleTimer() {
+            const btn = byId('timerStartPauseBtn');
+            if (timerInterval) {
+                stopTimer();
+                return;
+            }
+            if (btn) btn.textContent = 'Pause';
+            timerInterval = setInterval(() => {
+                if (timerRemainingSec > 0) {
+                    timerRemainingSec--;
+                    updateTimerDisplay();
+                } else {
+                    stopTimer();
+                    const p = getActiveProgress();
+                    p.xp = (p.xp || 0) + 20;
+                    persistProgress();
+                    showToast('Focus session complete! +20 XP');
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerRemainingSec = timerTotalSec;
+            updateTimerDisplay();
+        }
+
+        function copyProgressSummary() {
+            const p = getActiveProgress();
+            let totalTopics = 0;
+            let readTopics = 0;
+            SUBJECTS.forEach(s => {
+                totalTopics += s.topics.length;
+                readTopics += (p.topicsRead[s.id] || []).length;
+            });
+            const pct = totalTopics ? Math.round((readTopics / totalTopics) * 100) : 0;
+            const summaryText = `Akuja GCSE Summary (${currentUser ? currentUser.name : 'Student'}) | Target: ${p.prefs.targetGrade} | XP: ${p.xp || 0} | Sub-topics Read: ${readTopics}/${totalTopics} (${pct}%) | Quizzes: ${p.quizzesCompleted || 0}`;
+
+            let copied = false;
+            try {
+                const helper = document.createElement('textarea');
+                helper.value = summaryText;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.opacity = '0';
+                document.body.appendChild(helper);
+                helper.select();
+                copied = document.execCommand('copy');
+                document.body.removeChild(helper);
+            } catch (e) {
+                copied = false;
+            }
+            showToast(copied ? 'Progress summary copied to clipboard!' : summaryText);
+        }
+
         function showToast(msg) {
             const t = byId('toast');
             if (!t) return;
@@ -2444,11 +3024,24 @@
             safeOn('logoHomeBtn', 'click', goHome);
             safeOn('heroStartBtn', 'click', startRevisingFree);
             safeOn('heroSubjectsBtn', 'click', goDashboard);
+            safeOn('quickThemeToggleBtn', 'click', quickToggleTheme);
             safeOn('openCustomiseBtn', 'click', openCustomiseDrawer);
             safeOn('dashCustomiseQuickBtn', 'click', openCustomiseDrawer);
             safeOn('navDashboardBtn', 'click', goDashboard);
             safeOn('backToSubjectsBtn', 'click', goDashboard);
             safeOn('wsPinBtn', 'click', togglePinCurrentSubject);
+
+            safeOn('focusRecommendedBtn', 'click', () => {
+                const rec = getPrioritySubject();
+                if (rec) openWorkspace(rec.id);
+            });
+            safeOn('exportSummaryBtn', 'click', copyProgressSummary);
+
+            document.querySelectorAll('.timer-preset').forEach(btn => {
+                btn.addEventListener('click', () => setTimerPreset(Number(btn.dataset.timerPreset) || 1500));
+            });
+            safeOn('timerStartPauseBtn', 'click', toggleTimer);
+            safeOn('timerResetBtn', 'click', resetTimer);
 
             safeOn('authActionBtn', 'click', () => {
                 if (currentUser) logoutUser();
@@ -2520,9 +3113,26 @@
 
                 if (e.target.closest('#resetBoardFilterBtn')) { setBoardFilter('ALL'); return; }
                 if (e.target.closest('#noteOpenCustomiseBtn')) { openCustomiseDrawer(); return; }
+                if (e.target.closest('#expandAllNotesBtn')) { setAllTopicsExpanded(true); return; }
+                if (e.target.closest('#collapseAllNotesBtn')) { setAllTopicsExpanded(false); return; }
 
                 const readBtn = e.target.closest('[data-toggle-read]');
                 if (readBtn) { toggleRead(readBtn.dataset.toggleRead); return; }
+
+                const expandBtn = e.target.closest('[data-expand-topic]');
+                if (expandBtn) { toggleExpandTopic(expandBtn.dataset.expandTopic); return; }
+
+                const confBtn = e.target.closest('[data-conf-topic]');
+                if (confBtn) { setTopicConfidence(confBtn.dataset.confTopic, confBtn.dataset.confLevel); return; }
+
+                const jumpBtn = e.target.closest('[data-jump-mode]');
+                if (jumpBtn) { setWorkspaceMode(jumpBtn.dataset.jumpMode); return; }
+
+                const noteCard = e.target.closest('[data-note-card]');
+                if (noteCard && !e.target.closest('[data-stop-expand]')) {
+                    toggleExpandTopic(noteCard.dataset.noteCard);
+                    return;
+                }
 
                 const noteUnitBtn = e.target.closest('[data-note-unit-idx]');
                 if (noteUnitBtn && currentSubject) {
@@ -2546,6 +3156,14 @@
                     const topics = ['ALL', ...new Set(currentSubject.quiz.map(q => q.topic))];
                     const chosenTopic = topics[Number(quizTopicBtn.dataset.quizTopicIdx)] || 'ALL';
                     initQuiz(chosenTopic, qState.stretchOnly);
+                    return;
+                }
+
+                const extTopicBtn = e.target.closest('[data-ext-topic-idx]');
+                if (extTopicBtn && currentSubject) {
+                    const topics = ['ALL', ...new Set((currentSubject.extended || []).map(ex => ex.topic))];
+                    extendedTopicFilter = topics[Number(extTopicBtn.dataset.extTopicIdx)] || 'ALL';
+                    renderExtendedWriting();
                     return;
                 }
 
@@ -2615,6 +3233,13 @@
                     if (wc) {
                         const words = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
                         wc.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+                    }
+                } else if (e.target && e.target.dataset && e.target.dataset.essayWordcount) {
+                    const exId = e.target.dataset.essayWordcount;
+                    const wcEl = byId('wc-' + exId);
+                    if (wcEl) {
+                        const words = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+                        wcEl.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
                     }
                 }
             });
