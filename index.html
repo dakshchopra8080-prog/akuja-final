@@ -229,9 +229,9 @@
                     <div>
                         <label for="prefQuizCount" class="block text-xs font-bold text-slate-300 mb-1">Default Quiz Qs</label>
                         <select id="prefQuizCount" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 accent-ring">
-                            <option value="8">8 Questions</option>
-                            <option value="12">12 Questions</option>
-                            <option value="16">16 Questions</option>
+                            <option value="10">10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
                         </select>
                     </div>
                 </div>
@@ -409,7 +409,7 @@
                 </h1>
 
                 <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
-                    In-depth revision for every GCSE subject — with expandable detailed specification notes, active sub-topic selection, non-repeating quiz banks, flashcards, single-question exam &amp; extended writing, and personalised Light/Dark accounts.
+                    In-depth revision for every GCSE subject — with expandable detailed specification notes, active sub-topic selection, huge non-repeating quiz &amp; flashcard banks, 40 exam questions per sub-topic, and personalised Light/Dark accounts.
                 </p>
 
                 <div class="mt-8 flex flex-wrap items-center gap-4">
@@ -431,12 +431,12 @@
                         <div class="text-xs text-slate-400 mt-0.5">Specification Sub-Topics</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-emerald-400" id="heroExamPoolCount">490</div>
+                        <div class="text-2xl font-black text-emerald-400" id="heroExamPoolCount">1,960</div>
                         <div class="text-xs text-slate-400 mt-0.5">Exam &amp; Extended Qs</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-amber-300">10 / Topic</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Short &amp; Long Questions</div>
+                        <div class="text-2xl font-black text-amber-300">40 / Topic</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Exam Qs Per Sub-Topic</div>
                     </div>
                 </div>
             </div>
@@ -455,9 +455,9 @@
                     <p class="text-sm text-slate-400">Click any sub-topic card to expand full revision notes, specification details, and common exam pitfalls.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-                    <div class="text-2xl">✅</div>
-                    <h3 class="text-lg font-extrabold">Active Sub-Topics &amp; Single-Q Exam Queue</h3>
-                    <p class="text-sm text-slate-400">Select which sub-topics are active per subject, add custom exam questions, and self-mark one question at a time.</p>
+                    <div class="text-2xl">📝</div>
+                    <h3 class="text-lg font-extrabold">40 Exam Qs Per Sub-Topic + Big Banks</h3>
+                    <p class="text-sm text-slate-400">Drill 40 exam questions per sub-topic alongside expanded quiz and flashcard decks with topic filters.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
                     <div class="text-2xl">🌗</div>
@@ -597,16 +597,15 @@
 
         function buildTopicExamQuestions(subject, topic, qIndex) {
             const num = qIndex + 1;
-            const isLong = num % 3 === 0 || num % 5 === 0;
+            const isLong = num % 3 === 0 || num % 5 === 0 || num % 7 === 0;
             const marks = isLong ? (num % 2 === 0 ? 8 : 6) : (num % 2 === 0 ? 4 : 2);
             const lengthType = isLong ? 'long' : 'short';
             const years = ['2021', '2022', '2023', '2024', '2025'];
             const papers = ['Paper 1', 'Paper 2'];
             const year = years[qIndex % years.length];
             const paper = papers[qIndex % papers.length];
-            const qNum = ((qIndex * 3) % 10) + 1;
+            const qNum = ((qIndex * 3) % 12) + 1;
 
-            // Omit paper and question number for AQA; keep board, paper, question, and year for other boards
             const sourceLabel = subject.board === 'AQA'
                 ? `AQA • ${year} • ${lengthType === 'long' ? 'Extended' : 'Short'}`
                 : `${subject.board} ${paper} • Q${qNum} • ${year}`;
@@ -614,6 +613,9 @@
             const pt0 = topic.points[0] || topic.summary;
             const pt1 = topic.points[1] || topic.key;
             const pt2 = topic.points[2] || topic.summary;
+            const dn0 = (topic.detailedNotes && topic.detailedNotes[0]) || pt0;
+            const dn1 = (topic.detailedNotes && topic.detailedNotes[1]) || pt1;
+            const pitfallText = topic.pitfall || `Check definitions and units carefully in ${topic.title}.`;
 
             const variants = [
                 {
@@ -645,7 +647,7 @@
                 },
                 {
                     prompt: `Spot and correct a common exam mistake in "${topic.title}" involving: ${pt1}`,
-                    modelAnswer: `Students often confuse or oversimplify ${pt1} Instead, remember: ${pt0} and check ${topic.key}.`,
+                    modelAnswer: `${pitfallText} Specifically, remember: ${pt0} and verify ${topic.key}.`,
                     points: [
                         `Identifies the common misconception or error`,
                         `Provides the accurate GCSE correction`,
@@ -660,11 +662,57 @@
                         `Considers more than one perspective, factor, or condition`,
                         `Gives a justified conclusion aligned with ${topic.key}`
                     ]
+                },
+                {
+                    prompt: `Specification link: Explain how "${dn0}" connects to "${topic.title}".`,
+                    modelAnswer: `${dn0} Linking this specification detail with ${topic.key} shows deeper understanding across ${topic.unit}.`,
+                    points: [
+                        `Accurately explains the specification detail`,
+                        `Connects it directly to ${topic.title}`,
+                        `Uses precise ${subject.name} terminology`
+                    ]
+                },
+                {
+                    prompt: `Compare two aspects or conditions within "${topic.title}" (${pt0} vs ${pt1}).`,
+                    modelAnswer: `While ${pt0} focuses on one side, ${pt1} highlights a contrasting factor or outcome. Comparing both clearly against ${topic.key} earns higher-band marks.`,
+                    points: [
+                        `States a clear similarity or contrast`,
+                        `Explains both sides accurately without muddling terms`,
+                        `Links comparison back to ${topic.key}`
+                    ]
+                },
+                {
+                    prompt: `Step-by-step method: How would you approach an exam question on "${topic.title}"?`,
+                    modelAnswer: `Start by identifying ${topic.key}, apply ${pt0}, check for the trap (${pitfallText}), and state a clear final answer.`,
+                    points: [
+                        `Identifies the starting rule, formula, or concept`,
+                        `Shows logical steps or structured reasoning`,
+                        `Checks for common errors before finishing`
+                    ]
+                },
+                {
+                    prompt: `Limitations & risks: What limitations or trade-offs exist in "${topic.title}"?`,
+                    modelAnswer: `${dn1} Because of these limitations or trade-offs, you must consider context and constraints rather than treating one approach as universally ideal (${topic.key}).`,
+                    points: [
+                        `Identifies a genuine limitation, risk, or trade-off`,
+                        `Explains why it matters in exam or real contexts`,
+                        `Balances strengths against limitations`
+                    ]
+                },
+                {
+                    prompt: `Extended synoptic question: Evaluate the overall importance of "${topic.title}" in ${subject.name}.`,
+                    modelAnswer: `${topic.summary} Both ${pt0} and ${pt1} play major roles, while ${pitfallText} A strong conclusion weighs the strongest evidence and links to ${topic.key}.`,
+                    points: [
+                        `Presents structured points across ${topic.title}`,
+                        `Weighs significance, evidence, or trade-offs`,
+                        `Delivers a clear, well-justified final judgement`
+                    ]
                 }
             ];
 
             const v = variants[qIndex % variants.length];
-            const cycleNote = qIndex >= 5 ? ` [Set ${Math.floor(qIndex / 5) + 1}]` : '';
+            const setNum = Math.floor(qIndex / 10) + 1;
+            const cycleNote = setNum > 1 ? ` [Q${num}/40 • Set ${setNum}]` : ` [Q${num}/40]`;
 
             return {
                 id: `${topic.id}_ex_${num}`,
@@ -678,6 +726,119 @@
                 modelAnswer: v.modelAnswer,
                 points: v.points
             };
+        }
+
+        function expandFlashcardsForSubject(subj) {
+            const existing = subj.flashcards ? subj.flashcards.slice() : [];
+            const seenQuestions = new Set(existing.map(c => c.q.toLowerCase()));
+            const extra = [];
+
+            subj.topics.forEach((tp, tIdx) => {
+                const candidates = [
+                    {
+                        id: `${subj.id}_fc_auto_${tIdx}_1`,
+                        topic: tp.title,
+                        q: `Key takeaway for "${tp.title}"?`,
+                        a: tp.key
+                    },
+                    {
+                        id: `${subj.id}_fc_auto_${tIdx}_2`,
+                        topic: tp.title,
+                        q: `Summarise "${tp.title}" in one clear GCSE sentence.`,
+                        a: tp.summary
+                    },
+                    {
+                        id: `${subj.id}_fc_auto_${tIdx}_3`,
+                        topic: tp.title,
+                        q: `Exam trap to avoid in "${tp.title}"?`,
+                        a: tp.pitfall || tp.points[0]
+                    },
+                    {
+                        id: `${subj.id}_fc_auto_${tIdx}_4`,
+                        topic: tp.title,
+                        q: `Core specification point in "${tp.title}" (${tp.unit})?`,
+                        a: tp.points[1] || tp.points[0]
+                    }
+                ];
+
+                candidates.forEach(card => {
+                    if (!seenQuestions.has(card.q.toLowerCase())) {
+                        seenQuestions.add(card.q.toLowerCase());
+                        extra.push(card);
+                    }
+                });
+            });
+
+            return existing.concat(extra);
+        }
+
+        function expandQuizForSubject(subj) {
+            const existing = subj.quiz ? subj.quiz.slice() : [];
+            const seenQuestions = new Set(existing.map(q => q.q.toLowerCase()));
+            const allTopicKeys = subj.topics.map(t => t.key);
+            const extra = [];
+
+            subj.topics.forEach((tp, tIdx) => {
+                const otherKeys = allTopicKeys.filter((_, idx) => idx !== tIdx);
+                const d1 = otherKeys[0] || 'Unrelated concept';
+                const d2 = otherKeys[1] || 'Opposite rule';
+                const d3 = otherKeys[2] || 'None of the above';
+
+                const candidates = [
+                    {
+                        topic: tp.title,
+                        q: `Which key formula, rule, or anchor belongs to "${tp.title}"?`,
+                        options: [tp.key, d1, d2, d3],
+                        answer: 0,
+                        exp: `${tp.key} is the core anchor for ${tp.title}.`
+                    },
+                    {
+                        topic: tp.title,
+                        q: `In ${subj.name} (${tp.unit}), which statement best describes "${tp.title}"?`,
+                        options: [
+                            tp.summary,
+                            `It applies only when ${d1.toLowerCase()} is reversed`,
+                            `It ignores ${tp.points[0] || 'key rules'}`,
+                            `It is identical to ${d2}`
+                        ],
+                        answer: 0,
+                        exp: tp.summary
+                    },
+                    {
+                        topic: tp.title,
+                        q: `Which detail is true about "${tp.title}"?`,
+                        options: [
+                            tp.points[0] || tp.summary,
+                            'It never has any exceptions in exam questions',
+                            'It only applies to non-examined units',
+                            'It reverses conservation laws without cause'
+                        ],
+                        answer: 0,
+                        exp: `${tp.points[0] || tp.summary} (${tp.key})`
+                    },
+                    {
+                        topic: tp.title,
+                        q: `What is a common exam pitfall in "${tp.title}"?`,
+                        options: [
+                            tp.pitfall || `Confusing key terms in ${tp.title}`,
+                            'Writing units on numerical answers',
+                            'Reading the command word carefully',
+                            'Linking causes to effects'
+                        ],
+                        answer: 0,
+                        exp: tp.pitfall || `Be careful with definitions and conditions in ${tp.title}.`
+                    }
+                ];
+
+                candidates.forEach(qItem => {
+                    if (!seenQuestions.has(qItem.q.toLowerCase())) {
+                        seenQuestions.add(qItem.q.toLowerCase());
+                        extra.push(qItem);
+                    }
+                });
+            });
+
+            return existing.concat(extra);
         }
 
         const RAW_SUBJECTS = [
@@ -1173,13 +1334,15 @@
         ];
 
         const SUBJECTS = RAW_SUBJECTS.map(subj => {
+            const flashcards = expandFlashcardsForSubject(subj);
+            const quiz = expandQuizForSubject(subj);
             const examBank = [];
             subj.topics.forEach(tp => {
-                for (let i = 0; i < 10; i++) {
+                for (let i = 0; i < 40; i++) {
                     examBank.push(buildTopicExamQuestions(subj, tp, i));
                 }
             });
-            return { ...subj, examBank };
+            return { ...subj, flashcards, quiz, examBank };
         });
 
         const USERS_KEY = 'akuja_users_v5';
@@ -1193,7 +1356,7 @@
                 showKey: true,
                 avoidRepeat: true,
                 targetGrade: 'Grade 8–9',
-                quizCount: 12,
+                quizCount: 15,
                 pinnedSubjects: ['business', 'maths']
             };
         }
@@ -1738,7 +1901,7 @@
 
             byId('prefDisplayName').value = currentUser.name || '';
             byId('prefTargetGrade').value = getGradeProfile(draftPrefs.targetGrade).label;
-            byId('prefQuizCount').value = String(draftPrefs.quizCount || 12);
+            byId('prefQuizCount').value = String(draftPrefs.quizCount || 15);
             byId('prefCompact').checked = Boolean(draftPrefs.compact);
             byId('prefShowKey').checked = draftPrefs.showKey !== false;
             byId('prefAvoidRepeat').checked = draftPrefs.avoidRepeat !== false;
@@ -1782,7 +1945,7 @@
             if (enteredName) currentUser.name = enteredName;
 
             draftPrefs.targetGrade = byId('prefTargetGrade').value;
-            draftPrefs.quizCount = Number(byId('prefQuizCount').value) || 12;
+            draftPrefs.quizCount = Number(byId('prefQuizCount').value) || 15;
             draftPrefs.compact = byId('prefCompact').checked;
             draftPrefs.showKey = byId('prefShowKey').checked;
             draftPrefs.avoidRepeat = byId('prefAvoidRepeat').checked;
@@ -2400,7 +2563,7 @@
         function initQuiz(filterVal, stretchOnly = false) {
             quizFilter = filterVal || 'ALL';
             const p = getActiveProgress();
-            const desiredCount = Number(p.prefs.quizCount) || 12;
+            const desiredCount = Number(p.prefs.quizCount) || 15;
             const avoidRepeat = p.prefs.avoidRepeat !== false;
 
             const basePool = quizFilter === 'ALL'
@@ -2413,7 +2576,7 @@
             }));
 
             const workingPool = stretchOnly
-                ? indexedPool.filter((q, idx) => idx % 2 === 1 || /compare|explain|why|which|how/i.test(q.q))
+                ? indexedPool.filter((q, idx) => idx % 2 === 1 || /compare|explain|why|which|how|pitfall|formula/i.test(q.q))
                 : indexedPool;
 
             const poolWithIds = workingPool.length ? workingPool : indexedPool;
@@ -2668,7 +2831,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button" data-exam-topic="ALL" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === 'ALL' ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">All Active Topics</button>
                             ${activeTopics.map(tp => `
-                                <button type="button" data-exam-topic="${tp.id}" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === tp.id ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">${tp.title}</button>
+                                <button type="button" data-exam-topic="${tp.id}" class="px-3 py-1 rounded-full text-xs font-bold ${examTopicFilter === tp.id ? 'accent-bg text-white' : 'bg-slate-950 border border-slate-800 text-slate-300'}">${tp.title} (40)</button>
                             `).join('')}
                         </div>
                         <div class="flex items-center gap-1">
