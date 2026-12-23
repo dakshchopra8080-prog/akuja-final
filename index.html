@@ -311,7 +311,7 @@
 
                 <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl">
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-                        <div class="text-2xl font-black text-white">7</div>
+                        <div class="text-2xl font-black text-white" id="heroSubjectCount">8</div>
                         <div class="text-xs text-slate-400 mt-0.5">GCSE Subjects</div>
                     </div>
                     <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
@@ -406,6 +406,7 @@
                     <button type="button" data-board="WJEC" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">WJEC</button>
                     <button type="button" data-board="OCR" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">OCR</button>
                     <button type="button" data-board="Edexcel" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">Edexcel</button>
+                    <button type="button" data-board="Eduqas" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">Eduqas</button>
                     <button type="button" data-board="AQA" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">AQA</button>
                 </div>
             </div>
@@ -1083,6 +1084,108 @@
                             'States initial downward resultant force / acceleration as weight > drag',
                             'Explains air resistance rising with speed until equal to weight',
                             'States resultant force is zero at terminal velocity / constant speed'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'english', name: 'English Language', board: 'Eduqas', emoji: '✍️',
+                color: 'from-rose-600 to-fuchsia-600',
+                topics: [
+                    {
+                        id: 'e1', unit: 'Language Techniques', title: 'Imagery: Simile, Personification & Pathetic Fallacy',
+                        summary: 'How writers paint vivid mental pictures and mirror mood through comparisons and weather.',
+                        points: [
+                            'Simile: compares two unlike things using "like" or "as" to highlight a shared quality. Example: "The hallway was as quiet as a library before a final exam."',
+                            'Personification: gives human actions, emotions, or traits to non-human objects/ideas. Example: "The old floorboards groaned under every hurried step."',
+                            'Pathetic fallacy: uses weather or environment to reflect or forecast human emotion/atmosphere. Example: "Jagged lightning split the bruised sky just as the argument peaked."'
+                        ],
+                        key: 'Simile ("like/as") • Personification (human traits) • Pathetic Fallacy (moody weather)'
+                    },
+                    {
+                        id: 'e2', unit: 'Language Techniques', title: 'Zoomorphism, Anthropomorphism & Hyperbole',
+                        summary: 'Animalising, human-mind attribution, and deliberate exaggeration for impact.',
+                        points: [
+                            'Zoomorphism: applies animal traits, instincts, or behaviour to non-animal things or people. Example: "Traffic snarled and prowled bumper-to-bumper through the wet junction."',
+                            'Anthropomorphism: gives animals human thoughts, speech, or moral personalities (common in fables/stories). Example: "The fox sighed, adjusted his waistcoat, and plotted his next move."',
+                            'Hyperbole: deliberate exaggeration to emphasise intensity, urgency, or humour. Example: "I waited for a thousand years before the bus finally rounded the corner."'
+                        ],
+                        key: 'Zoomorphism (animal traits) • Anthropomorphism (human mind/speech) • Hyperbole (exaggeration)'
+                    },
+                    {
+                        id: 'e3', unit: 'Syntax & Sound Devices', title: 'Asyndeton, Syndeton & Plosive Sounds',
+                        summary: 'Controlling rhythm, breathless pace, abundance, and punchy consonants.',
+                        points: [
+                            'Asyndeton: leaves out conjunctions ("and", "but", "or") between clauses/items, speeding up pace or creating urgency/chaotic listing. Example: "He grabbed his coat, bolted the door, sprinted into the rain."',
+                            'Syndeton (polysyndeton): repeats conjunctions ("and" / "or") between items, slowing pace to make a list feel overwhelming, continuous, or rich. Example: "Rain and wind and sleet and bitter cold battered the coast."',
+                            'Plosive sounds: bursts of air from consonants like /p/, /b/, /t/, /d/, /k/, /g/ — great for harshness, anger, impact, or suddenness. Example: "The bitter, brutal blast beat against the shutter."'
+                        ],
+                        key: 'Asyndeton (no conjunctions → speed) • Syndeton (extra "and"s → weight) • Plosives (p/b/t/d/k/g → punch)'
+                    },
+                    {
+                        id: 'e4', unit: 'Eduqas Creative Writing', title: 'How to Nail Eduqas Narrative & Description',
+                        summary: 'Structure, zoomed-in sensory detail, motif callbacks, and varied sentence crafting for Eduqas.',
+                        points: [
+                            'Zoom in, don’t tell a whole life story: anchor your piece in a tight timeframe, setting, or small moment and zoom from wide shot → detail → shift → final image.',
+                            'Use a recurring motif: bring back a small object, sound, or colour at the start, middle, and end to give your writing a deliberate shape.',
+                            'Craft sentences on purpose: pair a long, layered multi-clause sentence with a crisp short sentence for punch, and check punctuation (commas, dashes, colons, semi-colons) so every mark earns its place.'
+                        ],
+                        key: 'Wide → Zoom → Shift → Echo Motif + Varied Sentences'
+                    }
+                ],
+                flashcards: [
+                    { id: 'ef1', q: 'What is pathetic fallacy and how is it used?', a: 'Using weather/environment to mirror or foreshadow mood/emotion — e.g. "Grey drizzle clung to the windows as dread settled in."' },
+                    { id: 'ef2', q: 'Difference between zoomorphism and anthropomorphism?', a: 'Zoomorphism gives animal traits/behaviour to non-animals; anthropomorphism gives human thoughts, speech, or personality to animals.' },
+                    { id: 'ef3', q: 'What is asyndeton and what effect does it create?', a: 'Omitting conjunctions in a list/sequence to speed up pace or create urgency — e.g. "Pack, lock, run, vanish."' },
+                    { id: 'ef4', q: 'What is syndeton and how does it differ from asyndeton?', a: 'Repeating conjunctions (like "and") to slow pace and make a list feel heavy or endless — e.g. "Mud and mist and branches and silence."' },
+                    { id: 'ef5', q: 'Which consonants are plosives and what do they suggest?', a: '/p/, /b/, /t/, /d/, /k/, /g/ — often used for sharp impact, anger, or forceful action.' },
+                    { id: 'ef6', q: 'What is hyperbole?', a: 'Deliberate over-exaggeration for emphasis, drama, or humour — e.g. "My backpack weighs a tonne."' },
+                    { id: 'ef7', q: 'Golden rule for Eduqas creative writing plot/scope?', a: 'Keep the moment/timeframe tight and focus on vivid sensory craft, atmosphere, and structure rather than rushing a huge multi-year plot.' },
+                    { id: 'ef8', q: 'What is a motif in creative writing?', a: 'A recurring image, object, sound, or phrase woven through the piece to unify the opening, middle, and ending.' }
+                ],
+                quiz: [
+                    { topic: 'Language Techniques', q: '"Thunder boomed across the empty street as her confidence shattered." Which technique is shown?', options: ['Pathetic fallacy', 'Syndeton', 'Anthropomorphism', 'Litotes'], answer: 0, exp: 'Stormy weather mirrors/reinforces the tense, dramatic mood (pathetic fallacy).' },
+                    { topic: 'Language Techniques', q: '"The shadows crept across the floor and whispered to the walls." This is:', options: ['Personification', 'Asyndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Shadows and walls are given human actions/speech (personification).' },
+                    { topic: 'Language Techniques', q: '"Fear clawed at his chest like a trapped hawk." Which two techniques combine here?', options: ['Zoomorphism and simile', 'Syndeton and plosive', 'Anthropomorphism and pun', 'Oxymoron and rhyme'], answer: 0, exp: 'Animal behaviour ("clawed") is zoomorphism, and "like a trapped hawk" is a simile.' },
+                    { topic: 'Language Techniques', q: 'A dog wears glasses, reads the newspaper, and complains about rent. This is:', options: ['Anthropomorphism', 'Asyndeton', 'Pathetic fallacy', 'Sibilance'], answer: 0, exp: 'Giving an animal human mind, speech, and human-world roles is anthropomorphism.' },
+                    { topic: 'Syntax & Sound Devices', q: '"He checked the lock, grabbed the key, sprinted downstairs, flung the door open." Missing "and"s show:', options: ['Asyndeton', 'Syndeton', 'Simile', 'Hyperbole'], answer: 0, exp: 'Omitting conjunctions creates asyndeton, speeding up the action.' },
+                    { topic: 'Syntax & Sound Devices', q: '"Drip and drop and drip and drop went the tap all night." Repeated "and"s create:', options: ['Syndeton', 'Asyndeton', 'Zoomorphism', 'Hyperbole'], answer: 0, exp: 'Repeating "and" is syndeton, slowing the rhythm to feel relentless.' },
+                    { topic: 'Syntax & Sound Devices', q: '"The bitter, brittle bolt broke with a bang." Repetition of /b/ is an example of:', options: ['Plosive alliteration', 'Syndeton', 'Anthropomorphism', 'Pathetic fallacy'], answer: 0, exp: '/b/ is a voiced plosive consonant creating a sharp, forceful burst.' },
+                    { topic: 'Language Techniques', q: '"I have told you a million times to save your work!" is an example of:', options: ['Hyperbole', 'Simile', 'Asyndeton', 'Zoomorphism'], answer: 0, exp: 'Deliberate exaggeration ("a million times") is hyperbole.' },
+                    { topic: 'Eduqas Creative Writing', q: 'What is a smart structural approach for Eduqas creative writing?', options: ['Focus on a tight moment/setting with sensory detail & a shift', 'Write a 10-year biography in 45 minutes', 'Avoid all punctuation', 'Use only one long sentence'], answer: 0, exp: 'A focused moment with clear atmosphere, a shift in mood/focus, and controlled sentences works best.' },
+                    { topic: 'Eduqas Creative Writing', q: 'What is a motif in a creative piece?', options: ['A recurring image or detail that links beginning, middle, and end', 'A dictionary definition', 'A list of exam dates', 'A footnote'], answer: 0, exp: 'Repeating/evolving a motif gives cohesion and polish to your ending.' },
+                    { topic: 'Language Techniques', q: '"Her voice was as sharp as broken glass." This uses a:', options: ['Simile', 'Syndeton', 'Anthropomorphism', 'Asyndeton'], answer: 0, exp: 'Compares voice to broken glass using "as ... as" (simile).' },
+                    { topic: 'Syntax & Sound Devices', q: 'Why might a writer choose asyndeton in an action scene?', options: ['To create urgency and brisk momentum', 'To slow time to a crawl', 'To add footnotes', 'To hide the setting'], answer: 0, exp: 'Dropping conjunctions speeds up reading rhythm.' }
+                ],
+                extended: [
+                    {
+                        id: 'ee1', marks: 6, topic: 'Language Techniques',
+                        prompt: 'Explain how a writer can use asyndeton and syndeton differently to control pacing and mood in a scene.',
+                        modelAnswer: 'Asyndeton leaves out conjunctions between actions or clauses, creating a brisk, breathless, or urgent pace suited to tension, panic, or rapid movement. Syndeton repeats conjunctions like "and", slowing the rhythm so a list feels heavy, continuous, or overwhelming—ideal for exhaustion, endless rain, or sensory overload.',
+                        points: [
+                            'Defines asyndeton (omitting conjunctions) and links it to faster pace/urgency',
+                            'Defines syndeton (repeating conjunctions) and links it to slower pace/weight/continuity',
+                            'Gives clear examples or mood contrasts'
+                        ]
+                    },
+                    {
+                        id: 'ee2', marks: 6, topic: 'Zoomorphism & Anthropomorphism',
+                        prompt: 'Explain the difference between zoomorphism and anthropomorphism, giving an example of each.',
+                        modelAnswer: 'Zoomorphism applies animal traits, instincts, or movement to non-animal things or people (e.g. "Hunger gnawed at his stomach like a restless wolf"). Anthropomorphism attributes human thoughts, feelings, speech, or social roles to animals (e.g. "The owl sighed and adjusted his spectacles").',
+                        points: [
+                            'Explains zoomorphism accurately with an example',
+                            'Explains anthropomorphism accurately with an example',
+                            'Clearly distinguishes animal traits on non-animals from human traits on animals'
+                        ]
+                    },
+                    {
+                        id: 'ee3', marks: 8, topic: 'Eduqas Creative Writing',
+                        prompt: 'Outline a strong plan for an Eduqas creative writing piece set in a bustling station or quiet coastal pier, including a motif and a mood shift.',
+                        modelAnswer: 'Start with a focused sensory opening (e.g. a single flickering amber bulb or salt-crusted railing) as the motif. Build atmosphere through sight, sound, and plosive or syndeton phrasing. Introduce a subtle shift—such as crowds thinning or storm clouds rolling in—and echo the opening motif at the end to show how the atmosphere has transformed.',
+                        points: [
+                            'Establishes a focused setting and sensory opening',
+                            'Includes a clear motif revisited/echoed for structure',
+                            'Includes a shift in atmosphere/focus and varied sentence craft'
                         ]
                     }
                 ]
@@ -1878,25 +1981,46 @@
                 return unitMatch && textMatch;
             });
 
-            const gradeBannerHtml = `
-                <div class="mb-3 rounded-2xl bg-slate-900 border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-xs text-slate-300">
-                        <span class="font-extrabold accent-text">${gp.label} Study Lens:</span> ${gp.noteFocus}
+            const creativeLabHtml = currentSubject.id === 'english' ? `
+                <div class="mb-4 rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider accent-text">Eduqas Creative Lab</span>
+                            <h3 class="text-base sm:text-lg font-extrabold text-white">Prompt Spinner &amp; Technique Challenge</h3>
+                        </div>
+                        <button type="button" id="spinEduqasPromptBtn" class="px-3.5 py-1.5 rounded-xl accent-bg text-white text-xs font-bold">🎲 Spin New Prompt</button>
                     </div>
-                    <button type="button" id="noteOpenCustomiseBtn" class="text-xs font-bold underline accent-text">Change Target</button>
+                    <div id="eduqasPromptCard" class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+                        <p id="eduqasPromptText" class="text-sm font-bold text-white">Write a descriptive piece about a midnight train platform just before the final departure.</p>
+                        <p id="eduqasChallengeText" class="text-xs text-amber-300 font-semibold">Fun Challenge: Slip in 1 pathetic fallacy, 1 asyndeton list, and 1 crisp short sentence under 6 words.</p>
+                    </div>
+                    <textarea id="eduqasLabDraft" rows="3" placeholder="Try a 3-sentence warm-up here..." class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 accent-ring"></textarea>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span id="eduqasWordCount" class="text-slate-400 font-semibold">0 words</span>
+                        <button type="button" id="rewardEduqasLabBtn" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Bank Warm-Up (+15 XP)</button>
+                    </div>
+                </div>
+            ` : '';
+
+            const gradeBannerHtml = `
+                <div class="mb-4 rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs text-slate-300">
+                        <span class="font-extrabold accent-text">${gp.label} Study Focus:</span> ${gp.noteFocus}
+                    </div>
+                    <button type="button" id="noteOpenCustomiseBtn" class="px-3 py-1 rounded-lg text-xs font-bold accent-badge border">Change Target</button>
                 </div>
             `;
 
             const controlsHtml = `
                 <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar">
                         ${units.map((u, idx) => `
-                            <button type="button" data-note-unit-idx="${idx}" class="px-3 py-1 rounded-full text-xs font-bold transition-all ${noteUnitFilter === u ? 'accent-bg text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
+                            <button type="button" data-note-unit-idx="${idx}" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all ${noteUnitFilter === u ? 'accent-bg text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
                                 ${u === 'ALL' ? 'All Units' : u}
                             </button>
                         `).join('')}
                     </div>
-                    <input id="noteSearchInput" type="text" value="${noteSearchQuery.replace(/"/g, '&quot;')}" placeholder="Search sub-topics..." class="w-full sm:w-64 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:ring-2 accent-ring">
+                    <input id="noteSearchInput" type="search" value="${noteSearchQuery.replace(/"/g, '&quot;')}" placeholder="Search sub-topics..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-white focus:outline-none focus:ring-2 accent-ring">
                 </div>
             `;
 
@@ -1929,6 +2053,7 @@
 
             byId('workspaceBody').innerHTML = `
                 ${gradeBannerHtml}
+                ${creativeLabHtml}
                 ${controlsHtml}
                 <div class="grid grid-cols-1 md:grid-cols-2 ${isCompact ? 'gap-3' : 'gap-4'}">${cardsHtml}</div>
             `;
@@ -2434,16 +2559,25 @@
                     return;
                 }
 
-                if (e.target.closest('#flashcardStage') || e.target.closest('#fcFlipBtn')) { flipCard(); return; }
-                if (e.target.closest('#fcNextBtn')) { nextCard(); return; }
-                if (e.target.closest('#fcPrevBtn')) { prevCard(); return; }
-                if (e.target.closest('#fcPracticeBtn')) { rateCard(false); return; }
-                if (e.target.closest('#fcGotItBtn')) { rateCard(true); return; }
+                if (e.target.closest('#spinEduqasPromptBtn')) {
+                    const prompts = [
+                        { p: 'Describe a seaside pier at dawn as mist lifts over empty benches and creaking ropes.', c: 'Fun Challenge: Include pathetic fallacy, a syndeton list with "and", and a zoomorphic image.' },
+                        { p: 'Write a narrative moment where a quiet greenhouse suddenly comes alive during a summer cloudburst.', c: 'Fun Challenge: Use plosive sounds for the rain, personification on plants, and one punchy short sentence.' },
+                        { p: 'Describe an old family workshop left untouched for years as afternoon sun slants through dust.', c: 'Fun Challenge: Thread a recurring dust/light motif and use asyndeton for rapid sensory details.' }
+                    ];
+                    const chosen = prompts[Math.floor(Math.random() * prompts.length)];
+                    const ptEl = byId('eduqasPromptText');
+                    const chEl = byId('eduqasChallengeText');
+                    if (ptEl) ptEl.textContent = chosen.p;
+                    if (chEl) chEl.textContent = chosen.c;
+                    return;
+                }
 
-                const qTopicBtn = e.target.closest('[data-quiz-topic-idx]');
-                if (qTopicBtn && currentSubject) {
-                    const topics = ['ALL', ...new Set(currentSubject.quiz.map(q => q.topic))];
-                    initQuiz(topics[Number(qTopicBtn.dataset.quizTopicIdx)] || 'ALL', qState.stretchOnly);
+                if (e.target.closest('#rewardEduqasLabBtn')) {
+                    const p = getActiveProgress();
+                    p.xp = (p.xp || 0) + 15;
+                    persistProgress();
+                    showToast('+15 XP! Creative warm-up banked.');
                     return;
                 }
 
@@ -2469,6 +2603,12 @@
                 if (e.target && e.target.id === 'noteSearchInput') {
                     noteSearchQuery = e.target.value;
                     renderNotes(true);
+                } else if (e.target && e.target.id === 'eduqasLabDraft') {
+                    const wc = byId('eduqasWordCount');
+                    if (wc) {
+                        const words = e.target.value.trim() ? e.target.value.trim().split(/\s+/).length : 0;
+                        wc.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+                    }
                 }
             });
 
