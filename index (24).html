@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akuja | GCSE Revision Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        akuja: {
+                            400: '#8b5cf6',
+                            500: '#7c3aed',
+                            600: '#6d28d9',
+                            700: '#5b21b6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .perspective { perspective: 1200px; }
+        .preserve-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- ==========================================
+         AUTH / RESET PASSWORD MODAL OVERLAY
+         ========================================== -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 animate-fade relative">
+            <button onclick="closeAuthModal()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold flex items-center justify-center">✕</button>
+
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-600/30 mb-2.5 font-black text-white text-lg">A</div>
+                <h2 id="authHeading" class="text-2xl font-black tracking-tight">Akuja <span class="text-violet-400">Account</span></h2>
+                <p id="authSubheading" class="text-xs text-slate-400 mt-1">Save your GCSE notes, flashcards, quizzes &amp; extended writing</p>
+            </div>
+
+            <!-- Login / Sign Up Tabs -->
+            <div id="authTabs" class="flex p-1 bg-slate-800/90 rounded-xl mb-4">
+                <button id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-white transition-all">Log In</button>
+                <button id="tabSignup" onclick="switchAuthTab('signup')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-all">Sign Up</button>
+            </div>
+
+            <!-- Email Verification Banner -->
+            <div id="verifyBanner" class="hidden mb-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-300 space-y-2">
+                <p class="font-bold text-sm">Verify your email to activate your account</p>
+                <p>We sent a verification link to <strong id="verifyEmailAddr"></strong>. Click the link in your inbox (or Spam/Junk folder) before logging in.</p>
+                <button type="button" onclick="resendVerification()" class="font-bold underline text-emerald-200 hover:text-white">Resend verification email</button>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <form id="forgotForm" onsubmit="handleForgotPassword(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Account Email</label>
+                    <input id="forgotEmail" type="email" required placeholder="student@school.co.uk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <p id="forgotMsg" class="text-xs text-emerald-300 hidden"></p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition-all">Send Reset Link</button>
+                <button type="button" onclick="switchAuthTab('login')" class="w-full text-xs text-slate-400 hover:text-white">← Back to Log In</button>
+            </form>
+
+            <!-- Update / New Password Form (after clicking recovery link) -->
+            <form id="newPasswordForm" onsubmit="handleNewPassword(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">New Password (min 6 chars)</label>
+                    <input id="newPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition-all">Update Password</button>
+            </form>
+
+            <!-- Login / Sign Up Form -->
+            <form id="mainAuthForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div id="nameFieldWrap" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                    <input id="authName" type="text" placeholder="e.g. Jamie Patel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+                    <input id="authEmail" type="email" required placeholder="student@school.co.uk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-semibold text-slate-300">Password</label>
+                        <button type="button" id="forgotBtn" onclick="openForgotForm()" class="text-xs font-semibold text-violet-400 hover:underline">Forgot password?</button>
+                    </div>
+                    <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+                </div>
+                <p id="authError" class="text-xs text-rose-400 font-medium hidden"></p>
+                <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all">Log In</button>
+            </form>
+
+            <div class="relative my-4">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-800"></div></div>
+                <div class="relative flex justify-center text-xs"><span class="px-2 bg-slate-900 text-slate-500">or</span></div>
+            </div>
+
+            <button onclick="loginAsGuest()" class="w-full py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-200 transition-all">
+                Continue as Guest Student (Local Save)
+            </button>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         TOP NAVIGATION BAR (Matches Screenshot Style)
+         ========================================== -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-8">
+                <button onclick="goHome()" class="text-xl font-black tracking-wider uppercase text-violet-400 hover:text-violet-300 transition-colors">AKUJA</button>
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-400">
+                    <button onclick="goHome()" class="nav-link hover:text-white transition-colors" data-nav="home">Home</button>
+                    <button onclick="goSubjects()" class="nav-link hover:text-white transition-colors" data-nav="subjects">Subjects</button>
+                    <button onclick="goFeatures()" class="nav-link hover:text-white transition-colors" data-nav="features">Features</button>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 text-xs font-bold">
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-300">🔥 <span id="navStreak">1</span>d</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300">⚡ <span id="navXP">0</span> XP</span>
+                </div>
+                <button onclick="goDashboard()" class="text-sm font-semibold text-slate-300 hover:text-white transition-colors">Dashboard</button>
+                <button id="authActionBtn" onclick="handleTopAuthClick()" class="px-4 py-1.5 rounded-full border border-slate-700 hover:border-violet-500 hover:bg-violet-500/10 text-sm font-semibold text-slate-200 transition-all">
+                    Log in
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         MAIN CONTENT
+         ========================================== -->
+    <main class="flex-1">
+        <!-- HOME / HERO VIEW -->
+        <section id="homeView" class="relative overflow-hidden">
+            <!-- Bold Geometric Accents inspired by screenshot -->
+            <div class="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-violet-900/35 blur-2xl"></div>
+            <div class="pointer-events-none absolute top-40 -left-24 w-72 h-72 rotate-12 bg-amber-900/25 rounded-2xl"></div>
+            <div class="pointer-events-none absolute bottom-0 right-1/4 w-80 h-60 -rotate-12 bg-teal-900/25 rounded-3xl"></div>
+
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-20 lg:pb-28">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-violet-950/90 border border-violet-700/50 text-violet-300 text-xs font-bold uppercase tracking-wider mb-6">
+                    <span class="w-2 h-2 rounded-full bg-violet-400"></span> GCSE Revision Platform
+                </div>
+
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight leading-[0.95] max-w-4xl">
+                    <span class="block text-white">REVISE SMARTER.</span>
+                    <span class="block text-violet-500">SCORE HIGHER.</span>
+                </h1>
+
+                <p class="mt-6 text-base sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
+                    In-depth revision for every GCSE subject — with exam-board topics, multi-question quizzes, flashcards, extended writing with model answers &amp; self-marking checklists, and saved progress.
+                </p>
+
+                <div class="mt-8 flex flex-wrap items-center gap-4">
+                    <button onclick="startRevisingFree()" class="px-7 py-3.5 rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-violet-600/30 transition-all">
+                        Start revising free
+                    </button>
+                    <button onclick="goSubjects()" class="px-7 py-3.5 rounded-full border border-slate-700 hover:border-slate-500 bg-slate-900/70 hover:bg-slate-800 text-white font-bold text-sm sm:text-base transition-all">
+                        See subjects
+                    </button>
+                </div>
+
+                <!-- Quick Stats Strip -->
+                <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl">
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-2xl font-black text-white">7</div>
+                        <div class="text-xs text-slate-400 mt-0.5">GCSE Subjects</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-2xl font-black text-violet-400" id="heroTopicCount">42+</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Exam-Board Topics</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-2xl font-black text-emerald-400">4 Modes</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Notes, Cards, Quizzes, 6–9 Mark Qs</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-2xl font-black text-amber-300">Auto-Save</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Supabase + Local Progress</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES SECTION -->
+        <section id="featuresView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-fade">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-violet-400">Platform Features</p>
+                <h2 class="text-3xl sm:text-4xl font-black mt-1">Built for GCSE Exam Technique</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div class="text-2xl">📚</div>
+                    <h3 class="text-lg font-extrabold">Expanded Exam-Board Topics</h3>
+                    <p class="text-sm text-slate-400">WJEC Maths &amp; History, OCR Computer Science, Edexcel Business, and AQA Biology, Chemistry &amp; Physics broken into specification units.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div class="text-2xl">🧠</div>
+                    <h3 class="text-lg font-extrabold">Multi-Question Quizzes</h3>
+                    <p class="text-sm text-slate-400">8 questions per subject with instant explanations, topic filtering, XP rewards, and saved best scores.</p>
+                </div>
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+                    <div class="text-2xl">✍️</div>
+                    <h3 class="text-lg font-extrabold">Extended Writing + Self-Marking</h3>
+                    <p class="text-sm text-slate-400">Write full multi-mark responses, save your drafts, compare against a Grade 9 model answer, and tick off necessary mark-scheme points.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD / SUBJECTS HUB VIEW -->
+        <section id="dashboardView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade">
+            <div class="rounded-2xl bg-gradient-to-r from-violet-900/70 via-indigo-900/60 to-slate-900 border border-violet-700/40 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-violet-300">Student Dashboard</p>
+                    <h2 class="text-2xl sm:text-3xl font-black mt-1">Welcome, <span id="dashStudentName">Student</span></h2>
+                    <p class="text-sm text-slate-300 mt-1">Progress saves automatically to <span id="syncModeLabel" class="text-emerald-300 font-semibold">Supabase Cloud</span>.</p>
+                </div>
+                <div class="grid grid-cols-4 gap-3 shrink-0">
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+                        <div class="text-xl font-black text-white" id="statReadiness">0%</div>
+                        <div class="text-[11px] text-slate-400">Topics Read</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+                        <div class="text-xl font-black text-violet-300" id="statXP">0</div>
+                        <div class="text-[11px] text-slate-400">Total XP</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+                        <div class="text-xl font-black text-emerald-300" id="statQuizzes">0</div>
+                        <div class="text-[11px] text-slate-400">Quizzes</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800 text-center">
+                        <div class="text-xl font-black text-amber-300" id="statEssays">0</div>
+                        <div class="text-[11px] text-slate-400">Essays Marked</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter by Exam Board -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-xl font-extrabold">Subjects</h3>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="boardFilterBar">
+                    <button onclick="setBoardFilter('ALL')" data-board="ALL" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-violet-600 text-white">All Boards</button>
+                    <button onclick="setBoardFilter('WJEC')" data-board="WJEC" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">WJEC</button>
+                    <button onclick="setBoardFilter('OCR')" data-board="OCR" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">OCR</button>
+                    <button onclick="setBoardFilter('Edexcel')" data-board="Edexcel" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">Edexcel</button>
+                    <button onclick="setBoardFilter('AQA')" data-board="AQA" class="board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500">AQA</button>
+                </div>
+            </div>
+
+            <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ==========================================
+             SUBJECT WORKSPACE VIEW
+             ========================================== -->
+        <section id="workspaceView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <button onclick="goSubjects()" class="text-xs font-bold text-violet-400 hover:underline mb-2 inline-block">← All Subjects</button>
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span id="wsEmoji" class="text-3xl"></span>
+                        <h2 id="wsTitle" class="text-2xl sm:text-3xl font-black"></h2>
+                        <span id="wsBoard" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase bg-violet-500/15 text-violet-300"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1 p-1 bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto no-scrollbar">
+                    <button onclick="setWorkspaceMode('notes')" data-wmode="notes" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Notes &amp; Topics</button>
+                    <button onclick="setWorkspaceMode('flashcards')" data-wmode="flashcards" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Flashcards</button>
+                    <button onclick="setWorkspaceMode('quiz')" data-wmode="quiz" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Quizzes</button>
+                    <button onclick="setWorkspaceMode('extended')" data-wmode="extended" class="wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">Extended Writing</button>
+                </div>
+            </div>
+
+            <div id="workspaceBody"></div>
+        </section>
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-violet-600 text-white text-xs font-bold shadow-xl"></div>
+
+    <script>
+        /* =========================================================
+           1. SUPABASE CONFIG
+           ========================================================= */
+        const SUPABASE_CONFIG = {
+            supabaseUrl: 'https://iitovjslxhcankqgrtne.supabase.co',
+            supabaseAnonKey: 'sb_publishable_0IoelHH4EpJsqjy6DcBULg_UXYEPfWu',
+            enabled: true
+        };
+
+        const supabaseClient = (SUPABASE_CONFIG.enabled && window.supabase)
+            ? window.supabase.createClient(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseAnonKey)
+            : null;
+
+        /* =========================================================
+           2. RICH MULTI-TOPIC GCSE DATA BY EXAM BOARD
+           ========================================================= */
+        const SUBJECTS = [
+            {
+                id: 'maths', name: 'Maths', board: 'WJEC', emoji: '📐',
+                color: 'from-violet-600 to-indigo-600',
+                topics: [
+                    { id: 'm1', unit: 'Number', title: 'Fractions, Percentages & Compound Interest', summary: 'Multiplier method, reverse percentages, compound growth/decay, and recurring decimals.', points: ['Compound amount = Principal × (1 ± r/100)ⁿ.', 'To find original before a 20% increase, divide by 1.2.', 'Recurring decimals can be converted to fractions using algebra (10x − x, 100x − x).'], key: 'Final = P × (1 ± r/100)ⁿ' },
+                    { id: 'm2', unit: 'Number', title: 'Indices, Surds & Standard Form', summary: 'Index laws including negative/fractional powers, simplifying surds, and standard form.', points: ['a⁻ⁿ = 1/aⁿ and a^(1/n) = ⁿ√a.', '√(ab) = √a × √b; rationalise denominators like 1/√a by multiplying top & bottom by √a.', 'Standard form: A × 10ⁿ where 1 ≤ A < 10.'], key: 'a⁻ⁿ = 1/aⁿ  |  √(ab) = √a√b' },
+                    { id: 'm3', unit: 'Algebra', title: 'Quadratics, Simultaneous & Inequalities', summary: 'Factorising, quadratic formula, completing the square, simultaneous equations, and regions.', points: ['Quadratic formula: x = (−b ± √(b² − 4ac)) / 2a.', 'Completing the square: x² + bx = (x + b/2)² − (b/2)² gives turning point (−b/2, −(b/2)²).', 'Flip inequality sign when multiplying or dividing by a negative number.'], key: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'm4', unit: 'Algebra', title: 'Graphs, Gradients & Functions', summary: 'y = mx + c, perpendicular gradients (−1/m), quadratic/cubic/reciprocal graphs, and f(x).', points: ['Parallel lines have equal gradients; perpendicular lines have gradients m₁ × m₂ = −1.', 'Area under a velocity-time graph = distance travelled; gradient = acceleration.'], key: 'Perpendicular m₂ = −1 / m₁' },
+                    { id: 'm5', unit: 'Ratio & Geometry', title: 'Proportion, Pythagoras & Trigonometry', summary: 'Direct/inverse proportion, SOH CAH TOA, exact trig values, and sine/cosine rules.', points: ['Direct: y = kx; Inverse: y = k/x.', 'Exact values: sin 30° = 0.5, cos 60° = 0.5, sin 45° = cos 45° = √2/2, tan 45° = 1.', 'Sine rule: a/sin A = b/sin B; Cosine rule: a² = b² + c² − 2bc cos A.'], key: 'Area = ½ab sin C' },
+                    { id: 'm6', unit: 'Geometry & Stats', title: 'Circle Theorems, Vectors & Histograms', summary: 'Circle angle/tangent theorems, vector geometry, cumulative frequency, and frequency density.', points: ['Angle at centre = 2× angle at circumference; tangent meets radius at 90°.', 'Frequency Density = Frequency ÷ Class Width.'], key: 'FD = Frequency ÷ Class Width' }
+                ],
+                flashcards: [
+                    { id: 'mf1', q: 'Quadratic formula for ax² + bx + c = 0?', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'mf2', q: 'How do you find the gradient perpendicular to gradient m?', a: 'Negative reciprocal: −1 / m' },
+                    { id: 'mf3', q: 'Exact value of sin(30°) and cos(60°)?', a: 'Both equal 0.5 (1/2).' },
+                    { id: 'mf4', q: 'Formula for Frequency Density in a histogram?', a: 'Frequency ÷ Class Width' },
+                    { id: 'mf5', q: 'What is x⁻² equal to?', a: '1 / x²' },
+                    { id: 'mf6', q: 'Area of any triangle using two sides and included angle C?', a: 'Area = ½ab sin C' },
+                    { id: 'mf7', q: 'Opposite angles in a cyclic quadrilateral add to?', a: '180°' },
+                    { id: 'mf8', q: 'How do you find distance from a velocity-time graph?', a: 'Calculate the area under the graph.' }
+                ],
+                quiz: [
+                    { topic: 'Algebra', q: 'Solve x² − 7x + 12 = 0.', options: ['x = 3 or 4', 'x = −3 or −4', 'x = 2 or 6', 'x = 1 or 12'], answer: 0, exp: '(x − 3)(x − 4) = 0 gives x = 3 or x = 4.' },
+                    { topic: 'Number', q: 'What is 8^(1/3)?', options: ['2', '4', '24', '2.67'], answer: 0, exp: 'Power 1/3 means cube root: ∛8 = 2.' },
+                    { topic: 'Algebra', q: 'What gradient is perpendicular to a line with gradient 4?', options: ['4', '−4', '−1/4', '1/4'], answer: 2, exp: 'Perpendicular gradient is −1/4.' },
+                    { topic: 'Geometry & Stats', q: 'Frequency = 45, class width = 15. Frequency density?', options: ['675', '3', '30', '0.33'], answer: 1, exp: '45 ÷ 15 = 3.' },
+                    { topic: 'Number', q: 'An item rises by 25% to £75. Original price?', options: ['£56.25', '£60', '£93.75', '£50'], answer: 1, exp: '75 ÷ 1.25 = £60.' },
+                    { topic: 'Ratio & Geometry', q: 'What is sin(45°)?', options: ['0.5', '√3/2', '√2/2', '1'], answer: 2, exp: 'sin(45°) = √2/2 ≈ 0.707.' },
+                    { topic: 'Number', q: 'Simplify √12 + √27.', options: ['√39', '5√3', '6√3', '3√5'], answer: 1, exp: '2√3 + 3√3 = 5√3.' },
+                    { topic: 'Geometry & Stats', q: 'Angle between a radius and a tangent at the point of contact is:', options: ['45°', '60°', '90°', '180°'], answer: 2, exp: 'A tangent is always perpendicular (90°) to the radius.' }
+                ],
+                extended: [
+                    {
+                        id: 'me1', marks: 6, topic: 'Algebra & Proof',
+                        prompt: 'Prove algebraically that the sum of two consecutive odd numbers is always a multiple of 4.',
+                        modelAnswer: 'Let the first odd number be 2n + 1, where n is an integer. The next consecutive odd number is 2n + 3. Adding them together gives (2n + 1) + (2n + 3) = 4n + 4. Factorising out 4 gives 4(n + 1). Since n is an integer, n + 1 is also an integer, so 4(n + 1) is always a multiple of 4.',
+                        points: [
+                            'Defines two consecutive odd numbers algebraically (e.g. 2n + 1 and 2n + 3)',
+                            'Adds expressions correctly to reach 4n + 4',
+                            'Factorises out 4 to show 4(n + 1) and states clearly that it is a multiple of 4'
+                        ]
+                    },
+                    {
+                        id: 'me2', marks: 5, topic: 'Geometry & Trigonometry',
+                        prompt: 'A triangle ABC has AB = 9 cm, AC = 12 cm, and angle BAC = 40°. Explain the steps to calculate the length BC and the area of triangle ABC.',
+                        modelAnswer: 'To find BC, use the Cosine Rule because we know two sides and the included angle: BC² = 9² + 12² − 2(9)(12)cos(40°). BC² = 81 + 144 − 216 cos(40°) ≈ 225 − 165.47 = 59.53, so BC ≈ 7.72 cm (3 s.f.). To find the area, use Area = ½ab sin C = 0.5 × 9 × 12 × sin(40°) ≈ 34.7 cm² (3 s.f.).',
+                        points: [
+                            'Selects the Cosine Rule for finding side BC opposite the 40° angle',
+                            'Substitutes values accurately into a² = b² + c² − 2bc cos A and takes the square root (~7.72 cm)',
+                            'Uses Area = ½ab sin C with 9, 12, and 40° (~34.7 cm²)'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'history', name: 'History', board: 'WJEC', emoji: '🏛️',
+                color: 'from-amber-500 to-orange-600',
+                topics: [
+                    { id: 'h1', unit: 'Elizabethan Age', title: 'Religious Settlement (1559) & Catholic Threats', summary: 'Acts of Supremacy and Uniformity, Puritans, Mary Queen of Scots, and plots.', points: ['1559 Religious Settlement created a "Middle Way" between Protestant and Catholic practices.', 'Mary Queen of Scots’ presence in England became a focal point for Catholic plots (Ridolfi, Throckmorton, Babington).', 'Executed in 1587 at Fotheringhay after coded Babington Plot letters linked her to the plot.'], key: '1559 Settlement • 1587 Mary executed' },
+                    { id: 'h2', unit: 'Elizabethan Age', title: 'The Spanish Armada (1588)', summary: 'Causes of war, Spanish invasion plan, English tactics, and reasons for defeat.', points: ['Philip II wanted to invade England to restore Catholicism, stop privateering, and end English aid to Dutch rebels.', 'English fireships at Calais broke the Armada’s crescent formation.', 'Faster English ships, long-range cannons, and severe storms around Britain wrecked the fleet.'], key: '1588: Fireships at Calais + Storms' },
+                    { id: 'h3', unit: 'Germany 1919–1929', title: 'Weimar Challenges, Hyperinflation & Golden Years', summary: 'Versailles, Kapp Putsch, 1923 Ruhr crisis & hyperinflation, and Stresemann’s reforms.', points: ['Treaty of Versailles (1919): £6.6bn reparations, Article 231 war guilt, Rhineland demilitarised, army capped at 100,000.', '1923 hyperinflation wiped out middle-class savings; Stresemann introduced the Rentenmark and Dawes Plan.', '1924–29 saw cultural flowering and economic recovery until the Wall Street Crash.'], key: '1923 Hyperinflation • 1924 Dawes Plan' },
+                    { id: 'h4', unit: 'Germany 1929–1939', title: 'Depression & Nazi Consolidation of Power', summary: 'Wall Street Crash, rise of NSDAP, Reichstag Fire, Enabling Act, and Night of the Long Knives.', points: ['Unemployment reached ~6 million by 1932; Nazis promised "Work and Bread" and blamed communists/Versailles.', 'Enabling Act (March 1933) gave Hitler law-making power without the Reichstag.', 'Night of the Long Knives (June 1934) eliminated SA leader Ernst Röhm and won army backing.'], key: '1933 Enabling Act • 1934 Night of Long Knives' },
+                    { id: 'h5', unit: 'Health & Medicine', title: 'Ancient to Renaissance Medicine', summary: 'Hippocrates & Galen, Four Humours, medieval public health, Vesalius, Paré, and Harvey.', points: ['Galen’s ideas dominated for over 1,000 years, partly backed by the Church.', 'Renaissance breakthroughs: Vesalius (anatomy), Paré (ligatures/less harsh cautery), Harvey (blood circulation).'], key: '1628 Harvey (Circulation of blood)' },
+                    { id: 'h6', unit: 'Health & Medicine', title: 'Vaccination, Germ Theory & the NHS', summary: 'Jenner, Pasteur, Koch, Lister, Fleming’s penicillin, and Aneurin Bevan’s NHS (1948).', points: ['Jenner (1796) used cowpox to protect against smallpox without knowing about microbes.', 'Pasteur (1861) proved microbes cause decay/disease (Germ Theory); Koch identified specific bacteria.', 'Penicillin discovered by Fleming (1928), developed by Florey & Chain; NHS launched 5 July 1948.'], key: '1796 Jenner • 1861 Pasteur • 1948 NHS' }
+                ],
+                flashcards: [
+                    { id: 'hf1', q: 'Two key Acts of Elizabeth’s 1559 Religious Settlement?', a: 'Act of Supremacy and Act of Uniformity.' },
+                    { id: 'hf2', q: 'Why was Mary Queen of Scots executed in 1587?', a: 'The Babington Plot implicated her in a plan to assassinate Elizabeth I.' },
+                    { id: 'hf3', q: 'What was Article 231 of the Treaty of Versailles?', a: 'The War Guilt clause forcing Germany to accept blame for WWI.' },
+                    { id: 'hf4', q: 'How did Gustav Stresemann help stabilise Germany in 1923–24?', a: 'Replaced worthless currency with the Rentenmark and negotiated the Dawes Plan.' },
+                    { id: 'hf5', q: 'What did the Enabling Act (1933) do?', a: 'Allowed Hitler to pass laws without Reichstag approval.' },
+                    { id: 'hf6', q: 'Who proved blood circulates around the body in 1628?', a: 'William Harvey.' },
+                    { id: 'hf7', q: 'Who published Germ Theory in 1861?', a: 'Louis Pasteur.' },
+                    { id: 'hf8', q: 'When did the NHS begin?', a: '5 July 1948.' }
+                ],
+                quiz: [
+                    { topic: 'Elizabethan Age', q: 'Which plot led to Mary Queen of Scots’ execution?', options: ['Gunpowder Plot', 'Babington Plot', 'Tilbury Plot', 'Armada Plot'], answer: 1, exp: 'Walsingham intercepted letters in the Babington Plot.' },
+                    { topic: 'Elizabethan Age', q: 'What tactic broke the Armada at Calais?', options: ['Submarines', 'Fireships', 'Longbows', 'Blockade'], answer: 1, exp: 'English fireships forced Spanish ships to cut anchors and scatter.' },
+                    { topic: 'Germany 1919–1929', q: 'What caused 1923 hyperinflation?', options: ['Printing money to pay Ruhr strikers', 'Joining the League of Nations', 'The Dawes Plan', 'The Munich Putsch'], answer: 0, exp: 'Printing excess paper money devalued the mark rapidly.' },
+                    { topic: 'Germany 1929–1939', q: 'What happened in June 1934?', options: ['Wall Street Crash', 'Night of the Long Knives', 'Treaty of Versailles', 'NHS founded'], answer: 1, exp: 'Hitler purged SA leadership during the Night of the Long Knives.' },
+                    { topic: 'Health & Medicine', q: 'Who created the smallpox vaccine in 1796?', options: ['Edward Jenner', 'Robert Koch', 'Joseph Lister', 'Alexander Fleming'], answer: 0, exp: 'Jenner inoculated using cowpox.' },
+                    { topic: 'Health & Medicine', q: 'Who introduced carbolic acid antiseptics?', options: ['William Harvey', 'Joseph Lister', 'Andreas Vesalius', 'Edward Jenner'], answer: 1, exp: 'Lister reduced post-surgery infection with carbolic acid.' },
+                    { topic: 'Health & Medicine', q: 'Who mass-produced penicillin for medicine?', options: ['Florey and Chain', 'Pasteur and Koch', 'Jenner and Harvey', 'Bevan and Beveridge'], answer: 0, exp: 'Howard Florey and Ernst Chain developed penicillin into a usable drug.' },
+                    { topic: 'Germany 1919–1929', q: 'Roughly how many Germans were unemployed by 1932?', options: ['500,000', '1.5 million', '6 million', '20 million'], answer: 2, exp: 'Unemployment rose to around 6 million during the Depression.' }
+                ],
+                extended: [
+                    {
+                        id: 'he1', marks: 8, topic: 'Germany 1929–1939',
+                        prompt: 'Explain why the Nazi Party gained support rapidly between 1929 and 1932. Include both economic factors and Nazi methods.',
+                        modelAnswer: 'The 1929 Wall Street Crash triggered the Great Depression in Germany: US loans were recalled, businesses collapsed, and unemployment reached around 6 million. Many Germans lost faith in the Weimar government’s ability to solve the crisis. At the same time, Hitler and the Nazis used simple, repeated slogans ("Work and Bread"), powerful propaganda run by Goebbels, rallies, and SA intimidation against communists to appeal to worried middle-class voters, farmers, and the unemployed.',
+                        points: [
+                            'Explains the impact of the 1929 Wall Street Crash / Great Depression (recalled loans, mass unemployment)',
+                            'Links economic hardship to declining trust in the Weimar government',
+                            'Analyses Nazi methods such as propaganda, rallies, simple scapegoating slogans, or SA presence'
+                        ]
+                    },
+                    {
+                        id: 'he2', marks: 8, topic: 'Health & Medicine',
+                        prompt: 'Compare the importance of Louis Pasteur’s Germ Theory with Alexander Fleming’s discovery of penicillin in improving health.',
+                        modelAnswer: 'Pasteur’s Germ Theory (1861) was a major turning point because it proved microorganisms cause decay and disease, replacing miasma and spontaneous generation. This enabled Koch to identify specific bacteria and Lister to use antiseptics, preventing infection. However, it did not cure bacterial infections once inside the body. Fleming’s discovery of penicillin (1928) — developed by Florey and Chain — provided the first effective antibiotic to cure bacterial illnesses inside patients, saving millions of lives.',
+                        points: [
+                            'Explains how Germ Theory changed understanding of disease and enabled prevention/antisepsis',
+                            'Explains how penicillin/antibiotics treated bacterial infections inside the body',
+                            'Makes a clear comparative judgement on how each contributed to better health'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'cs', name: 'Computer Science', board: 'OCR', emoji: '💻',
+                color: 'from-cyan-600 to-blue-600',
+                topics: [
+                    { id: 'c1', unit: 'J277 Paper 1', title: '1.1 Systems Architecture & CPU', summary: 'Von Neumann architecture, Fetch-Decode-Execute cycle, registers, and CPU performance factors.', points: ['Registers: PC (next instruction address), MAR, MDR, CIR, ACC (ALU results).', 'Performance factors: Clock speed (Hz), Cache size, Number of cores.', 'Embedded systems have a single dedicated function inside larger devices.'], key: 'FDE: Fetch → Decode → Execute' },
+                    { id: 'c2', unit: 'J277 Paper 1', title: '1.2 Memory & Storage', summary: 'RAM, ROM, virtual memory, HDD/SSD/optical storage, and binary/hex/text/image/sound.', points: ['RAM is volatile; ROM is non-volatile; virtual memory uses secondary storage when RAM is full.', 'SSD uses flash memory (no moving parts, faster, quieter); HDD uses magnetic platters.', 'Sound file size (bits) = sample rate × bit depth × duration (seconds).'], key: 'Sound = Sample Rate × Depth × Time' },
+                    { id: 'c3', unit: 'J277 Paper 1', title: '1.3–1.4 Networks, Protocols & Security', summary: 'LAN/WAN, client-server vs peer-to-peer, DNS, TCP/IP, malware, social engineering, and defences.', points: ['DNS translates domain names (like akuja.uk) into IP addresses.', 'Social engineering (phishing, blagging) manipulates people rather than software flaws.', 'Defences: firewalls, encryption, anti-malware, penetration testing, strong authentication.'], key: 'DNS: Domain Name → IP Address' },
+                    { id: 'c4', unit: 'J277 Paper 1', title: '1.5–1.6 Systems Software & Legislation', summary: 'OS functions, encryption/defragmentation/compression, and ethical/legal/environmental impacts.', points: ['Lossy compression permanently removes data (smaller file, e.g. MP3/JPEG); lossless preserves all data.', 'Key laws: Data Protection Act 2018, Computer Misuse Act, Copyright Designs and Patents Act.'], key: 'Lossy = Smaller, irreversible  |  Lossless = Reversible' },
+                    { id: 'c5', unit: 'J277 Paper 2', title: '2.1–2.2 Algorithms & Programming', summary: 'Abstraction, decomposition, trace tables, Linear/Binary search, Bubble/Merge/Insertion sort, and data types.', points: ['Binary search checks middle element and discards half the sorted list each step.', 'Boolean, integer, real/float, character, string; selection (IF) and iteration (FOR/WHILE).'], key: 'Binary Search needs a SORTED list' },
+                    { id: 'c6', unit: 'J277 Paper 2', title: '2.3–2.5 Robust Code, Boolean Logic & IDEs', summary: 'Defensive design, syntax vs logic errors, SQL, truth tables, logic gates, and IDE tools.', points: ['Defensive design: input validation, authentication, maintainability (comments/meaningful names).', 'Logic gates: AND, OR, NOT; truth tables list every possible binary input combination.'], key: 'SQL: SELECT … FROM … WHERE …' }
+                ],
+                flashcards: [
+                    { id: 'cf1', q: 'What does the Program Counter (PC) hold?', a: 'The memory address of the next instruction to be fetched.' },
+                    { id: 'cf2', q: 'What is Virtual Memory and why is it used?', a: 'A section of secondary storage used as extra RAM when main RAM is full.' },
+                    { id: 'cf3', q: 'What does DNS do?', a: 'Translates human-readable domain names into IP addresses.' },
+                    { id: 'cf4', q: 'Difference between lossy and lossless compression?', a: 'Lossy permanently removes data for smaller files; lossless keeps all original data intact.' },
+                    { id: 'cf5', q: 'What is the main requirement for Binary Search?', a: 'The list must be sorted.' },
+                    { id: 'cf6', q: 'Difference between a syntax error and a logic error?', a: 'Syntax breaks grammar rules (prevents running); logic means program runs but gives wrong output.' },
+                    { id: 'cf7', q: 'What does a firewall do?', a: 'Monitors and filters incoming/outgoing network traffic based on rules.' },
+                    { id: 'cf8', q: 'What is a truth table?', a: 'A table showing all possible input combinations and resulting outputs for a Boolean expression.' }
+                ],
+                quiz: [
+                    { topic: 'J277 Paper 1', q: 'Which factor does NOT directly increase CPU processing power?', options: ['Higher clock speed', 'Larger cache', 'More cores', 'Larger optical disc'], answer: 3, exp: 'Optical disc is secondary storage, not a CPU performance factor.' },
+                    { topic: 'J277 Paper 1', q: 'Which storage uses NAND flash with no moving parts?', options: ['HDD', 'SSD', 'Blu-ray', 'Magnetic tape'], answer: 1, exp: 'Solid-state drives (SSDs) use flash memory.' },
+                    { topic: 'J277 Paper 1', q: 'Which attack tricks users via fake emails/websites?', options: ['Phishing', 'Defragmentation', 'Compression', 'Indexing'], answer: 0, exp: 'Phishing is a form of social engineering.' },
+                    { topic: 'J277 Paper 2', q: 'How many rows are in a truth table for 2 inputs (A and B)?', options: ['2', '3', '4', '8'], answer: 2, exp: '2² = 4 combinations (00, 01, 10, 11).' },
+                    { topic: 'J277 Paper 2', q: 'Which SQL command filters rows?', options: ['SELECT', 'FROM', 'WHERE', 'ORDER'], answer: 2, exp: 'WHERE specifies the condition rows must meet.' },
+                    { topic: 'J277 Paper 1', q: 'Which type of error lets a program run but produces the wrong result?', options: ['Syntax error', 'Logic error', 'Compiler error', 'Typo error'], answer: 1, exp: 'A logic error is a flaw in algorithm design.' },
+                    { topic: 'J277 Paper 1', q: 'Which compression is best when every bit of data must be restored?', options: ['Lossy', 'Lossless', 'JPEG', 'MP3'], answer: 1, exp: 'Lossless compression avoids permanent data loss.' },
+                    { topic: 'J277 Paper 2', q: 'What is an embedded system?', options: ['A gaming PC', 'A dedicated computer built into a device', 'A cloud server', 'An external monitor'], answer: 1, exp: 'Embedded systems perform a dedicated control task inside larger devices.' }
+                ],
+                extended: [
+                    {
+                        id: 'ce1', marks: 6, topic: 'Networks & Security',
+                        prompt: 'A school runs an online revision portal and stores student accounts. Discuss the security risks and recommend ways to protect the system.',
+                        modelAnswer: 'Risks include brute-force password guessing, phishing emails targeting students/staff, malware, and SQL injection on login/search forms. To protect the system, the school should enforce strong passwords and rate-limiting/MFA against brute-force attacks, use HTTPS with TLS encryption so data is protected in transit, sanitise/parameterise inputs to prevent SQL injection, and keep firewalls and anti-malware up to date.',
+                        points: [
+                            'Identifies realistic threats (e.g. brute-force, phishing, malware, SQL injection)',
+                            'Recommends matching technical/procedural defences (e.g. encryption/HTTPS, input validation, firewalls, training)',
+                            'Explains how the defences reduce risk to student data'
+                        ]
+                    },
+                    {
+                        id: 'ce2', marks: 6, topic: 'Algorithms & Programming',
+                        prompt: 'Compare Linear Search and Binary Search on a list of 1,000 items. Explain when each is more appropriate.',
+                        modelAnswer: 'Linear search checks items sequentially from start to finish; on 1,000 items it can take up to 1,000 comparisons in the worst case, but it works on unsorted lists. Binary search repeatedly checks the middle element and halves the search space; on 1,000 sorted items it takes at most ~10 comparisons (log₂ 1000 ≈ 10), making it much faster on large sorted lists, though it requires the list to be sorted first.',
+                        points: [
+                            'Describes how both algorithms search (sequential vs halving sorted list)',
+                            'Compares efficiency/number of steps on larger datasets',
+                            'States the sorted-list requirement for binary search and when linear search is suitable'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'business', name: 'Business', board: 'Edexcel', emoji: '💼',
+                color: 'from-emerald-600 to-teal-600',
+                topics: [
+                    { id: 'b1', unit: 'Theme 1', title: '1.1–1.2 Enterprise, USP & Market Research', summary: 'Risk vs reward, adding value, primary/secondary research, and market mapping.', points: ['Added Value = Selling Price − Cost of Bought-In Materials.', 'Primary research is tailored and up to date; secondary research is cheaper and quicker to gather.'], key: 'Added Value = Price − Bought-In Costs' },
+                    { id: 'b2', unit: 'Theme 1', title: '1.3 Costs, Revenue, Breakeven & Cash Flow', summary: 'Fixed/variable costs, breakeven point, margin of safety, and cash flow forecasting.', points: ['Breakeven = Fixed Costs ÷ (Selling Price − Variable Cost per unit).', 'Profitable businesses can still fail if cash flow runs out (insolvency).'], key: 'Breakeven = FC ÷ (SP − VC)' },
+                    { id: 'b3', unit: 'Theme 1', title: '1.4–1.5 Business Ownership & External Influences', summary: 'Sole trader, partnership, Ltd, franchising, interest rates, exchange rates, and legislation.', points: ['Ltd offers limited liability and shares sold privately; sole traders have unlimited liability.', 'SPICED: Strong Pound Imports Cheap Exports Dear.'], key: 'SPICED: Strong Pound Imports Cheap' },
+                    { id: 'b4', unit: 'Theme 2', title: '2.1–2.2 Growth & Marketing Mix (4 Ps)', summary: 'Organic/inorganic growth, economies of scale, Product Life Cycle, and pricing/promotion.', points: ['Economies of scale lower average unit cost as output increases.', '4 Ps: Product, Price, Place, Promotion — must fit target market and brand.'], key: 'Economies of Scale → Lower Unit Cost' },
+                    { id: 'b5', unit: 'Theme 2', title: '2.3 Operations (Production, Quality & Suppliers)', summary: 'Job, batch, and flow production; lean production/JIT; quality control vs assurance.', points: ['Flow production suits high-volume standardised goods; job suits bespoke orders.', 'Just-In-Time (JIT) reduces storage costs but risks stockouts if suppliers delay.'], key: 'JIT = Low stock cost, higher supply risk' },
+                    { id: 'b6', unit: 'Theme 2', title: '2.4–2.5 Finance & Human Resources', summary: 'Gross/Net profit margins, ARR, organisational structures, recruitment, and motivation.', points: ['Gross Profit = Revenue − Cost of Sales; Net Profit = Gross Profit − Expenses.', 'Financial motivation (piece rate, bonus, commission) vs non-financial (training, autonomy, career progression).'], key: 'Net Profit Margin = (Net Profit ÷ Rev) × 100' }
+                ],
+                flashcards: [
+                    { id: 'bf1', q: 'Breakeven point formula?', a: 'Fixed Costs ÷ (Selling Price per unit − Variable Cost per unit)' },
+                    { id: 'bf2', q: 'What does SPICED stand for in exchange rates?', a: 'Strong Pound Imports Cheap Exports Dear.' },
+                    { id: 'bf3', q: 'What is a risk of Just-In-Time (JIT) stock control?', a: 'Production can halt if a supplier delivers late or demand spikes unexpectedly.' },
+                    { id: 'bf4', q: 'Gross Profit formula?', a: 'Sales Revenue − Cost of Sales' },
+                    { id: 'bf5', q: 'Main benefit of a Private Limited Company (Ltd) over a sole trader?', a: 'Limited liability protects owners’ personal wealth.' },
+                    { id: 'bf6', q: 'What is an economy of scale?', a: 'Cost advantages gained by increasing scale of production, lowering average unit cost.' },
+                    { id: 'bf7', q: 'Difference between cash and profit?', a: 'Cash is money flowing in/out of the bank; profit is revenue minus costs (including credit sales).' },
+                    { id: 'bf8', q: 'Give two non-financial methods of motivation.', a: 'Job enrichment/autonomy, training, recognition, or career progression.' }
+                ],
+                quiz: [
+                    { topic: 'Theme 1', q: 'FC = £12,000, SP = £25, VC = £13. Breakeven units?', options: ['480', '923', '1,000', '1,200'], answer: 2, exp: '12,000 ÷ (25 − 13) = 12,000 ÷ 12 = 1,000 units.' },
+                    { topic: 'Theme 1', q: 'Under SPICED, if the pound strengthens, UK exports become:', options: ['Cheaper abroad', 'More expensive abroad', 'Unaffected', 'Free'], answer: 1, exp: 'A stronger pound makes UK exports more expensive for overseas buyers.' },
+                    { topic: 'Theme 2', q: 'Bespoke custom-made wedding dresses best fit which production method?', options: ['Flow', 'Batch', 'Job', 'Automated line'], answer: 2, exp: 'Job production suits unique, one-off customer orders.' },
+                    { topic: 'Theme 2', q: 'Revenue = £80,000, Cost of Sales = £32,000. Gross Profit?', options: ['£112,000', '£48,000', '£32,000', '£56,000'], answer: 1, exp: '£80,000 − £32,000 = £48,000.' },
+                    { topic: 'Theme 1', q: 'Which is an example of primary market research?', options: ['Government census', 'Competitor brochure', 'Customer questionnaire', 'Trade magazine'], answer: 2, exp: 'Surveys/questionnaires gather new first-hand data.' },
+                    { topic: 'Theme 2', q: 'Lower average cost per unit from buying in bulk is a:', options: ['Diseconomy of scale', 'Purchasing economy of scale', 'Variable cost', 'Net loss'], answer: 1, exp: 'Buying larger quantities lowers per-unit input cost.' },
+                    { topic: 'Theme 2', q: 'Delegating authority down a hierarchy increases:', options: ['Span of control', 'Employee empowerment/motivation', 'Fixed rent', 'Tax rate'], answer: 1, exp: 'Empowerment can boost motivation and decision speed.' },
+                    { topic: 'Theme 1', q: 'Opening cash = £1,500, Net cash flow = −£600. Closing balance?', options: ['£2,100', '£900', '−£900', '£600'], answer: 1, exp: '£1,500 − £600 = £900.' }
+                ],
+                extended: [
+                    {
+                        id: 'be1', marks: 9, topic: 'Operations & Growth',
+                        prompt: 'A bakery plans to switch from batch production to Just-In-Time (JIT) ordering and expand into online deliveries. Evaluate this decision.',
+                        modelAnswer: 'Switching to JIT lowers warehousing/storage costs and reduces food waste on perishable ingredients, improving cash flow. Expanding online widens reach beyond local footfall. However, perishable ingredients face high risk if a supplier is delayed, potentially halting baking or damaging reputation with late orders. Overall, JIT works well for predictable repeat staples if reliable local suppliers are contracted, while keeping a small buffer on key ingredients reduces risk.',
+                        points: [
+                            'Identifies benefits (e.g. lower waste/storage costs, wider online market)',
+                            'Identifies risks/drawbacks (e.g. supplier delays, delivery/packaging costs)',
+                            'Gives a balanced evaluation/conclusion linked to business context'
+                        ]
+                    },
+                    {
+                        id: 'be2', marks: 6, topic: 'Finance',
+                        prompt: 'Explain how a business can be profitable yet still face cash flow problems.',
+                        modelAnswer: 'Profit is calculated when sales are made (Revenue minus Costs), even if customers buy on trade credit and have not paid yet. Cash flow tracks actual cash entering and leaving the bank account. If a business pays suppliers, wages, and rent immediately while waiting 30–60 days for customer payments—or buys large amounts of stock upfront—it can run out of cash despite making a profit on paper.',
+                        points: [
+                            'Distinguishes between profit (revenue minus costs) and cash flow (actual cash movement)',
+                            'Explains timing differences such as credit terms or upfront expenses',
+                            'Shows how running out of cash causes severe short-term difficulty'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'biology', name: 'Biology', board: 'AQA', emoji: '🧬',
+                color: 'from-green-600 to-emerald-600',
+                topics: [
+                    { id: 'bio1', unit: 'Paper 1', title: '1. Cell Biology & Transport', summary: 'Cell organelles, cell division/mitosis, stem cells, diffusion, osmosis, and active transport.', points: ['Eukaryotes have genetic material enclosed in a nucleus; prokaryotes (bacteria) do not.', 'Osmosis is water movement from dilute to more concentrated solution across a partially permeable membrane.'], key: 'Magnification = Image ÷ Actual' },
+                    { id: 'bio2', unit: 'Paper 1', title: '2. Organisation, Enzymes & Heart', summary: 'Cells/tissues/organs, enzyme denaturation, digestive organs, cardiovascular system, and plant transport.', points: ['Carbohydrases break carbs → simple sugars; proteases → amino acids; lipases → glycerol + fatty acids.', 'Bile (from liver, stored in gall bladder) neutralises stomach acid and emulsifies fats.'], key: 'Lipids → Lipase → Glycerol + Fatty Acids' },
+                    { id: 'bio3', unit: 'Paper 1', title: '3. Infection & Response', summary: 'Communicable diseases, viral/bacterial/fungal/protist examples, immune defence, vaccines, and drugs.', points: ['White blood cells defend via phagocytosis, producing antibodies, and producing antitoxins.', 'Clinical trials test toxicity, efficacy, and dose (placebo/double-blind reduces bias).'], key: 'Antibiotics treat bacteria, not viruses' },
+                    { id: 'bio4', unit: 'Paper 1', title: '4. Bioenergetics', summary: 'Photosynthesis equation & limiting factors, aerobic/anaerobic respiration, and exercise response.', points: ['Limiting factors: light intensity, CO₂, temperature (and chlorophyll).', 'Oxygen debt after vigorous exercise is repaid as lactic acid is broken down.'], key: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂' },
+                    { id: 'bio5', unit: 'Paper 2', title: '5. Homeostasis & Response', summary: 'Nervous system, synapses, reflex arc, hormones, blood glucose, menstrual cycle, and contraception.', points: ['Synapses use chemicals (neurotransmitters) to diffuse across the gap between neurones.', 'FSH matures an egg; LH triggers ovulation; oestrogen/progesterone regulate the uterus lining.'], key: 'Reflex: Receptor → Sensory → Relay → Motor → Effector' },
+                    { id: 'bio6', unit: 'Paper 2', title: '6–7. Genetics, Evolution & Ecology', summary: 'DNA/genome, inheritance crosses, natural selection, selective breeding, pyramids of biomass, and biodiversity.', points: ['Natural selection: variation → survival of fittest → advantageous alleles passed on.', 'Biomass decreases up a food chain due to waste, movement, and heat loss from respiration.'], key: 'Natural Selection → Adaptation & Evolution' }
+                ],
+                flashcards: [
+                    { id: 'biof1', q: 'Magnification formula?', a: 'Image Size ÷ Actual Size' },
+                    { id: 'biof2', q: 'What role does bile play in digestion?', a: 'Neutralises stomach acid (for small intestine enzymes) and emulsifies fats.' },
+                    { id: 'biof3', q: 'Three ways white blood cells defend against pathogens?', a: 'Phagocytosis (engulfing), producing antibodies, and producing antitoxins.' },
+                    { id: 'biof4', q: 'Word equation for anaerobic respiration in muscle cells?', a: 'Glucose → Lactic acid (+ small energy release)' },
+                    { id: 'biof5', q: 'How does a signal cross a synapse?', a: 'Neurotransmitter chemicals diffuse across the gap to bind to receptors on the next neurone.' },
+                    { id: 'biof6', q: 'Key difference between mitosis and meiosis?', a: 'Mitosis gives 2 identical diploid cells (growth/repair); meiosis gives 4 varied haploid gametes.' },
+                    { id: 'biof7', q: 'Why does biomass drop at each trophic level?', a: 'Energy/biomass is lost in waste, faeces, movement, and respiration (heat).' },
+                    { id: 'biof8', q: 'Name the four bases of DNA.', a: 'A, T, C, and G (A pairs with T; C pairs with G).' }
+                ],
+                quiz: [
+                    { topic: 'Paper 1', q: 'Which structure is found in prokaryotic cells?', options: ['Mitochondria', 'Nucleus', 'Plasmids', 'Chloroplasts'], answer: 2, exp: 'Bacteria (prokaryotes) have circular DNA and plasmids, not a nucleus.' },
+                    { topic: 'Paper 1', q: 'Where is bile stored?', options: ['Pancreas', 'Gall bladder', 'Stomach', 'Kidney'], answer: 1, exp: 'The liver makes bile; the gall bladder stores it.' },
+                    { topic: 'Paper 1', q: 'Why do antibiotics not cure measles?', options: ['Measles is bacterial', 'Measles is caused by a virus', 'Antibiotics only work in plants', 'Measles is genetic'], answer: 1, exp: 'Measles is a viral infection; antibiotics do not kill viruses.' },
+                    { topic: 'Paper 1', q: 'Which factor can limit photosynthesis on a bright, warm day?', options: ['Carbon dioxide concentration', 'Lack of oxygen', 'Nitrogen gas', 'Sound'], answer: 0, exp: 'CO₂ is a key raw material and limiting factor.' },
+                    { topic: 'Paper 2', q: 'Which hormone triggers ovulation?', options: ['LH', 'Insulin', 'Adrenaline', 'Thyroxine'], answer: 0, exp: 'Luteinising hormone (LH) stimulates release of an egg.' },
+                    { topic: 'Paper 2', q: 'Base pairing in DNA matches A with:', options: ['G', 'C', 'T', 'U'], answer: 2, exp: 'Adenine (A) pairs with Thymine (T).' },
+                    { topic: 'Paper 2', q: 'A quadrat is used to measure:', options: ['Blood pressure', 'Species distribution/abundance', 'Heart rate', 'Enzyme pH'], answer: 1, exp: 'Quadrats sample plants or slow-moving organisms.' },
+                    { topic: 'Paper 1', q: 'Osmosis is the movement of:', options: ['Water down a water concentration gradient', 'Sugars up a gradient', 'Proteins through cell walls', 'Oxygen by active transport'], answer: 0, exp: 'Osmosis specifically refers to water across a partially permeable membrane.' }
+                ],
+                extended: [
+                    {
+                        id: 'bioe1', marks: 6, topic: 'Infection & Response',
+                        prompt: 'Explain how vaccination protects an individual and helps reduce the spread of disease in a population.',
+                        modelAnswer: 'A vaccine contains a small quantity of dead or inactive pathogen (or antigens). White blood cells recognise the antigen and produce specific antibodies slowly at first, forming memory lymphocytes. If the real pathogen enters later, memory cells rapidly produce large quantities of antibodies to destroy it before illness develops. When most of the population is vaccinated (herd immunity), fewer people can catch and pass on the pathogen, protecting vulnerable individuals who cannot be vaccinated.',
+                        points: [
+                            'States what a vaccine introduces (dead/inactive pathogen or antigen)',
+                            'Explains antibody production and memory cells leading to a faster secondary response',
+                            'Explains herd immunity / reduced transmission across the population'
+                        ]
+                    },
+                    {
+                        id: 'bioe2', marks: 6, topic: 'Evolution & Genetics',
+                        prompt: 'Explain how antibiotic resistance in bacteria develops through natural selection.',
+                        modelAnswer: 'Within a bacterial population, random mutations create genetic variation so some bacteria are less affected or unaffected by an antibiotic. When antibiotics are used, non-resistant bacteria are killed, while resistant bacteria survive and reproduce. They pass the resistance allele to offspring. Over time—especially if antibiotic courses are overused or not completed—the proportion of resistant bacteria increases.',
+                        points: [
+                            'Mentions random mutation / variation in resistance within bacteria',
+                            'Explains survival and reproduction of resistant bacteria when antibiotics are present',
+                            'Notes passing on of alleles / increase in resistant population over generations'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'chemistry', name: 'Chemistry', board: 'AQA', emoji: '🧪',
+                color: 'from-fuchsia-600 to-purple-600',
+                topics: [
+                    { id: 'ch1', unit: 'Paper 1', title: '1–2. Atomic Structure & Bonding', summary: 'Atomic model, electron shells, periodic table groups, and ionic/covalent/metallic bonding.', points: ['Group 1 metals lose 1 electron (+1 ion); Group 7 halogens gain 1 electron (−1 ion).', 'Giant covalent structures (diamond, graphite, silicon dioxide) have high melting points due to many strong covalent bonds.'], key: 'Group 1 → +1  |  Group 7 → −1' },
+                    { id: 'ch2', unit: 'Paper 1', title: '3. Quantitative Chemistry (Moles)', summary: 'Relative formula mass (Mr), moles, reacting masses, limiting reactants, and concentration.', points: ['Moles (mol) = Mass (g) ÷ Mr.', 'The limiting reactant is completely used up and determines the amount of product formed.'], key: 'Moles = Mass ÷ Mr' },
+                    { id: 'ch3', unit: 'Paper 1', title: '4–5. Chemical Changes, Electrolysis & Energy', summary: 'Reactivity series, acids + metals/bases/carbonates, electrolysis, and bond energies.', points: ['OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.', 'Energy change = sum of bonds broken − sum of bonds made (negative = exothermic).'], key: 'Acid + Metal Carbonate → Salt + H₂O + CO₂' },
+                    { id: 'ch4', unit: 'Paper 2', title: '6. Rate of Chemical Change', summary: 'Calculating rates, collision theory, surface area/concentration/temperature/catalysts, and equilibrium.', points: ['Reactions occur when particles collide with sufficient energy (activation energy) and orientation.', 'Higher temperature increases both collision frequency and particle energy.'], key: 'Rate = Reactant used or Product formed ÷ Time' },
+                    { id: 'ch5', unit: 'Paper 2', title: '7–8. Organic Chemistry & Analysis', summary: 'Hydrocarbons, fractional distillation, cracking (alkane → shorter alkane + alkene), purity, and tests.', points: ['Cracking breaks long alkanes into more useful shorter alkanes and reactive alkenes (decolourise bromine water).', 'Pure substances have fixed melting/boiling points; formulations are carefully designed mixtures.'], key: 'Alkenes turn bromine water colourless' },
+                    { id: 'ch6', unit: 'Paper 2', title: '9–10. Atmosphere & Using Resources', summary: 'Earth’s early vs modern atmosphere, climate change, finite/renewable resources, and life cycle assessments.', points: ['Early atmosphere had high CO₂; oceans absorbed CO₂ and algae/plants produced O₂ via photosynthesis.', 'LCA assesses raw material extraction, manufacture, use, and disposal.'], key: 'Early CO₂ fell as oceans & plants increased' }
+                ],
+                flashcards: [
+                    { id: 'chf1', q: 'Formula linking moles, mass, and Mr?', a: 'Moles = Mass ÷ Mr' },
+                    { id: 'chf2', q: 'What is a limiting reactant?', a: 'The reactant that gets completely used up first, limiting how much product forms.' },
+                    { id: 'chf3', q: 'Why can graphite conduct electricity?', a: 'Each carbon forms 3 bonds, leaving delocalised electrons free to move.' },
+                    { id: 'chf4', q: 'What is the test for an alkene (C=C double bond)?', a: 'Turns orange bromine water colourless.' },
+                    { id: 'chf5', q: 'What does cracking produce?', a: 'Smaller, more useful alkanes plus alkenes from large hydrocarbons.' },
+                    { id: 'chf6', q: 'What defines a pure substance in chemistry?', a: 'A single element or compound not mixed with any other substance (sharp/fixed melting/boiling point).' },
+                    { id: 'chf7', q: 'In electrolysis of an aqueous solution, what forms at the cathode if the metal is more reactive than hydrogen?', a: 'Hydrogen gas.' },
+                    { id: 'chf8', q: 'Name two greenhouse gases.', a: 'Carbon dioxide and methane (also water vapour).' }
+                ],
+                quiz: [
+                    { topic: 'Paper 1', q: 'How many moles are in 18 g of water (H₂O, Mr = 18)?', options: ['0.5', '1', '2', '18'], answer: 1, exp: '18 ÷ 18 = 1 mol.' },
+                    { topic: 'Paper 1', q: 'Which structure has delocalised electrons and layers that slide?', options: ['Diamond', 'Graphite', 'Sodium chloride', 'Methane'], answer: 1, exp: 'Graphite has delocalised electrons and weak forces between layers.' },
+                    { topic: 'Paper 1', q: 'Acid + Metal Carbonate produces:', options: ['Salt + Hydrogen', 'Salt + Water + CO₂', 'Salt + Oxygen', 'Alkalis only'], answer: 1, exp: 'Carbonates produce a salt, water, and carbon dioxide.' },
+                    { topic: 'Paper 2', q: 'Bromine water turns colourless with:', options: ['Alkanes', 'Alkenes', 'Noble gases', 'Sand'], answer: 1, exp: 'Alkenes react with bromine water, decolourising it.' },
+                    { topic: 'Paper 2', q: 'Increasing temperature increases reaction rate because:', options: ['Particles get bigger', 'More frequent & higher-energy collisions occur', 'Activation energy becomes zero', 'Mass decreases'], answer: 1, exp: 'More particles have energy ≥ activation energy and collide more often.' },
+                    { topic: 'Paper 2', q: 'Which gas increased as early photosynthetic organisms grew?', options: ['Carbon dioxide', 'Oxygen', 'Argon', 'Sulfur dioxide'], answer: 1, exp: 'Photosynthesis took in CO₂ and released O₂.' },
+                    { topic: 'Paper 1', q: 'Reduction means:', options: ['Gain of electrons', 'Loss of electrons', 'Gain of mass only', 'Boiling'], answer: 0, exp: 'OIL RIG: Oxidation Is Loss, Reduction Is Gain of electrons.' },
+                    { topic: 'Paper 2', q: 'Cracking is an example of:', options: ['Thermal decomposition', 'Neutralisation', 'Electrolysis', 'Filtration'], answer: 0, exp: 'Cracking uses heat (and often a catalyst) to break down large molecules.' }
+                ],
+                extended: [
+                    {
+                        id: 'che1', marks: 6, topic: 'Rates & Collision Theory',
+                        prompt: 'Explain, using collision theory, why powdered calcium carbonate reacts faster with hydrochloric acid than large marble chips of the same mass.',
+                        modelAnswer: 'Powdered calcium carbonate has a much larger surface area to volume ratio than large marble chips for the same mass. This means more calcium carbonate particles are exposed and available for acid particles to collide with. Therefore, the frequency of successful collisions increases, increasing the rate of reaction.',
+                        points: [
+                            'Identifies higher surface area to volume ratio for the powder',
+                            'States that more reactant particles are exposed/available',
+                            'Links to increased frequency of collisions / successful collisions and faster rate'
+                        ]
+                    },
+                    {
+                        id: 'che2', marks: 6, topic: 'Bonding & Properties',
+                        prompt: 'Compare the structure and melting points of ionic compounds (like sodium chloride) and simple covalent molecules (like water).',
+                        modelAnswer: 'Ionic compounds form a giant lattice of oppositely charged ions held together by strong electrostatic forces of attraction in all directions. A large amount of energy is needed to overcome these strong forces, giving high melting and boiling points. Simple covalent molecules have strong covalent bonds within each molecule, but weak intermolecular forces between molecules; only little energy is needed to overcome these weak forces, so melting and boiling points are low.',
+                        points: [
+                            'Describes giant ionic lattice and strong electrostatic forces requiring lots of energy',
+                            'Describes simple covalent molecules with weak intermolecular forces requiring little energy',
+                            'Explains why ionic compounds have higher melting/boiling points than simple covalent substances'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'physics', name: 'Physics', board: 'AQA', emoji: '⚡',
+                color: 'from-rose-600 to-orange-500',
+                topics: [
+                    { id: 'p1', unit: 'Paper 1', title: '1. Energy, Power & Efficiency', summary: 'Energy stores & transfers, KE, GPE, specific heat capacity, power, and efficiency.', points: ['Ek = ½mv²; Ep = mgh; ΔE = mcΔθ (specific heat capacity).', 'Power P = E ÷ t = W ÷ t; Efficiency = Useful Output ÷ Total Input.'], key: 'Ek = ½mv²  |  Ep = mgh  |  P = E/t' },
+                    { id: 'p2', unit: 'Paper 1', title: '2. Electricity & Circuits', summary: 'Current/charge, Ohm’s law, I-V characteristics, series/parallel circuits, power, and National Grid.', points: ['Q = I × t; V = I × R; P = V × I = I²R; E = P × t.', 'Step-up transformers increase voltage (reduce current) to cut thermal energy loss in cables; step-down lowers it for safe home use.'], key: 'V = I × R  |  P = I²R' },
+                    { id: 'p3', unit: 'Paper 1', title: '3–4. Matter, Radioactivity & Half-Life', summary: 'Density, internal energy & latent heat, nuclear decay (α, β, γ), and half-life.', points: ['E = m × L (latent heat during change of state at constant temperature).', 'Alpha (helium nucleus, strongly ionising, stopped by paper); Beta (electron, thin aluminium); Gamma (EM wave, thick lead/concrete).'], key: 'ρ = m ÷ V  |  E = mL' },
+                    { id: 'p4', unit: 'Paper 2', title: '5. Forces, Motion & Momentum', summary: 'Scalars/vectors, resultant force, Newton’s laws, stopping distance, Hooke’s law, and momentum.', points: ['F = m × a; Momentum p = m × v; Force = Change in momentum ÷ time.', 'Hooke’s law (within limit of proportionality): F = k × e.'], key: 'F = m × a  |  p = mv' },
+                    { id: 'p5', unit: 'Paper 2', title: '6. Waves & Electromagnetic Spectrum', summary: 'Wave properties, v = fλ, reflection/refraction, sound/ultrasound, and EM spectrum.', points: ['Wave speed v (m/s) = frequency f (Hz) × wavelength λ (m).', 'Refraction occurs when a wave changes speed entering a different medium (at an angle to the normal).'], key: 'v = f × λ' },
+                    { id: 'p6', unit: 'Paper 2', title: '7. Magnetism & Electromagnetism', summary: 'Magnetic fields, solenoids, motor effect (F = BIl), Fleming’s Left-Hand Rule, and electromagnetic induction.', points: ['F = B × I × l (force N, flux density T, current A, length m).', 'Changing magnetic field across a conductor induces a potential difference (generator effect / transformers).'], key: 'F = B × I × l' }
+                ],
+                flashcards: [
+                    { id: 'pf1', q: 'Kinetic Energy equation?', a: 'Ek = ½mv²' },
+                    { id: 'pf2', q: 'Electrical power in terms of current and resistance?', a: 'P = I²R' },
+                    { id: 'pf3', q: 'Why does the National Grid step up voltage on transmission lines?', a: 'Higher voltage means lower current, reducing energy wasted as heat in the cables.' },
+                    { id: 'pf4', q: 'What is half-life?', a: 'Time taken for the number of unstable nuclei (or count rate) to halve.' },
+                    { id: 'pf5', q: 'Momentum equation and unit?', a: 'p = m × v, measured in kg·m/s.' },
+                    { id: 'pf6', q: 'Wave speed equation?', a: 'v = f × λ (speed = frequency × wavelength).' },
+                    { id: 'pf7', q: 'What does a thermistor do as temperature increases?', a: 'Its resistance decreases.' },
+                    { id: 'pf8', q: 'Hooke’s Law equation?', a: 'F = k × e (force = spring constant × extension).' }
+                ],
+                quiz: [
+                    { topic: 'Paper 1', q: '2 kg object at 4 m/s. Kinetic energy?', options: ['8 J', '16 J', '32 J', '4 J'], answer: 1, exp: '0.5 × 2 × 4² = 16 J.' },
+                    { topic: 'Paper 1', q: 'Current = 3 A, Resistance = 4 Ω. Power (I²R)?', options: ['12 W', '36 W', '7 W', '48 W'], answer: 1, exp: '3² × 4 = 9 × 4 = 36 W.' },
+                    { topic: 'Paper 2', q: 'Frequency = 50 Hz, wavelength = 4 m. Wave speed?', options: ['12.5 m/s', '200 m/s', '54 m/s', '0.08 m/s'], answer: 1, exp: 'v = f × λ = 50 × 4 = 200 m/s.' },
+                    { topic: 'Paper 1', q: 'Count rate drops from 800 to 100 in 3 half-lives. One half-life is:', options: ['800 ÷ 3', 'Total time ÷ 3', '100 × 3', '800 − 100'], answer: 1, exp: '800 → 400 → 200 → 100 is 3 half-lives, so each is total time ÷ 3.' },
+                    { topic: 'Paper 2', q: 'Mass = 5 kg, velocity = 6 m/s. Momentum?', options: ['11 kg·m/s', '30 kg·m/s', '150 kg·m/s', '1.2 kg·m/s'], answer: 1, exp: 'p = m × v = 5 × 6 = 30 kg·m/s.' },
+                    { topic: 'Paper 2', q: 'A vector quantity has:', options: ['Magnitude only', 'Magnitude and direction', 'Units only', 'Zero mass'], answer: 1, exp: 'Vectors have both magnitude and direction (e.g. force, velocity, momentum).' },
+                    { topic: 'Paper 1', q: 'During a change of state (melting/boiling), temperature:', options: ['Increases rapidly', 'Stays constant while latent heat is absorbed/released', 'Drops to 0°C', 'Doubles'], answer: 1, exp: 'Energy goes into breaking/forming intermolecular bonds rather than raising temperature.' },
+                    { topic: 'Paper 2', q: 'In Fleming’s Left-Hand Rule, the thumb represents:', options: ['Magnetic field', 'Current', 'Force (motion)', 'Voltage'], answer: 2, exp: 'Thumb = Force, First finger = Field, seCond finger = Current.' }
+                ],
+                extended: [
+                    {
+                        id: 'pe1', marks: 6, topic: 'Forces & Motion',
+                        prompt: 'Explain the difference between thinking distance and braking distance, and describe factors that increase each.',
+                        modelAnswer: 'Thinking distance is the distance a vehicle travels during the driver’s reaction time before the brakes are applied; it increases with higher speed, tiredness, alcohol/drugs, or distractions like a phone. Braking distance is the distance travelled while the vehicle is braking until it stops; it increases with higher speed, wet/icy road conditions, worn tyres, or worn brakes. Stopping distance is the sum of both.',
+                        points: [
+                            'Defines thinking distance (reaction time before braking) and braking distance (while braking)',
+                            'Gives at least two valid factors increasing thinking distance',
+                            'Gives at least two valid factors increasing braking distance'
+                        ]
+                    },
+                    {
+                        id: 'pe2', marks: 6, topic: 'Energy & Electricity',
+                        prompt: 'Explain how the National Grid transfers electrical energy efficiently from power stations to homes.',
+                        modelAnswer: 'Power stations generate electricity, and step-up transformers increase the potential difference to very high values for transmission through overhead/underground cables. Increasing voltage reduces the current for the same power transferred (P = VI). Because power lost as heat in cables is P = I²R, a smaller current greatly reduces thermal energy wasted, improving efficiency. Step-down transformers then reduce the potential difference to a safer level for homes.',
+                        points: [
+                            'Mentions step-up transformers increasing potential difference and lowering current',
+                            'Uses P = I²R or explains reduced thermal/heat loss in transmission cables',
+                            'Mentions step-down transformers reducing potential difference for safe domestic use'
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        /* =========================================================
+           3. STATE & PERSISTENCE (SUPABASE + LOCALSTORAGE)
+           ========================================================= */
+        const USERS_KEY = 'akuja_users_v2';
+        const SESSION_KEY = 'akuja_session_v2';
+        let authTab = 'login';
+        let pendingEmail = '';
+        let currentUser = null;
+        let currentBoard = 'ALL';
+        let currentSubject = null;
+        let currentMode = 'notes';
+        let quizFilter = 'ALL';
+        let fcIdx = 0;
+        let fcFlipped = false;
+        let qState = { questions: [], index: 0, score: 0, answered: false, finished: false };
+
+        function defaultProgress() {
+            return {
+                xp: 0,
+                streak: 1,
+                topicsRead: {},
+                masteredCards: {},
+                bestQuiz: {},
+                quizzesCompleted: 0,
+                essays: {} // { [essayId]: { draft: '', checked: [], savedAt: '' } }
+            };
+        }
+
+        function readLocalUsers() {
+            try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+            catch { return {}; }
+        }
+        function writeLocalUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+        async function persistProgress() {
+            if (!currentUser) return;
+            const p = currentUser.progress;
+
+            // Always mirror to localStorage as instant offline cache
+            const localUsers = readLocalUsers();
+            if (localUsers[currentUser.email]) {
+                localUsers[currentUser.email].progress = p;
+                writeLocalUsers(localUsers);
+            }
+
+            if (supabaseClient && currentUser.id) {
+                try {
+                    await supabaseClient.from('profiles').upsert({
+                        id: currentUser.id,
+                        email: currentUser.email,
+                        full_name: currentUser.name,
+                        xp: p.xp,
+                        streak: p.streak || 1,
+                        updated_at: new Date().toISOString()
+                    });
+                    if (currentSubject) {
+                        await supabaseClient.from('user_progress').upsert({
+                            user_id: currentUser.id,
+                            subject_id: currentSubject.id,
+                            topics_read: p.topicsRead[currentSubject.id] || [],
+                            mastered_cards: p.masteredCards[currentSubject.id] || [],
+                            updated_at: new Date().toISOString()
+                        }, { onConflict: 'user_id,subject_id' });
+                    }
+                } catch (e) {
+                    console.warn('Supabase sync issue:', e);
+                }
+            }
+            refreshStatsUI();
+        }
+
+        async function recordQuizAttempt(subjectId, score, total) {
+            if (!supabaseClient || !currentUser?.id) return;
+            try {
+                await supabaseClient.from('quiz_attempts').insert({
+                    user_id: currentUser.id,
+                    subject_id: subjectId,
+                    score,
+                    total
+                });
+            } catch (e) {
+                console.warn('Quiz attempt insert issue:', e);
+            }
+        }
+
+        function hashPass(s) {
+            let h = 0;
+            for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+            return 'u_' + Math.abs(h);
+        }
+
+        /* =========================================================
+           4. NAVIGATION VIEWS
+           ========================================================= */
+        function hideAllViews() {
+            ['homeView', 'featuresView', 'dashboardView', 'workspaceView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+        function setActiveNav(key) {
+            document.querySelectorAll('.nav-link').forEach(el => {
+                const active = el.dataset.nav === key;
+                el.className = active
+                    ? 'nav-link text-white font-semibold transition-colors'
+                    : 'nav-link text-slate-400 hover:text-white transition-colors';
+            });
+        }
+        function goHome() { hideAllViews(); setActiveNav('home'); document.getElementById('homeView').classList.remove('hidden'); }
+        function goFeatures() { hideAllViews(); setActiveNav('features'); document.getElementById('featuresView').classList.remove('hidden'); }
+        function goDashboard() {
+            if (!currentUser) { openAuthModal('login'); return; }
+            hideAllViews(); setActiveNav('subjects');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            renderSubjectsGrid();
+            refreshStatsUI();
+        }
+        function goSubjects() { goDashboard(); }
+        function startRevisingFree() {
+            if (!currentUser) loginAsGuest();
+            goDashboard();
+        }
+
+        /* =========================================================
+           5. AUTH, VERIFICATION & PASSWORD RESET
+           ========================================================= */
+        function openAuthModal(tab = 'login') {
+            switchAuthTab(tab);
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+        function switchAuthTab(tab) {
+            authTab = tab;
+            document.getElementById('authTabs').classList.remove('hidden');
+            document.getElementById('forgotForm').classList.add('hidden');
+            document.getElementById('newPasswordForm').classList.add('hidden');
+            document.getElementById('mainAuthForm').classList.remove('hidden');
+            document.getElementById('authError').classList.add('hidden');
+            document.getElementById('verifyBanner').classList.add('hidden');
+
+            const isSignup = tab === 'signup';
+            document.getElementById('authHeading').innerHTML = isSignup ? 'Create <span class="text-violet-400">Akuja</span> Account' : 'Log In to <span class="text-violet-400">Akuja</span>';
+            document.getElementById('nameFieldWrap').classList.toggle('hidden', !isSignup);
+            document.getElementById('forgotBtn').classList.toggle('hidden', isSignup);
+            document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account & Verify Email' : 'Log In';
+            document.getElementById('tabLogin').className = !isSignup
+                ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-white transition-all'
+                : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-all';
+            document.getElementById('tabSignup').className = isSignup
+                ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-violet-600 text-white transition-all'
+                : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition-all';
+        }
+
+        function openForgotForm() {
+            document.getElementById('authTabs').classList.add('hidden');
+            document.getElementById('mainAuthForm').classList.add('hidden');
+            document.getElementById('newPasswordForm').classList.add('hidden');
+            document.getElementById('forgotForm').classList.remove('hidden');
+            document.getElementById('authHeading').innerHTML = 'Reset <span class="text-violet-400">Password</span>';
+            document.getElementById('forgotMsg').classList.add('hidden');
+            const typedEmail = document.getElementById('authEmail').value.trim();
+            if (typedEmail) document.getElementById('forgotEmail').value = typedEmail;
+        }
+
+        async function handleForgotPassword(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+            const msgEl = document.getElementById('forgotMsg');
+            if (supabaseClient) {
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin
+                });
+                if (error) {
+                    msgEl.textContent = error.message;
+                    msgEl.className = 'text-xs text-rose-400';
+                } else {
+                    msgEl.textContent = 'Password reset link sent! Check your email inbox and spam folder.';
+                    msgEl.className = 'text-xs text-emerald-300';
+                }
+                msgEl.classList.remove('hidden');
+            } else {
+                msgEl.textContent = 'Guest mode uses local storage; enable Supabase for email reset links.';
+                msgEl.className = 'text-xs text-amber-300';
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        async function handleNewPassword(e) {
+            e.preventDefault();
+            const pw = document.getElementById('newPasswordInput').value;
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient.auth.updateUser({ password: pw });
+            if (error) {
+                showToast(error.message);
+            } else {
+                showToast('Password updated! You can now use Akuja.');
+                closeAuthModal();
+            }
+        }
+
+        async function resendVerification() {
+            if (!supabaseClient || !pendingEmail) return;
+            const { error } = await supabaseClient.auth.resend({
+                type: 'signup',
+                email: pendingEmail,
+                options: { emailRedirectTo: window.location.origin }
+            });
+            showToast(error ? error.message : 'Verification email resent!');
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+            const errEl = document.getElementById('authError');
+            errEl.classList.add('hidden');
+            document.getElementById('verifyBanner').classList.add('hidden');
+
+            if (supabaseClient) {
+                if (authTab === 'signup') {
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { full_name: name },
+                            emailRedirectTo: window.location.origin
+                        }
+                    });
+                    if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+                    if (data.session) {
+                        await loadFromSupabase(data.session.user);
+                        closeAuthModal();
+                    } else {
+                        pendingEmail = email;
+                        document.getElementById('verifyEmailAddr').textContent = email;
+                        document.getElementById('verifyBanner').classList.remove('hidden');
+                        showToast('Verification email sent!');
+                    }
+                } else {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) { errEl.textContent = error.message; errEl.classList.remove('hidden'); return; }
+                    await loadFromSupabase(data.user);
+                    closeAuthModal();
+                }
+                return;
+            }
+
+            const users = readLocalUsers();
+            if (authTab === 'signup') {
+                if (users[email]) { errEl.textContent = 'Account already exists. Please log in.'; errEl.classList.remove('hidden'); return; }
+                users[email] = { email, name, pass: hashPass(password), progress: defaultProgress() };
+                writeLocalUsers(users);
+                activateUser(users[email]);
+                closeAuthModal();
+            } else {
+                const u = users[email];
+                if (!u || u.pass !== hashPass(password)) { errEl.textContent = 'Invalid email or password.'; errEl.classList.remove('hidden'); return; }
+                activateUser(u);
+                closeAuthModal();
+            }
+        }
+
+        function loginAsGuest() {
+            const users = readLocalUsers();
+            const email = 'guest@akuja.uk';
+            if (!users[email]) {
+                users[email] = { email, name: 'Guest Student', pass: hashPass('guest'), progress: defaultProgress() };
+                writeLocalUsers(users);
+            }
+            activateUser(users[email]);
+            closeAuthModal();
+            showToast('Started as Guest Student');
+        }
+
+        async function loadFromSupabase(user) {
+            const progress = defaultProgress();
+            // Merge any saved essays from localStorage too
+            const localUsers = readLocalUsers();
+            if (localUsers[user.email]?.progress?.essays) {
+                progress.essays = localUsers[user.email].progress.essays;
+            }
+            const { data: prof } = await supabaseClient.from('profiles').select('full_name, xp, streak').eq('id', user.id).maybeSingle();
+            if (prof) { progress.xp = prof.xp || 0; progress.streak = prof.streak || 1; }
+            const { data: rows } = await supabaseClient.from('user_progress').select('subject_id, topics_read, mastered_cards').eq('user_id', user.id);
+            if (rows) rows.forEach(r => { progress.topicsRead[r.subject_id] = r.topics_read || []; progress.masteredCards[r.subject_id] = r.mastered_cards || []; });
+            const { data: atts } = await supabaseClient.from('quiz_attempts').select('subject_id, score, total').eq('user_id', user.id);
+            if (atts) {
+                progress.quizzesCompleted = atts.length;
+                atts.forEach(a => {
+                    const pct = Math.round((a.score / a.total) * 100);
+                    if (progress.bestQuiz[a.subject_id] === undefined || pct > progress.bestQuiz[a.subject_id]) progress.bestQuiz[a.subject_id] = pct;
+                });
+            }
+            activateUser({ id: user.id, email: user.email, name: prof?.full_name || user.user_metadata?.full_name || user.email.split('@')[0], progress });
+        }
+
+        function activateUser(user) {
+            currentUser = user;
+            if (!currentUser.progress) currentUser.progress = defaultProgress();
+            if (!currentUser.progress.essays) currentUser.progress.essays = {};
+            localStorage.setItem(SESSION_KEY, user.email);
+            document.getElementById('authActionBtn').textContent = 'Log out';
+            document.getElementById('dashStudentName').textContent = user.name || user.email;
+            document.getElementById('syncModeLabel').textContent = supabaseClient && user.id ? 'Supabase Cloud + Local' : 'Local Browser Storage';
+            refreshStatsUI();
+        }
+
+        function handleTopAuthClick() {
+            if (currentUser) logoutUser();
+            else openAuthModal('login');
+        }
+
+        async function logoutUser() {
+            if (supabaseClient) await supabaseClient.auth.signOut();
+            localStorage.removeItem(SESSION_KEY);
+            currentUser = null;
+            document.getElementById('authActionBtn').textContent = 'Log in';
+            refreshStatsUI();
+            goHome();
+            showToast('Logged out');
+        }
+
+        /* =========================================================
+           6. STATS & SUBJECT GRID
+           ========================================================= */
+        function refreshStatsUI() {
+            const p = currentUser?.progress || defaultProgress();
+            document.getElementById('navXP').textContent = p.xp;
+            document.getElementById('navStreak').textContent = p.streak || 1;
+            document.getElementById('statXP').textContent = p.xp;
+            document.getElementById('statQuizzes').textContent = p.quizzesCompleted || 0;
+
+            let totalTopics = 0, readTopics = 0;
+            SUBJECTS.forEach(s => {
+                totalTopics += s.topics.length;
+                readTopics += (p.topicsRead[s.id] || []).length;
+            });
+            document.getElementById('heroTopicCount').textContent = totalTopics;
+            document.getElementById('statReadiness').textContent = (totalTopics ? Math.round((readTopics / totalTopics) * 100) : 0) + '%';
+
+            const markedCount = Object.values(p.essays || {}).filter(e => e.checked && e.checked.length > 0).length;
+            document.getElementById('statEssays').textContent = markedCount;
+        }
+
+        function setBoardFilter(board) {
+            currentBoard = board;
+            document.querySelectorAll('.board-filter').forEach(btn => {
+                btn.className = btn.dataset.board === board
+                    ? 'board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-violet-600 text-white'
+                    : 'board-filter px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500';
+            });
+            renderSubjectsGrid();
+        }
+
+        function renderSubjectsGrid() {
+            const p = currentUser?.progress || defaultProgress();
+            const list = currentBoard === 'ALL' ? SUBJECTS : SUBJECTS.filter(s => s.board === currentBoard);
+            document.getElementById('subjectsGrid').innerHTML = list.map(s => {
+                const read = (p.topicsRead[s.id] || []).length;
+                const pct = Math.round((read / s.topics.length) * 100);
+                const best = p.bestQuiz[s.id];
+                return `
+                    <div onclick="openWorkspace('${s.id}')" class="group cursor-pointer rounded-2xl bg-slate-900 border border-slate-800 hover:border-violet-500 p-5 transition-all flex flex-col justify-between shadow-sm hover:shadow-xl">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${s.color} flex items-center justify-center text-xl">${s.emoji}</div>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-violet-300 text-xs font-extrabold uppercase">${s.board}</span>
+                            </div>
+                            <h4 class="text-lg font-extrabold text-white group-hover:text-violet-400 transition-colors">${s.name}</h4>
+                            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${s.topics.map(t => t.title).join(' • ')}</p>
+                        </div>
+                        <div class="mt-5 space-y-2">
+                            <div class="flex items-center justify-between text-xs font-semibold">
+                                <span class="text-slate-400">${read}/${s.topics.length} topics</span>
+                                <span class="text-violet-300">${best !== undefined ? `Best Quiz: ${best}%` : `${s.quiz.length} Quiz Qs`}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r ${s.color} transition-all" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           7. WORKSPACE MODES (NOTES, FLASHCARDS, QUIZZES, EXTENDED)
+           ========================================================= */
+        function openWorkspace(id) {
+            if (!currentUser) loginAsGuest();
+            currentSubject = SUBJECTS.find(s => s.id === id);
+            if (!currentSubject) return;
+            hideAllViews();
+            document.getElementById('workspaceView').classList.remove('hidden');
+            document.getElementById('wsEmoji').textContent = currentSubject.emoji;
+            document.getElementById('wsTitle').textContent = currentSubject.name;
+            document.getElementById('wsBoard').textContent = currentSubject.board;
+            fcIdx = 0; fcFlipped = false; quizFilter = 'ALL';
+            setWorkspaceMode('notes');
+        }
+
+        function setWorkspaceMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.wmode-btn').forEach(btn => {
+                btn.className = btn.dataset.wmode === mode
+                    ? 'wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap bg-violet-600 text-white transition-all'
+                    : 'wmode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap text-slate-400 hover:text-white transition-all';
+            });
+            if (mode === 'notes') renderNotes();
+            else if (mode === 'flashcards') renderFlashcards();
+            else if (mode === 'quiz') { initQuiz(quizFilter); }
+            else if (mode === 'extended') renderExtendedWriting();
+        }
+
+        function renderNotes() {
+            const readArr = currentUser.progress.topicsRead[currentSubject.id] || [];
+            document.getElementById('workspaceBody').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${currentSubject.topics.map(t => {
+                        const done = readArr.includes(t.id);
+                        return `
+                            <div class="rounded-2xl bg-slate-900 border ${done ? 'border-emerald-500/50' : 'border-slate-800'} p-5 space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-violet-400">${t.unit}</span>
+                                        <h3 class="text-lg font-extrabold text-white">${t.title}</h3>
+                                    </div>
+                                    <button onclick="toggleRead('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-violet-600 hover:text-white'}">
+                                        ${done ? '✓ Read' : 'Mark Read (+25 XP)'}
+                                    </button>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-300">${t.summary}</p>
+                                <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-200">
+                                    ${t.points.map(pt => `<li>${pt}</li>`).join('')}
+                                </ul>
+                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono font-bold text-violet-300">
+                                    Key Takeaway: ${t.key}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function toggleRead(topicId) {
+            const p = currentUser.progress;
+            if (!p.topicsRead[currentSubject.id]) p.topicsRead[currentSubject.id] = [];
+            const arr = p.topicsRead[currentSubject.id];
+            const idx = arr.indexOf(topicId);
+            if (idx === -1) { arr.push(topicId); p.xp += 25; showToast('+25 XP! Topic marked read.'); }
+            else { arr.splice(idx, 1); }
+            persistProgress();
+            renderNotes();
+        }
+
+        function renderFlashcards() {
+            const cards = currentSubject.flashcards;
+            const c = cards[fcIdx];
+            const mastered = currentUser.progress.masteredCards[currentSubject.id] || [];
+            const isM = mastered.includes(c.id);
+            document.getElementById('workspaceBody').innerHTML = `
+                <div class="max-w-2xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                        <span>Card ${fcIdx + 1} / ${cards.length} (Click or press Space to flip)</span>
+                        <span class="text-emerald-400">${mastered.length}/${cards.length} Mastered</span>
+                    </div>
+                    <div class="perspective h-64 cursor-pointer" onclick="flipCard()">
+                        <div id="cardBox" class="preserve-3d relative w-full h-full ${fcFlipped ? 'rotate-y-180' : ''}">
+                            <div class="backface-hidden absolute inset-0 rounded-2xl bg-slate-900 border border-slate-800 p-7 flex flex-col items-center justify-center text-center shadow-lg">
+                                <span class="text-xs font-extrabold uppercase text-violet-400 mb-2">Question</span>
+                                <p class="text-lg sm:text-xl font-bold text-white">${c.q}</p>
+                                ${isM ? '<span class="mt-3 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">✓ Mastered</span>' : ''}
+                            </div>
+                            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-violet-700 to-indigo-800 p-7 flex flex-col items-center justify-center text-center shadow-lg">
+                                <span class="text-xs font-extrabold uppercase text-violet-200 mb-2">Answer</span>
+                                <p class="text-lg sm:text-xl font-bold text-white">${c.a}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <button onclick="prevCard()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold hover:border-slate-600">← Prev</button>
+                        <div class="flex gap-2">
+                            <button onclick="rateCard(false)" class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-500/25">Need Practice</button>
+                            <button onclick="rateCard(true)" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs sm:text-sm font-bold hover:bg-emerald-400">Got It! (+10 XP)</button>
+                        </div>
+                        <button onclick="nextCard()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold hover:border-slate-600">Next →</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipCard() { fcFlipped = !fcFlipped; const el = document.getElementById('cardBox'); if (el) el.classList.toggle('rotate-y-180', fcFlipped); }
+        function nextCard() { fcIdx = (fcIdx + 1) % currentSubject.flashcards.length; fcFlipped = false; renderFlashcards(); }
+        function prevCard() { fcIdx = (fcIdx - 1 + currentSubject.flashcards.length) % currentSubject.flashcards.length; fcFlipped = false; renderFlashcards(); }
+        function rateCard(ok) {
+            const p = currentUser.progress;
+            if (!p.masteredCards[currentSubject.id]) p.masteredCards[currentSubject.id] = [];
+            const arr = p.masteredCards[currentSubject.id];
+            const id = currentSubject.flashcards[fcIdx].id;
+            if (ok && !arr.includes(id)) { arr.push(id); p.xp += 10; showToast('+10 XP! Card mastered'); }
+            else if (!ok && arr.includes(id)) { arr.splice(arr.indexOf(id), 1); }
+            persistProgress();
+            nextCard();
+        }
+
+        function initQuiz(filterVal) {
+            quizFilter = filterVal;
+            const pool = filterVal === 'ALL' ? currentSubject.quiz : currentSubject.quiz.filter(q => q.topic === filterVal);
+            qState = { questions: pool.length ? pool : currentSubject.quiz, index: 0, score: 0, answered: false, finished: false };
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const topics = ['ALL', ...new Set(currentSubject.quiz.map(q => q.topic))];
+            const filterChips = `
+                <div class="flex flex-wrap items-center gap-1.5 mb-4">
+                    <span class="text-xs font-bold text-slate-400 mr-1">Quiz Set:</span>
+                    ${topics.map(tp => `
+                        <button onclick="initQuiz('${tp}')" class="px-3 py-1 rounded-full text-xs font-bold transition-all ${quizFilter === tp ? 'bg-violet-600 text-white' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-violet-500'}">
+                            ${tp === 'ALL' ? `Full Quiz (${currentSubject.quiz.length} Qs)` : tp}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            const qs = qState.questions;
+            if (qState.finished) {
+                const pct = Math.round((qState.score / qs.length) * 100);
+                document.getElementById('workspaceBody').innerHTML = `
+                    <div class="max-w-2xl mx-auto">
+                        ${filterChips}
+                        <div class="rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-4">
+                            <div class="text-5xl">${pct >= 75 ? '🏆' : pct >= 50 ? '👍' : '📖'}</div>
+                            <h3 class="text-2xl font-black">Quiz Saved!</h3>
+                            <p class="text-slate-300">Score: <strong class="text-violet-400">${qState.score}/${qs.length} (${pct}%)</strong> • Best on ${currentSubject.name}: <strong class="text-emerald-400">${currentUser.progress.bestQuiz[currentSubject.id] ?? pct}%</strong></p>
+                            <button onclick="initQuiz(quizFilter)" class="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">Play Again</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = qs[qState.index];
+            document.getElementById('workspaceBody').innerHTML = `
+                <div class="max-w-2xl mx-auto">
+                    ${filterChips}
+                    <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-8 space-y-5">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                            <span>${q.topic} • Q${qState.index + 1} of ${qs.length}</span>
+                            <span class="text-violet-400">Score: ${qState.score}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-white">${q.q}</h3>
+                        <div class="space-y-2.5">
+                            ${q.options.map((opt, idx) => `<button onclick="answerQuiz(${idx})" class="q-opt w-full text-left px-4 py-3 rounded-xl border border-slate-700 hover:border-violet-500 bg-slate-950/50 text-sm font-medium transition-all">${opt}</button>`).join('')}
+                        </div>
+                        <div id="qExp" class="hidden p-4 rounded-xl text-xs sm:text-sm"></div>
+                        <div class="flex justify-end">
+                            <button id="qNext" onclick="advanceQuiz()" class="hidden px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">
+                                ${qState.index + 1 === qs.length ? 'Finish & Save Score' : 'Next Question →'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function answerQuiz(idx) {
+            if (qState.answered) return;
+            qState.answered = true;
+            const q = qState.questions[qState.index];
+            document.querySelectorAll('.q-opt').forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.answer) b.className = 'q-opt w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-200 text-sm font-bold';
+                else if (i === idx) b.className = 'q-opt w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-500/15 text-rose-200 text-sm font-bold';
+            });
+            const expBox = document.getElementById('qExp');
+            if (idx === q.answer) {
+                qState.score++;
+                expBox.className = 'p-4 rounded-xl text-xs sm:text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
+                expBox.innerHTML = `<strong>Correct!</strong> ${q.exp}`;
+            } else {
+                expBox.className = 'p-4 rounded-xl text-xs sm:text-sm bg-rose-500/10 border border-rose-500/30 text-rose-200';
+                expBox.innerHTML = `<strong>Incorrect.</strong> ${q.exp}`;
+            }
+            expBox.classList.remove('hidden');
+            document.getElementById('qNext').classList.remove('hidden');
+        }
+
+        function advanceQuiz() {
+            const qs = qState.questions;
+            if (qState.index + 1 >= qs.length) {
+                qState.finished = true;
+                const pct = Math.round((qState.score / qs.length) * 100);
+                const p = currentUser.progress;
+                p.quizzesCompleted = (p.quizzesCompleted || 0) + 1;
+                p.xp += qState.score * 20;
+                if (p.bestQuiz[currentSubject.id] === undefined || pct > p.bestQuiz[currentSubject.id]) {
+                    p.bestQuiz[currentSubject.id] = pct;
+                }
+                recordQuizAttempt(currentSubject.id, qState.score, qs.length);
+                persistProgress();
+                showToast(`+${qState.score * 20} XP! Quiz score saved.`);
+            } else {
+                qState.index++;
+                qState.answered = false;
+            }
+            renderQuiz();
+        }
+
+        /* =========================================================
+           8. EXTENDED WRITING + MODEL ANSWER + SELF-MARKING
+           ========================================================= */
+        function renderExtendedWriting() {
+            const essays = currentSubject.extended || [];
+            const savedMap = currentUser.progress.essays || {};
+
+            document.getElementById('workspaceBody').innerHTML = `
+                <div class="space-y-6">
+                    ${essays.map((ex, idx) => {
+                        const rec = savedMap[ex.id] || { draft: '', checked: [] };
+                        return `
+                            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <span class="text-xs font-extrabold uppercase tracking-wider text-violet-400">${ex.topic} • Extended Response</span>
+                                        <h3 class="text-lg font-extrabold text-white mt-0.5">${idx + 1}. ${ex.prompt}</h3>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-xs font-black">[${ex.marks} marks]</span>
+                                </div>
+
+                                <textarea id="draft-${ex.id}" rows="5" placeholder="Write your extended response here..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500">${rec.draft || ''}</textarea>
+
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <button onclick="saveEssayDraft('${ex.id}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white transition-all">
+                                        Save Draft
+                                    </button>
+                                    <button onclick="toggleModelBox('${ex.id}')" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white transition-all">
+                                        Show / Hide Model Answer &amp; Self-Mark Points
+                                    </button>
+                                    <span class="text-xs text-emerald-400 font-semibold ml-auto">${rec.checked.length}/${ex.points.length} necessary points ticked</span>
+                                </div>
+
+                                <div id="model-${ex.id}" class="hidden rounded-xl bg-slate-950 border border-emerald-500/30 p-5 space-y-4">
+                                    <div>
+                                        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-1.5">Model Answer</div>
+                                        <p class="text-sm text-slate-200 leading-relaxed">${ex.modelAnswer}</p>
+                                    </div>
+                                    <div class="space-y-2 pt-2 border-t border-slate-800">
+                                        <div class="text-xs font-extrabold uppercase tracking-wider text-violet-300">Necessary Points to Self-Mark</div>
+                                        ${ex.points.map((pt, pIdx) => {
+                                            const checked = rec.checked.includes(pIdx);
+                                            return `
+                                                <label class="flex items-start gap-2.5 text-sm text-slate-200 cursor-pointer">
+                                                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelfMark('${ex.id}', ${pIdx}, this.checked)" class="mt-1 w-4 h-4 rounded accent-violet-500">
+                                                    <span>${pt}</span>
+                                                </label>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function saveEssayDraft(essayId) {
+            const p = currentUser.progress;
+            if (!p.essays[essayId]) p.essays[essayId] = { draft: '', checked: [] };
+            p.essays[essayId].draft = document.getElementById('draft-' + essayId).value;
+            persistProgress();
+            showToast('Draft saved!');
+        }
+
+        function toggleModelBox(essayId) {
+            document.getElementById('model-' + essayId).classList.toggle('hidden');
+        }
+
+        function toggleSelfMark(essayId, pointIdx, isChecked) {
+            const p = currentUser.progress;
+            if (!p.essays[essayId]) {
+                p.essays[essayId] = { draft: document.getElementById('draft-' + essayId)?.value || '', checked: [] };
+            }
+            const arr = p.essays[essayId].checked;
+            const pos = arr.indexOf(pointIdx);
+            if (isChecked && pos === -1) {
+                arr.push(pointIdx);
+                p.xp += 15;
+                showToast('+15 XP! Necessary point marked off.');
+            } else if (!isChecked && pos !== -1) {
+                arr.splice(pos, 1);
+            }
+            persistProgress();
+            renderExtendedWriting();
+            document.getElementById('model-' + essayId).classList.remove('hidden');
+        }
+
+        /* =========================================================
+           9. TOAST, KEYBOARD & SESSION BOOTSTRAP
+           ========================================================= */
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._t);
+            window._t = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && currentSubject && currentMode === 'flashcards' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                flipCard();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            setActiveNav('home');
+            if (supabaseClient) {
+                supabaseClient.auth.onAuthStateChange(async (event, session) => {
+                    if (event === 'PASSWORD_RECOVERY') {
+                        openAuthModal('login');
+                        document.getElementById('authTabs').classList.add('hidden');
+                        document.getElementById('mainAuthForm').classList.add('hidden');
+                        document.getElementById('forgotForm').classList.add('hidden');
+                        document.getElementById('newPasswordForm').classList.remove('hidden');
+                        document.getElementById('authHeading').innerHTML = 'Set <span class="text-violet-400">New Password</span>';
+                    } else if (session?.user) {
+                        await loadFromSupabase(session.user);
+                    }
+                });
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.user) await loadFromSupabase(session.user);
+            }
+            if (!currentUser) {
+                const saved = localStorage.getItem(SESSION_KEY);
+                if (saved) {
+                    const users = readLocalUsers();
+                    if (users[saved]) activateUser(users[saved]);
+                }
+            }
+            refreshStatsUI();
+        });
+    </script>
+</body>
+</html>
