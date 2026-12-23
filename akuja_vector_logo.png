@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Akuja Logo">
+  <defs>
+    <linearGradient id="akujaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="url(#akujaGrad)" />
+  <circle cx="256" cy="256" r="156" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="10" />
+  <path d="M256 126 L354 378 H302 L279 316 H233 L210 378 H158 Z M246 276 H266 L256 244 Z" fill="#ffffff" />
+</svg>
