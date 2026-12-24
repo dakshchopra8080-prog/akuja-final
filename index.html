@@ -314,6 +314,63 @@
                             <button type="button" id="pomoBreakBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">5m Break</button>
                         </div>
                     </div>
+                    <div class="border-t border-slate-800 pt-3 grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="focusTimeInput" class="block text-xs font-semibold text-slate-300 mb-1">Focus (mins)</label>
+                            <input type="number" id="focusTimeInput" min="1" max="120" value="25" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 accent-ring">
+                        </div>
+                        <div>
+                            <label for="breakTimeInput" class="block text-xs font-semibold text-slate-300 mb-1">Break (mins)</label>
+                            <input type="number" id="breakTimeInput" min="1" max="60" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 accent-ring">
+                        </div>
+                        <div class="col-span-2">
+                            <button type="button" id="updatePomoTimesBtn" class="w-full px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition-all">Update Focus &amp; Break Times</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Revision Scratchpad (Auto-saved to Account) -->
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-white">📝 Account Scratchpad</h4>
+                        <div class="flex items-center gap-2">
+                            <span id="scratchpadSyncStatus" class="text-[10px] font-bold text-emerald-400">✓ Saved to account</span>
+                            <button type="button" id="clearScratchpadBtn" class="text-[11px] font-bold text-rose-400 hover:underline">Clear</button>
+                        </div>
+                    </div>
+                    <textarea id="tkScratchpad" rows="3" placeholder="Jot down formulas, blurting notes, or things to re-read..." class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:ring-2 accent-ring"></textarea>
+                    <p class="text-[11px] text-slate-400">Auto-saves straight to your logged-in profile (local + cloud sync when signed in).</p>
+                </div>
+
+                <!-- Fun Study Lab: Sounds, Motivation & Confetti -->
+                <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-extrabold text-white">🎉 Study Lab Extras</h4>
+                        <button type="button" id="tkConfettiBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300">🎊 Test Confetti</button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider accent-text">Daily Motivation</span>
+                            <button type="button" id="nextQuoteBtn" class="text-[11px] font-bold text-slate-400 hover:text-white">Next ↻</button>
+                        </div>
+                        <p id="tkQuoteText" class="text-xs italic text-slate-200">"Small daily improvements over time lead to big exam results."</p>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-slate-300">
+                            <span>🎧 Focus Ambient Sound</span>
+                            <span id="ambientStatusLabel" class="text-slate-400">Off</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-ambient="off" class="ambient-btn py-1.5 rounded-lg text-[11px] font-bold accent-bg text-white">Off</button>
+                            <button type="button" data-ambient="rain" class="ambient-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">🌧️ Rain</button>
+                            <button type="button" data-ambient="brown" class="ambient-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">🌊 Deep Noise</button>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-300">🎲 Study Break Spinner</span>
+                        <button type="button" id="spinBreakBtn" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300">Spin Idea</button>
+                    </div>
+                    <p id="breakSpinnerResult" class="hidden text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5"></p>
                 </div>
 
                 <!-- Daily Goal & Streak -->
@@ -1533,6 +1590,8 @@
                 quizzesCompleted: 0,
                 examMarks: {},
                 examQueueIndex: {},
+                scratchpad: '',
+                personalNotes: {},
                 prefs: defaultPrefs()
             };
         }
@@ -1581,7 +1640,9 @@
         let toastTimer = null;
 
         // Pomodoro state
-        let pomoSeconds = 25 * 60;
+        let pomoFocusMins = safeGetStorage('akuja_pomo_focus', 25);
+        let pomoBreakMins = safeGetStorage('akuja_pomo_break', 5);
+        let pomoSeconds = pomoFocusMins * 60;
         let pomoRunning = false;
         let pomoIsBreak = false;
         let pomoInterval = null;
@@ -1600,6 +1661,8 @@
             if (!p.examQueueIndex) p.examQueueIndex = {};
             if (!p.answeredQuizIds) p.answeredQuizIds = {};
             if (!p.topicQuizStats) p.topicQuizStats = {};
+            if (typeof p.scratchpad !== 'string') p.scratchpad = '';
+            if (!p.personalNotes) p.personalNotes = {};
             return p;
         }
 
@@ -2030,6 +2093,8 @@
                 progress.answeredQuizIds = lp.answeredQuizIds || {};
                 progress.topicQuizStats = lp.topicQuizStats || {};
                 progress.seenQuizIds = lp.seenQuizIds || {};
+                progress.scratchpad = typeof lp.scratchpad === 'string' ? lp.scratchpad : '';
+                progress.personalNotes = lp.personalNotes || {};
                 progress.prefs = { ...defaultPrefs(), ...(lp.prefs || {}) };
             }
             try {
@@ -2186,9 +2251,26 @@
             const disp = byId('pomoDisplay');
             const lbl = byId('pomoModeLabel');
             const startBtn = byId('pomoStartPauseBtn');
+            const breakBtn = byId('pomoBreakBtn');
             if (disp) disp.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            if (lbl) lbl.textContent = pomoIsBreak ? '5m Break' : '25m Focus';
+            if (lbl) lbl.textContent = pomoIsBreak ? `${pomoBreakMins}m Break` : `${pomoFocusMins}m Focus`;
             if (startBtn) startBtn.textContent = pomoRunning ? 'Pause' : 'Start';
+            if (breakBtn) breakBtn.textContent = `${pomoBreakMins}m Break`;
+        }
+
+        function applyPomodoroTimes() {
+            const fInput = byId('focusTimeInput');
+            const bInput = byId('breakTimeInput');
+            const fVal = Math.min(120, Math.max(1, parseInt(fInput ? fInput.value : 25, 10) || 25));
+            const bVal = Math.min(60, Math.max(1, parseInt(bInput ? bInput.value : 5, 10) || 5));
+            pomoFocusMins = fVal;
+            pomoBreakMins = bVal;
+            if (fInput) fInput.value = fVal;
+            if (bInput) bInput.value = bVal;
+            safeSetStorage('akuja_pomo_focus', fVal);
+            safeSetStorage('akuja_pomo_break', bVal);
+            resetPomodoro(pomoIsBreak);
+            showToast(`Timer updated: ${fVal}m focus / ${bVal}m break`);
         }
 
         function togglePomodoro() {
@@ -2227,13 +2309,20 @@
             clearInterval(pomoInterval);
             pomoInterval = null;
             pomoIsBreak = asBreak;
-            pomoSeconds = asBreak ? 5 * 60 : 25 * 60;
+            pomoSeconds = (asBreak ? pomoBreakMins : pomoFocusMins) * 60;
             updatePomodoroDisplay();
         }
 
         function openToolkitDrawer() {
             if (!currentUser) loginAsGuest();
             renderToolkit();
+            const fIn = byId('focusTimeInput');
+            const bIn = byId('breakTimeInput');
+            const sp = byId('tkScratchpad');
+            if (fIn) fIn.value = pomoFocusMins;
+            if (bIn) bIn.value = pomoBreakMins;
+            const prog = getActiveProgress();
+            if (sp) sp.value = prog.scratchpad || safeGetStorage('akuja_scratchpad', '') || '';
             updatePomodoroDisplay();
             byId('toolkitDrawer').classList.remove('hidden');
         }
@@ -2694,6 +2783,13 @@
                                                 ${keyTerms.map(kt => `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-300">${kt}</span>`).join('')}
                                             </div>
                                         ` : ''}
+                                        <div class="pt-2 space-y-1.5" onclick="event.stopPropagation()">
+                                            <div class="flex items-center justify-between text-[11px] font-bold">
+                                                <span class="text-slate-300">✍️ My Revision Notes (Auto-Saved)</span>
+                                                <span id="pnoteStatus_${t.id}" class="text-emerald-400">✓ Saved to account</span>
+                                            </div>
+                                            <textarea data-personal-note-id="${t.id}" rows="2" placeholder="Write your own summary, memory hook, or question for this topic..." class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:ring-2 accent-ring">${((p.personalNotes && p.personalNotes[t.id]) || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                                        </div>
                                     </div>
                                 ` : ''}
                             </div>
@@ -3069,6 +3165,7 @@
                 }
                 recordQuizAttempt(currentSubject.id, qState.score, qs.length);
                 persistProgress();
+                if (pct >= gp.thresholdPct) launchConfetti();
                 showToast(`Quiz saved! Score ${pct}% • Total XP: ${p.xp}`);
             } else {
                 qState.index++;
@@ -3346,6 +3443,106 @@
             renderExtendedWriting();
         }
 
+        // Fun Extras: Confetti, Motivation Quotes, Ambient Focus Audio & Break Spinner
+        const MOTIVATION_QUOTES = [
+            "Small daily improvements over time lead to big exam results.",
+            "Blurting beats re-reading: test yourself before you feel ready.",
+            "Mistakes during revision are free marks on exam day.",
+            "Focus on progress, not perfection — 25 focused minutes counts!",
+            "Future you will thank present you for revising this topic today.",
+            "Read the command word twice: State, Explain, Compare, Evaluate."
+        ];
+        const BREAK_IDEAS = [
+            "💧 Drink a full glass of water and stretch your shoulders for 2 minutes.",
+            "👀 20-20-20 rule: look at something 20 feet away for 20 seconds.",
+            "🚶 Take a quick 3-minute walk away from your screen.",
+            "🧘 4 deep breaths: inhale 4s, hold 4s, exhale 4s.",
+            "🍎 Grab a healthy snack before your next focus sprint.",
+            "✨ Tidy your desk space for a fresh reset."
+        ];
+        let quoteIdx = 0;
+        let audioCtx = null;
+        let noiseNode = null;
+        let gainNode = null;
+        let currentAmbient = 'off';
+
+        function setAmbientSound(mode) {
+            currentAmbient = mode;
+            document.querySelectorAll('.ambient-btn').forEach(btn => {
+                btn.className = btn.dataset.ambient === mode
+                    ? 'ambient-btn py-1.5 rounded-lg text-[11px] font-bold accent-bg text-white'
+                    : 'ambient-btn py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-200 hover:bg-slate-700';
+            });
+            const lbl = byId('ambientStatusLabel');
+            if (lbl) lbl.textContent = mode === 'off' ? 'Off' : (mode === 'rain' ? 'Rain (On)' : 'Deep Noise (On)');
+
+            if (noiseNode) {
+                try { noiseNode.stop(); noiseNode.disconnect(); } catch (e) {}
+                noiseNode = null;
+            }
+            if (mode === 'off') return;
+
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const bufferSize = 2 * audioCtx.sampleRate;
+                const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (mode === 'brown') {
+                        output[i] = (lastOut + (0.02 * white)) / 1.02;
+                        lastOut = output[i];
+                        output[i] *= 3.5;
+                    } else {
+                        output[i] = white * 0.15;
+                    }
+                }
+                const source = audioCtx.createBufferSource();
+                source.buffer = noiseBuffer;
+                source.loop = true;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = mode === 'rain' ? 1200 : 380;
+
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = mode === 'rain' ? 0.18 : 0.28;
+
+                source.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                source.start(0);
+                noiseNode = source;
+            } catch (e) {
+                showToast('Audio not supported in this browser');
+            }
+        }
+
+        function launchConfetti() {
+            const colors = ['#7c3aed', '#10b981', '#f59e0b', '#06b6d4', '#f43f5e', '#fbbf24'];
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('div');
+                const size = Math.floor(Math.random() * 7) + 6;
+                piece.style.cssText = `
+                    position: fixed; z-index: 9999; pointer-events: none;
+                    width: ${size}px; height: ${size}px; border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+                    background: ${colors[i % colors.length]};
+                    left: ${15 + Math.random() * 70}vw; top: -12px;
+                    opacity: 1; transition: transform 1.4s cubic-bezier(.16,.84,.44,1), opacity 1.4s ease;
+                `;
+                document.body.appendChild(piece);
+                requestAnimationFrame(() => {
+                    const tx = (Math.random() - 0.5) * 260;
+                    const ty = window.innerHeight * (0.65 + Math.random() * 0.35);
+                    piece.style.transform = `translate(${tx}px, ${ty}px) rotate(${Math.random() * 720}deg)`;
+                    piece.style.opacity = '0';
+                });
+                setTimeout(() => piece.remove(), 1500);
+            }
+        }
+
         function showToast(msg) {
             const t = byId('toast');
             if (!t) return;
@@ -3375,6 +3572,33 @@
             safeOn('pomoStartPauseBtn', 'click', togglePomodoro);
             safeOn('pomoResetBtn', 'click', () => resetPomodoro(false));
             safeOn('pomoBreakBtn', 'click', () => resetPomodoro(true));
+            safeOn('updatePomoTimesBtn', 'click', applyPomodoroTimes);
+            safeOn('clearScratchpadBtn', 'click', () => {
+                const sp = byId('tkScratchpad');
+                if (sp) sp.value = '';
+                const p = getActiveProgress();
+                p.scratchpad = '';
+                safeRemoveStorage('akuja_scratchpad');
+                persistProgress();
+                showToast('Account scratchpad cleared');
+            });
+            safeOn('tkConfettiBtn', 'click', () => {
+                launchConfetti();
+                showToast('Keep crushing your GCSE revision!');
+            });
+            safeOn('nextQuoteBtn', 'click', () => {
+                quoteIdx = (quoteIdx + 1) % MOTIVATION_QUOTES.length;
+                const qt = byId('tkQuoteText');
+                if (qt) qt.textContent = `"${MOTIVATION_QUOTES[quoteIdx]}"`;
+            });
+            safeOn('spinBreakBtn', 'click', () => {
+                const pick = BREAK_IDEAS[Math.floor(Math.random() * BREAK_IDEAS.length)];
+                const res = byId('breakSpinnerResult');
+                if (res) {
+                    res.textContent = pick;
+                    res.classList.remove('hidden');
+                }
+            });
             safeOn('openCustomiseBtn', 'click', openCustomiseDrawer);
             safeOn('dashCustomiseQuickBtn', 'click', openCustomiseDrawer);
             safeOn('navDashboardBtn', 'click', goDashboard);
@@ -3441,6 +3665,12 @@
             });
 
             document.addEventListener('click', e => {
+                const ambBtn = e.target.closest('.ambient-btn');
+                if (ambBtn) {
+                    setAmbientSound(ambBtn.dataset.ambient);
+                    return;
+                }
+
                 const cmdBtn = e.target.closest('.cmd-word-btn');
                 if (cmdBtn) {
                     renderToolkit(cmdBtn.dataset.cmdWord);
@@ -3644,6 +3874,21 @@
                 if (e.target && e.target.id === 'noteSearchInput') {
                     noteSearchQuery = e.target.value;
                     renderNotes(true);
+                } else if (e.target && e.target.id === 'tkScratchpad') {
+                    const p = getActiveProgress();
+                    p.scratchpad = e.target.value;
+                    safeSetStorage('akuja_scratchpad', e.target.value);
+                    persistProgress();
+                    const st = byId('scratchpadSyncStatus');
+                    if (st) st.textContent = '✓ Saved to account';
+                } else if (e.target && e.target.dataset && e.target.dataset.personalNoteId) {
+                    const noteId = e.target.dataset.personalNoteId;
+                    const p = getActiveProgress();
+                    p.personalNotes = p.personalNotes || {};
+                    p.personalNotes[noteId] = e.target.value;
+                    persistProgress();
+                    const statusEl = byId(`pnoteStatus_${noteId}`);
+                    if (statusEl) statusEl.textContent = '✓ Auto-saved to account';
                 }
             });
 
