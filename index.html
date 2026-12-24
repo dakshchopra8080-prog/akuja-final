@@ -1498,11 +1498,30 @@
             return GRADE_PROFILES['Grade 8–9'];
         }
 
+        function getTodayKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getYesterdayKey() {
+            const d = new Date();
+            d.setDate(d.getDate() - 1);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
         function defaultProgress() {
             return {
                 xp: 0,
                 streak: 1,
+                lastActiveDate: getTodayKey(),
                 topicsRead: {},
+                topicsReadDates: {},
                 activeTopics: {},
                 customExams: {},
                 confidence: {},
@@ -1516,6 +1535,30 @@
                 examQueueIndex: {},
                 prefs: defaultPrefs()
             };
+        }
+
+        function touchStreak(p) {
+            const today = getTodayKey();
+            const yesterday = getYesterdayKey();
+            if (!p.lastActiveDate) {
+                p.streak = p.streak || 1;
+                p.lastActiveDate = today;
+                return;
+            }
+            if (p.lastActiveDate === today) {
+                return;
+            }
+            if (p.lastActiveDate === yesterday) {
+                p.streak = (Number(p.streak) || 1) + 1;
+            } else {
+                p.streak = 1;
+            }
+            p.lastActiveDate = today;
+        }
+
+        function isTopicReadToday(p, subjectId, topicId) {
+            const map = (p.topicsReadDates && p.topicsReadDates[subjectId]) || {};
+            return map[topicId] === getTodayKey();
         }
 
         let authTab = 'login';
@@ -1546,14 +1589,16 @@
         function getActiveProgress() {
             if (!currentUser) return defaultProgress();
             if (!currentUser.progress) currentUser.progress = defaultProgress();
-            if (!currentUser.progress.prefs) currentUser.progress.prefs = defaultPrefs();
-            if (!currentUser.progress.activeTopics) currentUser.progress.activeTopics = {};
-            if (!currentUser.progress.customExams) currentUser.progress.customExams = {};
-            if (!currentUser.progress.examMarks) currentUser.progress.examMarks = {};
-            if (!currentUser.progress.examQueueIndex) currentUser.progress.examQueueIndex = {};
-            if (!currentUser.progress.answeredQuizIds) currentUser.progress.answeredQuizIds = {};
-            if (!currentUser.progress.topicQuizStats) currentUser.progress.topicQuizStats = {};
-            return currentUser.progress;
+            const p = currentUser.progress;
+            if (!p.prefs) p.prefs = defaultPrefs();
+            if (!p.topicsReadDates) p.topicsReadDates = {};
+            if (!p.activeTopics) p.activeTopics = {};
+            if (!p.customExams) p.customExams = {};
+            if (!p.examMarks) p.examMarks = {};
+            if (!p.examQueueIndex) p.examQueueIndex = {};
+            if (!p.answeredQuizIds) p.answeredQuizIds = {};
+            if (!p.topicQuizStats) p.topicQuizStats = {};
+            return p;
         }
 
         function getAnsweredSet(subjectId) {
@@ -1682,6 +1727,7 @@
         function persistProgress() {
             if (!currentUser) return;
             const prog = getActiveProgress();
+            touchStreak(prog);
             applyVisualPrefs(prog.prefs);
 
             const localUsers = safeGetStorage(USERS_KEY, {});
@@ -2437,15 +2483,22 @@
 
         function toggleRead(topicId) {
             const p = getActiveProgress();
+            const today = getTodayKey();
             p.topicsRead[currentSubject.id] = p.topicsRead[currentSubject.id] || [];
+            p.topicsReadDates[currentSubject.id] = p.topicsReadDates[currentSubject.id] || {};
+
             const arr = p.topicsRead[currentSubject.id];
-            const idx = arr.indexOf(topicId);
-            if (idx === -1) {
-                arr.push(topicId);
-                p.xp = (p.xp || 0) + 25;
-                showToast('+25 XP! Sub-topic marked read.');
+            const readToday = p.topicsReadDates[currentSubject.id][topicId] === today;
+
+            if (!readToday) {
+                p.topicsReadDates[currentSubject.id][topicId] = today;
+                if (!arr.includes(topicId)) {
+                    arr.push(topicId);
+                }
+                p.xp = (Number(p.xp) || 0) + 25;
+                showToast('+25 XP! Sub-topic marked read for today.');
             } else {
-                arr.splice(idx, 1);
+                delete p.topicsReadDates[currentSubject.id][topicId];
             }
             persistProgress();
             renderNotes();
@@ -2566,7 +2619,7 @@
 
             const cardsHtml = filtered.length
                 ? filtered.map(t => {
-                    const done = readArr.includes(t.id);
+                    const done = isTopicReadToday(p, currentSubject.id, t.id);
                     const isActive = activeIds.includes(t.id);
                     const expanded = Boolean(expandedNoteIds[t.id]);
                     const extraNotes = t.detailedNotes || [];
