@@ -1591,6 +1591,8 @@
             if (!currentUser.progress) currentUser.progress = defaultProgress();
             const p = currentUser.progress;
             if (!p.prefs) p.prefs = defaultPrefs();
+            if (typeof p.xp !== 'number' || Number.isNaN(p.xp)) p.xp = Number(p.xp) || 0;
+            if (!p.topicsRead) p.topicsRead = {};
             if (!p.topicsReadDates) p.topicsReadDates = {};
             if (!p.activeTopics) p.activeTopics = {};
             if (!p.customExams) p.customExams = {};
@@ -1728,14 +1730,24 @@
             if (!currentUser) return;
             const prog = getActiveProgress();
             touchStreak(prog);
+            prog.xp = Math.max(0, Number(prog.xp) || 0);
             applyVisualPrefs(prog.prefs);
 
             const localUsers = safeGetStorage(USERS_KEY, {});
-            if (localUsers[currentUser.email]) {
-                localUsers[currentUser.email].name = currentUser.name;
-                localUsers[currentUser.email].progress = prog;
-                safeSetStorage(USERS_KEY, localUsers);
+            const existingLocal = localUsers[currentUser.email];
+            if (existingLocal && existingLocal.progress) {
+                const prevXp = Number(existingLocal.progress.xp) || 0;
+                if (prevXp > prog.xp) {
+                    prog.xp = prevXp;
+                }
             }
+            localUsers[currentUser.email] = {
+                ...(existingLocal || {}),
+                email: currentUser.email,
+                name: currentUser.name,
+                progress: prog
+            };
+            safeSetStorage(USERS_KEY, localUsers);
 
             if (supabaseClient && currentUser.id) {
                 supabaseClient.from('profiles').upsert({
@@ -2021,10 +2033,13 @@
                 progress.prefs = { ...defaultPrefs(), ...(lp.prefs || {}) };
             }
             try {
+                if (localUsers[user.email] && localUsers[user.email].progress) {
+                    progress.xp = Math.max(progress.xp || 0, Number(localUsers[user.email].progress.xp) || 0);
+                }
                 const { data: prof } = await supabaseClient.from('profiles').select('full_name, xp, streak, target_grade').eq('id', user.id).maybeSingle();
                 if (prof) {
-                    progress.xp = Math.max(progress.xp || 0, prof.xp || 0);
-                    progress.streak = prof.streak || 1;
+                    progress.xp = Math.max(progress.xp || 0, Number(prof.xp) || 0);
+                    progress.streak = Math.max(progress.streak || 1, Number(prof.streak) || 1);
                     if (prof.target_grade) progress.prefs.targetGrade = prof.target_grade;
                 }
                 const { data: rows } = await supabaseClient.from('user_progress').select('subject_id, topics_read, mastered_cards').eq('user_id', user.id);
@@ -2490,16 +2505,17 @@
             const arr = p.topicsRead[currentSubject.id];
             const readToday = p.topicsReadDates[currentSubject.id][topicId] === today;
 
-            if (!readToday) {
-                p.topicsReadDates[currentSubject.id][topicId] = today;
-                if (!arr.includes(topicId)) {
-                    arr.push(topicId);
-                }
-                p.xp = (Number(p.xp) || 0) + 25;
-                showToast('+25 XP! Sub-topic marked read for today.');
-            } else {
-                delete p.topicsReadDates[currentSubject.id][topicId];
+            if (readToday) {
+                showToast('Already completed for today! Resets tomorrow.');
+                return;
             }
+
+            p.topicsReadDates[currentSubject.id][topicId] = today;
+            if (!arr.includes(topicId)) {
+                arr.push(topicId);
+            }
+            p.xp = (Number(p.xp) || 0) + 25;
+            showToast('+25 XP! Completed for today.');
             persistProgress();
             renderNotes();
         }
@@ -2639,8 +2655,8 @@
                                         </div>
                                         <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">${t.title}</h3>
                                     </div>
-                                    <button type="button" data-toggle-read="${t.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200 hover:bg-violet-600 hover:text-white'}">
-                                        ${done ? '✓ Read' : 'Mark Read (+25 XP)'}
+                                    <button type="button" data-toggle-read="${t.id}" ${done ? 'disabled aria-disabled="true"' : ''} class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${done ? 'bg-emerald-500 text-slate-950 cursor-default opacity-90' : 'bg-slate-800 text-slate-200 hover:bg-violet-600 hover:text-white'}">
+                                        ${done ? '✓ Done Today' : 'Mark Read (+25 XP)'}
                                     </button>
                                 </div>
 
